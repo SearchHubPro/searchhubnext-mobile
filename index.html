@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-10-20b">
+  <meta name="sh-build" content="2026-10-20c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -725,7 +725,7 @@
               <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">または仕入れ回数(回以上)</div><input type="number" id="rs-hofBuys" min="1" max="100" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
             </div>
             <div style="font-size:11px; color:#718096; line-height:1.6;">
-              どちらかを満たした商品は殿堂入りして、仕入れリストの商品名に👑が付きます。殿堂入りの商品は、精査日が<b>最後に仕入れた日から12か月後</b>になり、仕入れて登録するたびに伸びます。12か月仕入れなければ、期限切れチェックで消えます。判定は毎晩3時と、仕入れて登録したときです。
+              どちらかを満たした商品は殿堂入りして、仕入れリストの商品名に👑が付きます。殿堂入りの商品は、精査日が<b>最後に仕入れた日から12か月後</b>になり、仕入れて登録するたびに伸びます。12か月仕入れなければ消えます。判定は、実行予約の「🗑️ 期限切れチェック」が動くときに一緒にやります(オフの間は判定しませんが、何も消えません)。
             </div>
           </div>
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:6px;">🎯 ターゲットカテゴリー(チェックしたものを抽出)</label>

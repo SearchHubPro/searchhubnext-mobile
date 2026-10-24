@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-10-24a">
+  <meta name="sh-build" content="2026-10-24b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2590,6 +2590,11 @@
     // =========================================================
     var AI_VERDICT_STORE = {};
     function aiBadgeHtml(item, uniqueKey) {
+      // 🌟【DNAオフ】前回と同じ商品(新着ではない)には「前回と同じ」の札を付ける
+      var same = item.dnaSame ? '<span class="pl-badge" style="background:#a0aec0; color:#fff;">前回と同じ</span>' : '';
+      return same + aiVerdictBadgeHtml(item, uniqueKey);
+    }
+    function aiVerdictBadgeHtml(item, uniqueKey) {
       var v = String(item.aiVerdict || '');
       var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'] };
       if (!map[v]) return '';

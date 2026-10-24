@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-10-23a">
+  <meta name="sh-build" content="2026-10-24a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3290,6 +3290,10 @@ async function syncPatrolData() {
           Quagga.onDetected(function(result) {
             if (!(result && result.codeResult && result.codeResult.code)) return;
             const code = String(result.codeResult.code).replace(/[^0-9]/g, "");
+            // 🌟【本の下段のバーコードは読まない】日本の本の裏には2段あり、
+            //   下段(191・192で始まる13桁)は値段と分類のコードでAmazonでは引けない。
+            //   読み飛ばして、上段のISBN(978・979)が読めるまで待つ。
+            if (/^19[12]\d{10}$/.test(code)) { status.innerText = "📚 本の下段を読みました。上段のバーコード(978…)を読ませてください"; return; }
             if (/^\d{13}$/.test(code) || /^\d{8}$/.test(code)) {
               status.innerText = "🎯 読み取り成功！ " + code;
               document.getElementById('amazonKw').value = code;

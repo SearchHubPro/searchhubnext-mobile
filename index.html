@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-10-24b">
+  <meta name="sh-build" content="2026-12-02a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1707,6 +1707,8 @@
     const homeOrder = ['turnover', 'purchase', 'sales']; 
     let currentActiveView = 'view-home';
     let viewHistoryStack = ['view-home']; // 💡 追加：画面の履歴を記憶する配列
+    // 🌟 画面ごとのスクロール位置。「戻る」で戻った時に、見ていた位置へ戻すために覚えておく
+    const viewScrollPos = {};
     let globalViewedLinks = [];
     let globalHistoryData = {};
     let globalInventoryData = [];
@@ -2323,6 +2325,8 @@
       }
     }
     function openView(viewId, isBack = false) {
+      // 🌟 離れる画面のスクロール位置を覚えておく
+      if (currentActiveView) viewScrollPos[currentActiveView] = window.scrollY || 0;
       if (!isBack && currentActiveView !== viewId) {
         viewHistoryStack.push(currentActiveView); // 移動前に今の画面を記憶！
       }
@@ -2406,7 +2410,9 @@
       if (viewId === 'view-monthly-purchase' || viewId === 'view-monthly-sales') {
         if (globalMonthlyData.purchase.length === 0 && globalMonthlyData.sales.length === 0) loadMonthlyData(); else renderMonthlyData();
       }
-      if (viewId === 'view-amazon') {
+      // 🌟 Amazonリサーチの初期化は、新しく入った時だけ。
+      //   「戻る」で戻ってきた時(販売履歴リサーチから戻った時など)は、検索結果をそのまま残す。
+      if (viewId === 'view-amazon' && !isBack) {
         document.getElementById('amazonKw').value = '';
         document.getElementById('amazonResult').style.display = 'none';
         
@@ -2416,7 +2422,9 @@
         
         loadAmazonHistory();
       }
-      window.scrollTo(0,0);
+      // 🌟 「戻る」で戻った時は、前に見ていた位置へ。新しく開いた画面は一番上から
+      if (isBack && viewScrollPos[viewId] != null) window.scrollTo(0, viewScrollPos[viewId]);
+      else window.scrollTo(0,0);
     }
     // =========================================================
     // 🌟【AI精査】対象外(あかん)の表示切り替え

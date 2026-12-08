@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-02a">
+  <meta name="sh-build" content="2026-12-08a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -988,6 +988,10 @@
           <i class="fas fa-sync-alt"></i> データを取得
         </button>
         <span id="bulkCount" style="font-size:12px; font-weight:bold; color:#4a5568; align-self:center;">-</span>
+        <!-- 🌟 同じASINが2行以上ある時の出し分け(Amazonは同じASINを1回のアップロードで1つにまとめるため、2回に分けて出す) -->
+        <button onclick="bulkDupFirstRound()" title="同じASINは最初の1行だけ残して、2つ目以降を除外します(1回目のアップロード用)" style="background:#dd6b20; color:white; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:11px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">① 重複の2つ目以降を除外</button>
+        <button onclick="bulkDupNextRound()" title="①で除外した重複の行だけを表示します(2回目のアップロード用)。3つ以上ある時は押すたびに次の分" style="background:#c05621; color:white; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:11px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">② 残りの重複だけ表示</button>
+        <button onclick="bulkShowAll()" title="除外を全部取り消して、読み込んだ時の一覧に戻します" style="background:#718096; color:white; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:11px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">全部戻す</button>
         <button onclick="openHazmatGuide()" style="background:#e53e3e; color:white; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:11px; display:flex; align-items:center; gap:4px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">
           <i class="fas fa-exclamation-triangle"></i> 危険物ガイド
         </button>
@@ -5668,15 +5672,33 @@ async function syncPatrolData() {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:#e53e3e; font-weight:bold;">❌ 通信エラーが発生しました</td></tr>';
       }
     }
+    // 🌟【重複ASIN】同じASINが2行以上ある時は、その行をオレンジにして「⚠ 重複」と出す。
+    //   Amazonの一括アップロードは、同じASINが2つあると1つにまとめてしまうので、2回に分けて出す。
+    //   ① 重複の2つ目以降を除外 → 1回目のアップロード
+    //   ② 残りの重複だけ表示   → 2回目のアップロード(3つ以上ある時は、押すたびに3つ目、4つ目…)
+    let bulkDupRoundNo = 0;      // 今どこまで出し分けたか(0=まだ、1=①を押した、2以上=②で出した回)
+    let bulkDupAsinCount = 0;    // 重複しているASINの種類の数
     function renderBulkRegisterTable() {
       const tbody = document.getElementById('bulkRegisterBody');
       let html = '';
+      // 同じASINが何行あるか数える
+      const asinTotal = {};
+      globalBulkData.forEach(item => { const a = String(item.asin || '').trim(); if (a) asinTotal[a] = (asinTotal[a] || 0) + 1; });
+      bulkDupAsinCount = Object.values(asinTotal).filter(n => n > 1).length;
+      bulkDupRoundNo = 0;
+      const asinSeen = {};
       
       globalBulkData.forEach(item => {
+        const a = String(item.asin || '').trim();
+        const total = a ? asinTotal[a] : 0;
+        let dupN = 0;   // 重複の何行目か(重複していない行は0)
+        if (total > 1) { asinSeen[a] = (asinSeen[a] || 0) + 1; dupN = asinSeen[a]; }
+        const rowBg = dupN ? '#feebc8' : '#fff';
+        const dupMark = dupN ? `<div style="font-size:10px; font-weight:bold; color:#c05621; margin-top:2px;">⚠ 重複 ${dupN}/${total}</div>` : '';
         html += `
-        <tr id="bulk_row_${item.sku}" style="border-bottom: 1px solid #e2e8f0; background: #fff;">
+        <tr id="bulk_row_${item.sku}" data-dup-n="${dupN}" style="border-bottom: 1px solid #e2e8f0; background: ${rowBg};">
           <td style="padding: 12px 10px; max-width: 200px; white-space: normal; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">${escapeHtml(item.title)}</td>
-          <td style="padding: 12px 10px; font-weight: bold; text-align: center; color: #1a365d;">${escapeHtml(item.asin)}</td>
+          <td style="padding: 12px 10px; font-weight: bold; text-align: center; color: #1a365d;">${escapeHtml(item.asin)}${dupMark}</td>
           <td style="padding: 12px 10px; font-family: monospace; text-align: center; color: #4a5568;">${escapeHtml(item.sku)}</td>
           <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #2d3748;">${escapeHtml(item.condition)}</td>
           <td style="padding: 10px; cursor: pointer; background: #ebf8ff; border: 1px dashed #90cdf4; max-width: 250px; white-space: normal;" onclick="openBulkDescModal('${item.sku}')">
@@ -5747,8 +5769,42 @@ async function syncPatrolData() {
       const rows = document.querySelectorAll('#bulkRegisterBody tr[id^="bulk_row_"]');
       let n = 0;
       rows.forEach(r => { if (r.style.display !== 'none') n++; });
-      el.innerText = n + '件';
+      el.innerText = n + '件' + (bulkDupAsinCount > 0 ? `(⚠ 重複ASIN ${bulkDupAsinCount}種)` : '');
     }
+    // 🌟【重複ASIN】行の表示/除外をまとめて切り替える
+    function bulkSetRowShown(row, shown) {
+      row.style.opacity = '1';
+      row.style.display = shown ? '' : 'none';
+    }
+    function bulkRows() {
+      return document.querySelectorAll('#bulkRegisterBody tr[id^="bulk_row_"]');
+    }
+    // ① 同じASINは最初の1行だけ残して、2つ目以降を除外(重複していない行はそのまま表示)
+    window.bulkDupFirstRound = function() {
+      if (bulkDupAsinCount === 0) return showToast('重複しているASINはありません');
+      bulkRows().forEach(row => bulkSetRowShown(row, Number(row.dataset.dupN || 0) <= 1));
+      bulkDupRoundNo = 1;
+      updateBulkCount();
+      showToast('✅ 重複の2つ目以降を除外しました(1回目のアップロード用)');
+    };
+    // ② ①で除外した重複の行だけを表示。もう一度押すと3つ目、4つ目…
+    window.bulkDupNextRound = function() {
+      if (bulkDupAsinCount === 0) return showToast('重複しているASINはありません');
+      const next = Math.max(bulkDupRoundNo, 1) + 1;
+      const rows = Array.from(bulkRows());
+      if (!rows.some(row => Number(row.dataset.dupN || 0) === next)) return showToast('もう残っていません');
+      rows.forEach(row => bulkSetRowShown(row, Number(row.dataset.dupN || 0) === next));
+      bulkDupRoundNo = next;
+      updateBulkCount();
+      showToast(`✅ 重複の${next}つ目だけを表示しました(${next}回目のアップロード用)`);
+    };
+    // 除外を全部取り消して、読み込んだ時の一覧に戻す
+    window.bulkShowAll = function() {
+      bulkRows().forEach(row => bulkSetRowShown(row, true));
+      bulkDupRoundNo = 0;
+      updateBulkCount();
+      showToast('✅ 全部の行を表示に戻しました');
+    };
     function openBulkDescModal(sku) {
       const item = globalBulkData.find(i => i.sku === sku);
       if(!item) return;

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-09a">
+  <meta name="sh-build" content="2026-12-10a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1323,6 +1323,7 @@
           <option>読込中...</option>
         </select>
         <div style="display:flex; gap:8px;">
+          <button onclick="openProfitLoss()" style="background:#2f855a; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📊 損益表</button>
           <button onclick="loadMonthlyData()" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
         </div>
       </div>
@@ -1351,6 +1352,7 @@
           <select id="expense-month-selector" onchange="renderExpenseTable()" style="padding:6px 8px; border-radius:8px; border:1px solid #cbd5e0; font-weight:bold; font-size:12px; outline:none; background:#fff; color:#1a365d; cursor:pointer;">
             <option value="ALL">すべて表示</option>
           </select>
+          <button onclick="openFixedCostModal()" style="background:#2b6cb0; color:white; border:none; padding:6px 12px; font-size:11px; border-radius:8px; font-weight:bold; cursor:pointer;">🔁 固定費</button>
           <button onclick="openExpenseModal()" style="background:#e53e3e; color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:11px; cursor:pointer; box-shadow:0 2px 4px rgba(229,62,62,0.15); display:flex; align-items:center; gap:4px;">
             <i class="fas fa-plus-circle"></i> 新規入力
           </button>
@@ -1371,6 +1373,69 @@
     </div>
   </div>
   
+  <!-- 🌟【損益表】1年ぶんを1月〜12月と合計で出す。確定申告の下書き用 -->
+  <div id="view-pl" class="view">
+    <div class="content">
+      <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="pl-year-selector" onchange="loadProfitLoss(this.value)" style="padding:8px; border-radius:6px; border:1px solid #cbd5e0; font-weight:bold; font-size:14px; outline:none; background:#fff;">
+          <option>読込中...</option>
+        </select>
+        <div style="display:flex; gap:8px;">
+          <button onclick="downloadProfitLossCsv()" style="background:#2f855a; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">⬇ CSVで保存</button>
+          <button onclick="loadProfitLoss(document.getElementById('pl-year-selector').value)" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
+        </div>
+      </div>
+      <div style="overflow:auto; max-height:65vh; background:white; border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+        <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:11px; white-space:nowrap; min-width:1100px;">
+          <thead id="pl-head"></thead>
+          <tbody id="pl-body"><tr><td style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</td></tr></tbody>
+        </table>
+      </div>
+      <div id="pl-tax" style="margin-top:14px;"></div>
+      <div style="font-size:11px; color:#718096; margin-top:10px; line-height:1.7;">
+        ※ 確定申告の下書き用です。最終的な数字は会計ソフトや税理士で確かめてください。<br>
+        ※ 経費の科目は、経費の種類から決まりで振り分けています(梱包資材→荷造運賃、ツール代→支払手数料、その他→雑費)。<br>
+        ※ Amazonのレポートから自動で入った手数料は「Amazon手数料(注文以外)」にまとめています。
+      </div>
+    </div>
+  </div>
+
+  <!-- 🌟【固定費】毎月決まった日に、経費へ自動で入る -->
+  <div id="fixedCostModal" class="modal">
+    <div class="modal-content" style="max-width:520px;">
+      <h3 style="color:#2b6cb0; margin-top:0; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">🔁 固定費(毎月自動で経費に入る)</h3>
+      <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">毎月その日を過ぎると、経費一覧に1件ずつ自動で入ります。登録した月から入り、過去にはさかのぼりません。自宅と兼ねている家賃などは「事業で使う割合」を変えると、その分だけが経費になります。</div>
+      <div id="fixedCostList" style="max-height:200px; overflow:auto; margin-bottom:12px;"></div>
+      <input type="hidden" id="fcId">
+      <label style="font-size:11px; font-weight:bold; color:#4a5568;">名前</label>
+      <input type="text" id="fcName" placeholder="例: 家賃、ネット回線、Keepa" style="width:100%; padding:8px; margin:4px 0 8px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+      <div style="display:flex; gap:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:bold; color:#4a5568;">勘定科目</label>
+          <select id="fcAccount" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; background:#fff;"></select>
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:bold; color:#4a5568;">金額(1か月)</label>
+          <input type="number" id="fcAmount" placeholder="例: 5000" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:8px;">
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:bold; color:#4a5568;">毎月の日(1〜28)</label>
+          <input type="number" id="fcDay" value="1" min="1" max="28" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:11px; font-weight:bold; color:#4a5568;">事業で使う割合(%)</label>
+          <input type="number" id="fcRatio" value="100" min="1" max="100" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
+        </div>
+      </div>
+      <div class="modal-actions" style="margin-top:16px; display:flex; gap:8px;">
+        <button style="flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; font-size:12px; background:#e2e8f0; color:#4a5568; cursor:pointer;" onclick="closeFixedCostModal()">閉じる</button>
+        <button style="flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; font-size:12px; background:#a0aec0; color:white; cursor:pointer;" onclick="resetFixedCostForm()">新しく入力</button>
+        <button id="fcSaveBtn" style="flex:1; padding:10px; border:none; border-radius:6px; font-weight:bold; background:#2b6cb0; color:white; font-size:13px; cursor:pointer;" onclick="saveFixedCost()">保存</button>
+      </div>
+    </div>
+  </div>
   <div id="expenseModal" class="modal">
     <div class="modal-content">
       <h3 style="color:#e53e3e; margin-top:0; border-bottom:2px solid #e2e8f0; padding-bottom:8px;">💸 経費サクッと入力</h3>
@@ -1390,6 +1455,24 @@
         <option value="梱包資材">📦 梱包資材</option>
         <option value="ツール代">💻 ツール代</option>
         <option value="その他">✍️ その他 (手入力)</option>
+        <optgroup label="勘定科目(確定申告の科目)">
+          <option value="acc:荷造運賃">荷造運賃</option>
+          <option value="acc:通信費">通信費</option>
+          <option value="acc:水道光熱費">水道光熱費</option>
+          <option value="acc:旅費交通費">旅費交通費</option>
+          <option value="acc:広告宣伝費">広告宣伝費</option>
+          <option value="acc:接待交際費">接待交際費</option>
+          <option value="acc:消耗品費">消耗品費</option>
+          <option value="acc:地代家賃">地代家賃</option>
+          <option value="acc:租税公課">租税公課</option>
+          <option value="acc:外注工賃">外注工賃</option>
+          <option value="acc:支払手数料">支払手数料</option>
+          <option value="acc:修繕費">修繕費</option>
+          <option value="acc:減価償却費">減価償却費</option>
+          <option value="acc:給料賃金">給料賃金</option>
+          <option value="acc:専従者給与">専従者給与</option>
+          <option value="acc:雑費">雑費</option>
+        </optgroup>
       </select>
       
       <input type="text" id="expTypeCustom" placeholder="経費の種類を入力してください" style="display:none; width:100%; padding:10px; margin-top:8px; border:1px solid #e53e3e; border-radius:6px; font-size:14px; box-sizing:border-box; outline:none;">
@@ -2386,6 +2469,7 @@
         else if(viewId === 'view-monthly-purchase') titleEl.innerText = '月別仕入情報';
         else if(viewId === 'view-monthly-sales') titleEl.innerText = '月別販売情報';
         else if(viewId === 'view-expense') titleEl.innerText = '経費一覧';
+        else if(viewId === 'view-pl') titleEl.innerText = '損益表';
         else if(viewId === 'view-job-logs') titleEl.innerText = '実行ログ';
         // 🌟【追加】指定が抜けていた画面。
         //   ここに無い画面へ移ると、上の帯が【前の画面の名前のまま】残っていた。
@@ -6370,6 +6454,216 @@ async function syncPatrolData() {
       });
       tbody.innerHTML = html;
     }
+    // =========================================================
+    // 🌟【損益表】(月別販売情報の「📊 損益表」から開く)
+    // =========================================================
+    const PL_CHANNEL_ORDER = ['Amazon', 'メルカリ', 'ヤフオク', 'ラクマ'];
+    let plData = null;
+    function plGasUrl() {
+      return AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+    }
+    function openProfitLoss() {
+      openView('view-pl');
+      loadProfitLoss();
+    }
+    async function loadProfitLoss(year) {
+      const body = document.getElementById('pl-body');
+      body.innerHTML = '<tr><td style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</td></tr>';
+      try {
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getProfitLoss', year: year || '' }) });
+        const json = await res.json();
+        if (!json.success) { body.innerHTML = '<tr><td style="padding:30px; text-align:center; color:#c53030;">' + escapeHtml(json.message || '読み込めませんでした') + '</td></tr>'; return; }
+        plData = json.data;
+        const sel = document.getElementById('pl-year-selector');
+        sel.innerHTML = (plData.years || [plData.year]).map(y => `<option value="${y}" ${String(y) === String(plData.year) ? 'selected' : ''}>${y}年</option>`).join('');
+        renderProfitLoss();
+      } catch (e) {
+        body.innerHTML = '<tr><td style="padding:30px; text-align:center; color:#c53030;">通信に失敗しました</td></tr>';
+      }
+    }
+    // 表の行を作る(画面とCSVで同じものを使う)
+    function buildProfitLossRows(d) {
+      const z = () => Array(12).fill(0);
+      const add = (a, b) => a.map((v, i) => v + (b ? b[i] : 0));
+      const sub = (a, b) => a.map((v, i) => v - (b ? b[i] : 0));
+      const rows = [];
+      // 売上
+      const chans = Object.keys(d.sales || {}).sort((a, b) => {
+        const ia = PL_CHANNEL_ORDER.indexOf(a), ib = PL_CHANNEL_ORDER.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+      });
+      rows.push({ head: '売上' });
+      let salesTotal = z();
+      chans.forEach(ch => { rows.push({ label: ch + ' 売上', v: d.sales[ch] }); salesTotal = add(salesTotal, d.sales[ch]); });
+      if ((d.hoten || []).some(x => x)) { rows.push({ label: '補填(その他の収入)', v: d.hoten }); salesTotal = add(salesTotal, d.hoten); }
+      rows.push({ label: '売上合計', v: salesTotal, strong: true });
+      // 売上原価
+      rows.push({ head: '売上原価' });
+      rows.push({ label: '売れた商品の仕入れ', v: d.cogs || z() });
+      const gross = sub(salesTotal, d.cogs || z());
+      rows.push({ label: '売上総利益(粗利)', v: gross, strong: true });
+      // 販売にかかった費用と経費
+      rows.push({ head: '経費' });
+      let expTotal = z();
+      const pushExp = (label, arr) => { if (arr && arr.some(x => x)) { rows.push({ label, v: arr }); expTotal = add(expTotal, arr); } };
+      pushExp('Amazon手数料(注文)', d.amazonOrderFee);
+      pushExp('他販路の手数料', d.otherFee);
+      const exp = d.expenses || {};
+      pushExp(d.amazonExpenseLabel, exp[d.amazonExpenseLabel]);
+      (d.accounts || []).forEach(acc => pushExp(acc, exp[acc]));
+      Object.keys(exp).filter(k => k !== d.amazonExpenseLabel && !(d.accounts || []).includes(k)).forEach(k => pushExp(k, exp[k]));
+      rows.push({ label: '経費合計', v: expTotal, strong: true });
+      rows.push({ label: '差し引き利益', v: sub(gross, expTotal), strong: true, final: true });
+      return rows;
+    }
+    function renderProfitLoss() {
+      const d = plData; if (!d) return;
+      const yen = n => (n < 0 ? '-¥' : '¥') + Math.abs(Math.round(n)).toLocaleString();
+      const th = 'padding:8px 10px; text-align:right; background:#edf2f7; position:sticky; top:0;';
+      document.getElementById('pl-head').innerHTML = '<tr><th style="' + th + ' text-align:left; left:0; z-index:11;">科目</th>' +
+        Array.from({ length: 12 }, (_, i) => `<th style="${th}">${i + 1}月</th>`).join('') + `<th style="${th}">合計</th></tr>`;
+      const rows = buildProfitLossRows(d);
+      document.getElementById('pl-body').innerHTML = rows.map(r => {
+        if (r.head) return `<tr><td colspan="14" style="padding:8px 10px; font-weight:bold; color:#2b6cb0; background:#f7fafc; border-top:1px solid #e2e8f0;">${escapeHtml(r.head)}</td></tr>`;
+        const total = r.v.reduce((a, b) => a + b, 0);
+        const st = r.final ? 'font-weight:bold; background:#fefcbf;' : (r.strong ? 'font-weight:bold; background:#f7fafc;' : '');
+        const color = n => n < 0 ? 'color:#c53030;' : '';
+        return `<tr style="${st}"><td style="padding:6px 10px; border-bottom:1px solid #edf2f7; position:sticky; left:0; background:inherit;">${escapeHtml(r.label)}</td>` +
+          r.v.map(n => `<td style="padding:6px 10px; text-align:right; border-bottom:1px solid #edf2f7; ${color(n)}">${n ? yen(n) : '-'}</td>`).join('') +
+          `<td style="padding:6px 10px; text-align:right; border-bottom:1px solid #edf2f7; font-weight:bold; ${color(total)}">${yen(total)}</td></tr>`;
+      }).join('');
+      const t = d.tax || {};
+      document.getElementById('pl-tax').innerHTML = `
+        <div style="background:white; border:1px solid #e2e8f0; border-radius:8px; padding:12px 14px; font-size:12px; line-height:1.9;">
+          <div style="font-weight:bold; color:#2b6cb0; margin-bottom:4px;">📄 申告用(${escapeHtml(String(d.year))}年)</div>
+          期首の在庫(1月1日時点で売れ残っていた仕入れ) <b>${yen(t.openInv || 0)}</b><br>
+          その年の仕入れ <b>${yen(t.purchases || 0)}</b><br>
+          期末の在庫(12月31日時点で売れ残っている仕入れ) <b>${yen(t.closeInv || 0)}</b><br>
+          売上原価(期首＋仕入れ−期末) <b>${yen(t.cogs || 0)}</b>
+          <div style="font-size:10px; color:#718096;">※ 上の表の「売れた商品の仕入れ」は売れた分だけの合計です。申告の売上原価は、こちらの計算を使います。</div>
+        </div>`;
+    }
+    function downloadProfitLossCsv() {
+      const d = plData; if (!d) return showToast('先に損益表を読み込んでください');
+      const rows = buildProfitLossRows(d);
+      const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+      const lines = [['科目', ...Array.from({ length: 12 }, (_, i) => (i + 1) + '月'), '合計'].map(q).join(',')];
+      rows.forEach(r => {
+        if (r.head) { lines.push(q('【' + r.head + '】')); return; }
+        lines.push([q(r.label), ...r.v.map(n => Math.round(n)), Math.round(r.v.reduce((a, b) => a + b, 0))].join(','));
+      });
+      const t = d.tax || {};
+      lines.push('');
+      lines.push(q('【申告用】'));
+      lines.push([q('期首の在庫'), Math.round(t.openInv || 0)].join(','));
+      lines.push([q('その年の仕入れ'), Math.round(t.purchases || 0)].join(','));
+      lines.push([q('期末の在庫'), Math.round(t.closeInv || 0)].join(','));
+      lines.push([q('売上原価'), Math.round(t.cogs || 0)].join(','));
+      const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `損益表_${d.year}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    // =========================================================
+    // 🌟【固定費】(経費一覧の「🔁 固定費」から開く)
+    // =========================================================
+    let fixedCostRows = [];
+    async function openFixedCostModal() {
+      document.getElementById('fixedCostModal').style.display = 'flex';
+      resetFixedCostForm();
+      await loadFixedCosts();
+    }
+    function closeFixedCostModal() {
+      document.getElementById('fixedCostModal').style.display = 'none';
+    }
+    function resetFixedCostForm() {
+      document.getElementById('fcId').value = '';
+      document.getElementById('fcName').value = '';
+      document.getElementById('fcAmount').value = '';
+      document.getElementById('fcDay').value = 1;
+      document.getElementById('fcRatio').value = 100;
+      const acc = document.getElementById('fcAccount');
+      if (acc.options.length) acc.value = '地代家賃';
+      document.getElementById('fcSaveBtn').innerText = '保存';
+    }
+    async function loadFixedCosts() {
+      const list = document.getElementById('fixedCostList');
+      list.innerHTML = '<div style="font-size:12px; color:#a0aec0;">⌛ 読み込み中...</div>';
+      try {
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getFixedCosts' }) });
+        const json = await res.json();
+        if (!json.success) { list.innerHTML = '<div style="font-size:12px; color:#c53030;">' + escapeHtml(json.message || '読み込めませんでした') + '</div>'; return; }
+        const accSel = document.getElementById('fcAccount');
+        if (!accSel.options.length) {
+          accSel.innerHTML = (json.accounts || []).map(a => `<option value="${a}">${a}</option>`).join('');
+          accSel.value = '地代家賃';
+        }
+        fixedCostRows = json.data || [];
+        if (fixedCostRows.length === 0) { list.innerHTML = '<div style="font-size:12px; color:#a0aec0;">まだ登録がありません</div>'; return; }
+        list.innerHTML = fixedCostRows.map(f => `
+          <div style="display:flex; align-items:center; gap:8px; padding:6px 8px; border-bottom:1px solid #edf2f7; font-size:12px;">
+            <div style="flex:1;"><b>${escapeHtml(f.name)}</b> <span style="color:#718096;">${escapeHtml(f.account)} / 毎月${f.pay_day}日${f.ratio < 100 ? ' / 事業分' + f.ratio + '%' : ''}</span></div>
+            <div style="font-weight:bold;">¥${Number(f.amount).toLocaleString()}</div>
+            <button onclick="editFixedCost(${f.id})" style="border:none; background:#ebf8ff; color:#2b6cb0; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">編集</button>
+            <button onclick="deleteFixedCost(${f.id})" style="border:none; background:#fff5f5; color:#c53030; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;">削除</button>
+          </div>`).join('');
+      } catch (e) {
+        list.innerHTML = '<div style="font-size:12px; color:#c53030;">通信に失敗しました</div>';
+      }
+    }
+    function editFixedCost(id) {
+      const f = fixedCostRows.find(x => x.id === id); if (!f) return;
+      document.getElementById('fcId').value = f.id;
+      document.getElementById('fcName').value = f.name;
+      document.getElementById('fcAccount').value = f.account;
+      document.getElementById('fcAmount').value = f.amount;
+      document.getElementById('fcDay').value = f.pay_day;
+      document.getElementById('fcRatio').value = f.ratio;
+      document.getElementById('fcSaveBtn').innerText = '変更を保存';
+    }
+    async function saveFixedCost() {
+      const data = {
+        id: document.getElementById('fcId').value || undefined,
+        name: document.getElementById('fcName').value.trim(),
+        account: document.getElementById('fcAccount').value,
+        amount: Number(document.getElementById('fcAmount').value),
+        pay_day: Number(document.getElementById('fcDay').value),
+        ratio: Number(document.getElementById('fcRatio').value),
+      };
+      if (!data.name) return showToast('名前を入れてください');
+      if (!(data.amount > 0)) return showToast('金額を入れてください');
+      const btn = document.getElementById('fcSaveBtn');
+      btn.disabled = true; btn.innerText = '⌛ 保存中...';
+      try {
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFixedCost', data }) });
+        const json = await res.json();
+        if (!json.success) { showToast('❌ ' + (json.message || '保存できませんでした')); return; }
+        showToast(json.added > 0 ? `✅ 保存しました(今月までの${json.added}件を経費に入れました)` : '✅ 保存しました');
+        resetFixedCostForm();
+        await loadFixedCosts();
+        if (json.added > 0 && typeof loadExpenseListData === 'function') loadExpenseListData();
+      } catch (e) {
+        showToast('❌ 通信に失敗しました');
+      } finally {
+        btn.disabled = false;
+        if (btn.innerText.indexOf('⌛') === 0) btn.innerText = '保存';
+      }
+    }
+    async function deleteFixedCost(id) {
+      if (!confirm('この固定費を削除しますか？\n(もう経費に入った分は残ります)')) return;
+      try {
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'deleteFixedCost', id }) });
+        const json = await res.json();
+        if (!json.success) return showToast('❌ ' + (json.message || '削除できませんでした'));
+        showToast('✅ 削除しました');
+        await loadFixedCosts();
+      } catch (e) {
+        showToast('❌ 通信に失敗しました');
+      }
+    }
     function openExpenseModal() {
       const today = new Date();
       const yyyy = today.getFullYear();
@@ -6420,6 +6714,9 @@ async function syncPatrolData() {
       }
       const selectVal = document.getElementById('expTypeSelect').value;
       let type = selectVal;
+      // 🌟 勘定科目を選んだ時は、種類にも科目名を入れて、科目(account)も一緒に送る
+      let account = null;
+      if (selectVal.indexOf('acc:') === 0) { type = selectVal.slice(4); account = type; }
       if (selectVal === "その他") {
         type = document.getElementById('expTypeCustom').value.trim();
         if (!type) return alert("経費の種類を入力してください！");
@@ -6437,7 +6734,7 @@ async function syncPatrolData() {
           body: JSON.stringify({
             command: 'registerExpense',
             ssUrl: ssUrl,
-            data: { month: month, date: date, type: type, amount: amount, memo: memo }
+            data: { month: month, date: date, type: type, amount: amount, memo: memo, account: account }
           })
         });
         const json = await res.json();

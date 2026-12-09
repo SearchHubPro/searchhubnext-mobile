@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10a">
+  <meta name="sh-build" content="2026-12-10b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1385,7 +1385,7 @@
           <button onclick="loadProfitLoss(document.getElementById('pl-year-selector').value)" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
         </div>
       </div>
-      <div style="overflow:auto; max-height:65vh; background:white; border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+      <div class="no-swipe" style="overflow:auto; max-height:65vh; background:white; border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
         <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:11px; white-space:nowrap; min-width:1100px;">
           <thead id="pl-head"></thead>
           <tbody id="pl-body"><tr><td style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</td></tr></tbody>
@@ -3035,7 +3035,8 @@ async function syncPatrolData() {
             touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
             // 🌟 タブ帯の上で指を動かしたときは、タブを横スクロールしたいだけなので
             //   画面の切り替え(タブ移動・ホームへ戻る)は起こさない。
-            try { startedOnTabs = !!(e.target && e.target.closest && e.target.closest('.tabs')); }
+            //   横にスクロールする表(損益表など .no-swipe)の上も同じ扱いにする。
+            try { startedOnTabs = !!(e.target && e.target.closest && e.target.closest('.tabs, .no-swipe')); }
             catch (err) { startedOnTabs = false; }
           }, {passive: true});
           document.addEventListener('touchend', function(e) {
@@ -6524,11 +6525,12 @@ async function syncPatrolData() {
         Array.from({ length: 12 }, (_, i) => `<th style="${th}">${i + 1}月</th>`).join('') + `<th style="${th}">合計</th></tr>`;
       const rows = buildProfitLossRows(d);
       document.getElementById('pl-body').innerHTML = rows.map(r => {
-        if (r.head) return `<tr><td colspan="14" style="padding:8px 10px; font-weight:bold; color:#2b6cb0; background:#f7fafc; border-top:1px solid #e2e8f0;">${escapeHtml(r.head)}</td></tr>`;
+        if (r.head) return `<tr><td colspan="14" style="padding:8px 10px; font-weight:bold; color:#2b6cb0; background:#f7fafc; border-top:1px solid #e2e8f0;"><span style="position:sticky; left:10px;">${escapeHtml(r.head)}</span></td></tr>`;
         const total = r.v.reduce((a, b) => a + b, 0);
-        const st = r.final ? 'font-weight:bold; background:#fefcbf;' : (r.strong ? 'font-weight:bold; background:#f7fafc;' : '');
+        const bg = r.final ? '#fefcbf' : (r.strong ? '#f7fafc' : '#ffffff');
+        const st = (r.final || r.strong ? 'font-weight:bold; ' : '') + 'background:' + bg + ';';
         const color = n => n < 0 ? 'color:#c53030;' : '';
-        return `<tr style="${st}"><td style="padding:6px 10px; border-bottom:1px solid #edf2f7; position:sticky; left:0; background:inherit;">${escapeHtml(r.label)}</td>` +
+        return `<tr style="${st}"><td style="padding:6px 10px; border-bottom:1px solid #edf2f7; position:sticky; left:0; z-index:1; background:${bg}; box-shadow:1px 0 0 #e2e8f0;">${escapeHtml(r.label)}</td>` +
           r.v.map(n => `<td style="padding:6px 10px; text-align:right; border-bottom:1px solid #edf2f7; ${color(n)}">${n ? yen(n) : '-'}</td>`).join('') +
           `<td style="padding:6px 10px; text-align:right; border-bottom:1px solid #edf2f7; font-weight:bold; ${color(total)}">${yen(total)}</td></tr>`;
       }).join('');

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-08a">
+  <meta name="sh-build" content="2026-12-09a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1217,6 +1217,7 @@
           </button>
         </div>
         <div style="display:flex; gap:4px;">
+          <button onclick="bulkKeepaGraphs()" id="bulkGraphBtn" title="一覧の商品のKeepaグラフ(ランキング付き)をまとめて開きます。新しく読む分は1枚1トークン" style="background:#319795; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);">📈 グラフ一括表示</button>
           <button onclick="refreshBuyboxAll()" id="bbRefreshBtn" style="background:#2b6cb0; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-cart-shopping"></i> buybox平均を取得</button>
           <button onclick="copyAsins20()" style="background:#f7941d; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-copy"></i> ASIN20件コピー</button>
           <button onclick="openSellerCentral20()" style="background:#805ad5; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-lock"></i> セラセン確認</button>
@@ -4501,6 +4502,9 @@ async function syncPatrolData() {
         }
       // 2️⃣ 画面にリストを描画（🌟デザイン改修版🌟）
         function renderResearcherList() {
+          // 🌟 一覧を描き直したら、グラフは全部閉じた状態に戻るので、一括ボタンも元に戻す
+          bulkGraphOpen = false;
+          setBulkGraphBtn('📈 グラフ一括表示', false);
           const resDiv = document.getElementById('researcherResult');
           document.getElementById('resCount').innerText = `残候補: ${globalResearcherData.length}件`;
           
@@ -6993,6 +6997,52 @@ async function syncPatrolData() {
       } catch (e) {
         slot.innerHTML = '<div style="font-size:11px; color:#c53030; padding:10px 0;">通信に失敗しました</div>';
       }
+    }
+    // 🌟【グラフ一括表示】リサーチリストの全部の商品のグラフを、上から順に1枚ずつ開く。
+    //   新しく読む分だけ1枚1トークン(一度読んだ画像は graphImageCache に残るので0)。
+    //   一気に頼むとKeepaに断られることがあるので、必ず1枚ずつ待ってから次へ進む。
+    //   開いている時にもう一度押すと全部閉じる(閉じるのはトークンを使わない)。
+    let bulkGraphOpen = false;
+    let bulkGraphBusy = false;
+    function setBulkGraphBtn(label, disabled) {
+      const b = document.getElementById('bulkGraphBtn');
+      if (!b) return;
+      b.innerText = label;
+      b.disabled = !!disabled;
+      b.style.opacity = disabled ? '0.7' : '1';
+    }
+    async function bulkKeepaGraphs() {
+      if (bulkGraphBusy) return;
+      const items = (typeof globalResearcherData !== 'undefined' && globalResearcherData) ? globalResearcherData : [];
+      const targets = [];
+      items.forEach((item, index) => {
+        const box = document.getElementById('rgraph_' + index);
+        if (item && item.asin && box) targets.push({ asin: item.asin, boxId: 'rgraph_' + index, box: box });
+      });
+      if (targets.length === 0) { showToast('グラフを開ける商品がありません'); return; }
+      // 開いている時は全部閉じる
+      if (bulkGraphOpen) {
+        targets.forEach(t => { if (t.box.dataset.open === '1') { t.box.dataset.open = '0'; t.box.style.display = 'none'; } });
+        bulkGraphOpen = false;
+        setBulkGraphBtn('📈 グラフ一括表示', false);
+        return;
+      }
+      const toOpen = targets.filter(t => t.box.dataset.open !== '1');
+      const newCount = toOpen.filter(t => !graphImageCache[t.asin]).length;
+      if (toOpen.length > 0 && newCount > 0) {
+        if (!confirm(`${toOpen.length}件のグラフを開きます。\n新しく読む${newCount}件ぶん、Keepaのトークンを${newCount}使います。\nよろしいですか？`)) return;
+      }
+      bulkGraphBusy = true;
+      let done = 0;
+      for (const t of toOpen) {
+        done++;
+        setBulkGraphBtn(`グラフ読み込み中（${done}/${toOpen.length}）`, true);
+        if (t.box.dataset.open === '1') continue;
+        await toggleKeepaGraph(t.asin, t.boxId);
+      }
+      bulkGraphBusy = false;
+      bulkGraphOpen = true;
+      setBulkGraphBtn('📉 グラフを全部閉じる', false);
     }
     // 🌟【buybox平均をまとめて取得】
     //   夜のリサーチは buybox を付けずに叩いているので、この列は空のまま来る。

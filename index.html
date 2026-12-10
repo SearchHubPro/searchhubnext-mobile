@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10b">
+  <meta name="sh-build" content="2026-12-10c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6655,13 +6655,16 @@ async function syncPatrolData() {
       }
     }
     async function deleteFixedCost(id) {
-      if (!confirm('この固定費を削除しますか？\n(もう経費に入った分は残ります)')) return;
+      if (!confirm('この固定費を削除しますか？')) return;
+      // 🌟 これまでに経費へ自動で入った分も消すかを選ぶ(OK=一緒に消す / キャンセル=経費は残す)
+      const withExpenses = confirm('これまでにこの固定費から経費に入った分も、一緒に消しますか？\n\nOK … 一緒に消す(テストで入れた時など)\nキャンセル … 経費は残す(解約した時など)');
       try {
-        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'deleteFixedCost', id }) });
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'deleteFixedCost', id, withExpenses }) });
         const json = await res.json();
         if (!json.success) return showToast('❌ ' + (json.message || '削除できませんでした'));
-        showToast('✅ 削除しました');
+        showToast(withExpenses ? `✅ 削除しました(経費${json.removed || 0}件も消しました)` : '✅ 削除しました(経費は残しています)');
         await loadFixedCosts();
+        if (withExpenses && typeof loadExpenseListData === 'function') loadExpenseListData();
       } catch (e) {
         showToast('❌ 通信に失敗しました');
       }

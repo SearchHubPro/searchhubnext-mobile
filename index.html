@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10d">
+  <meta name="sh-build" content="2026-12-10e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6643,10 +6643,10 @@ async function syncPatrolData() {
         const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFixedCost', data }) });
         const json = await res.json();
         if (!json.success) { showToast('❌ ' + (json.message || '保存できませんでした')); return; }
-        showToast(json.added > 0 ? `✅ 保存しました(今月までの${json.added}件を経費に入れました)` : '✅ 保存しました');
+        showToast(json.added > 0 ? `✅ 保存しました(今月までの${json.added}件を経費に入れました)` : (json.updated > 0 ? '✅ 保存しました(今月分の経費も書き換えました)' : '✅ 保存しました'));
         resetFixedCostForm();
         await loadFixedCosts();
-        if (json.added > 0 && typeof loadExpenseListData === 'function') loadExpenseListData();
+        if ((json.added > 0 || json.updated > 0) && typeof loadExpenseListData === 'function') loadExpenseListData();
       } catch (e) {
         showToast('❌ 通信に失敗しました');
       } finally {

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10c">
+  <meta name="sh-build" content="2026-12-10d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6433,7 +6433,7 @@ async function syncPatrolData() {
         const sheetRow = row[row.length - 1];
         let deleteBtn = "";
         if (!source.includes("Amazon自動")) {
-          deleteBtn = `<button onclick="deleteExpenseItem('${sheetRow}')" style="background:#fff5f5; color:#e53e3e; border:1px solid #feb2b2; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-trash-alt"></i></button>`;
+          deleteBtn = `<button onclick="${source.includes('固定費(自動)') ? 'fixedExpenseDeleteNotice()' : `deleteExpenseItem('${sheetRow}')`}" style="background:#fff5f5; color:#e53e3e; border:1px solid #feb2b2; padding:4px 8px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-trash-alt"></i></button>`;
         }
         html += `
         <div class="card" style="padding:10px 12px; margin-bottom:8px;">
@@ -6771,6 +6771,12 @@ async function syncPatrolData() {
         btn.innerText = "🚀 経費を登録";
         btn.disabled = false;
       }
+    }
+    // 🌟 固定費から自動で入った経費は、ここで消しても次に開いた時にまた入ってくるので、
+    //   削除はせず、固定費の画面で削除・編集するよう案内してそのまま開く
+    function fixedExpenseDeleteNotice() {
+      alert('この経費は固定費から毎月自動で入っています。\n\n止めるときは固定費の画面で「削除」、金額を変えるときは「編集」してください。\n\nOKを押すと固定費の画面を開きます。');
+      openFixedCostModal();
     }
     async function deleteExpenseItem(sheetRow) {
       if(!confirm("この経費データを削除してもよろしいですか？\n（※この操作は取り消せません）")) return;

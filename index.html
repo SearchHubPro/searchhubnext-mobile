@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10f">
+  <meta name="sh-build" content="2026-12-10g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -436,6 +436,7 @@
       }
     }
   </style>
+<style>.btn3{display:block; white-space:nowrap;}</style>
 </head>
 <body>
   <div id="ptr-indicator">⬇️ 引っ張って更新...</div>
@@ -1216,12 +1217,12 @@
             <i class="fas fa-play"></i> 続きを実行
           </button>
         </div>
-        <div style="display:flex; gap:4px;">
-          <button onclick="bulkKeepaGraphs()" id="bulkGraphBtn" title="一覧の商品のKeepaグラフ(ランキング付き)をまとめて開きます。新しく読む分は1枚1トークン" style="background:#319795; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);">📈 グラフ一括表示</button>
-          <button onclick="refreshBuyboxAll()" id="bbRefreshBtn" style="background:#2b6cb0; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-cart-shopping"></i> buybox平均を取得</button>
-          <button onclick="copyAsins20()" style="background:#f7941d; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-copy"></i> ASIN20件コピー</button>
-          <button onclick="openSellerCentral20()" style="background:#805ad5; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-lock"></i> セラセン確認</button>
-          <button onclick="removeCheckedItems()" style="background:#e53e3e; color:white; border:none; padding:8px 12px; border-radius:6px; font-size:11px; font-weight:bold; box-shadow:0 1px 3px rgba(0,0,0,0.1);"><i class="fas fa-trash-alt"></i> チェック削除</button>
+        <div style="display:flex; gap:4px; width:100%;">
+          <button onclick="bulkKeepaGraphs()" id="bulkGraphBtn" title="一覧の商品のKeepaグラフ(ランキング付き)をまとめて開きます。新しく読む分は1枚1トークン" style="background:#319795; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3">📈</span><span class="btn3">グラフ</span><span class="btn3">一括表示</span></button>
+          <button onclick="refreshBuyboxAll()" id="bbRefreshBtn" style="background:#2b6cb0; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-cart-shopping"></i></span><span class="btn3">buybox</span><span class="btn3">平均を取得</span></button>
+          <button onclick="copyAsins20()" style="background:#f7941d; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-copy"></i></span><span class="btn3">ASIN20件</span><span class="btn3">コピー</span></button>
+          <button onclick="openSellerCentral20()" style="background:#805ad5; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-lock"></i></span><span class="btn3">セラセン</span><span class="btn3">確認</span></button>
+          <button onclick="removeCheckedItems()" style="background:#e53e3e; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-trash-alt"></i></span><span class="btn3">チェック</span><span class="btn3">削除</span></button>
         </div>
       </div>
       
@@ -1317,15 +1318,15 @@
   </div>
   <div id="view-monthly-sales" class="view">
     <div class="content">
-      <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+      <div style="margin-bottom:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 0;">
         <select id="monthly-sales-year-selector" onchange="loadMonthlyData()" style="padding:8px; border-radius:6px; border:1px solid #cbd5e0; font-weight:bold; font-size:14px; outline:none; background:#fff; color:#1a365d; min-width:92px; margin-right:8px;"><option>--</option></select>
         <select id="monthly-sales-selector" onchange="renderMonthlyData()" style="padding:8px; border-radius:6px; border:1px solid #cbd5e0; font-weight:bold; font-size:14px; outline:none; background:#fff; color:#1a365d; min-width: 140px;">
           <option>読込中...</option>
         </select>
-        <div style="display:flex; gap:8px;">
-          <button onclick="openProfitLoss()" style="background:#2f855a; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📊 損益表</button>
-          <button onclick="openInventoryAnalysis()" style="background:#b7791f; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📦 在庫分析</button>
-          <button onclick="loadMonthlyData()" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
+        <div style="display:flex; gap:8px; width:100%;">
+          <button onclick="openProfitLoss()" style="background:#2f855a; color:white; border:none; flex:1; padding:8px 6px; white-space:nowrap; border-radius:6px; font-size:11px; font-weight:bold;">📊 損益表</button>
+          <button onclick="openInventoryAnalysis()" style="background:#b7791f; color:white; border:none; flex:1; padding:8px 6px; white-space:nowrap; border-radius:6px; font-size:11px; font-weight:bold;">📦 在庫分析</button>
+          <button onclick="loadMonthlyData()" style="background:#1a365d; color:white; border:none; flex:1; padding:8px 6px; white-space:nowrap; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
         </div>
       </div>
       <div id="monthly-sales-summary" style="margin-bottom:16px;"></div>
@@ -4607,7 +4608,7 @@ async function syncPatrolData() {
         function renderResearcherList() {
           // 🌟 一覧を描き直したら、グラフは全部閉じた状態に戻るので、一括ボタンも元に戻す
           bulkGraphOpen = false;
-          setBulkGraphBtn('📈 グラフ一括表示', false);
+          setBulkGraphBtn('<span class="btn3">📈</span><span class="btn3">グラフ</span><span class="btn3">一括表示</span>', false);
           const resDiv = document.getElementById('researcherResult');
           document.getElementById('resCount').innerText = `残候補: ${globalResearcherData.length}件`;
           
@@ -7422,10 +7423,11 @@ async function syncPatrolData() {
     //   開いている時にもう一度押すと全部閉じる(閉じるのはトークンを使わない)。
     let bulkGraphOpen = false;
     let bulkGraphBusy = false;
+    const BULK_GRAPH_LABEL = '<span class="btn3">📈</span><span class="btn3">グラフ</span><span class="btn3">一括表示</span>';
     function setBulkGraphBtn(label, disabled) {
       const b = document.getElementById('bulkGraphBtn');
       if (!b) return;
-      b.innerText = label;
+      b.innerHTML = label;
       b.disabled = !!disabled;
       b.style.opacity = disabled ? '0.7' : '1';
     }
@@ -7442,7 +7444,7 @@ async function syncPatrolData() {
       if (bulkGraphOpen) {
         targets.forEach(t => { if (t.box.dataset.open === '1') { t.box.dataset.open = '0'; t.box.style.display = 'none'; } });
         bulkGraphOpen = false;
-        setBulkGraphBtn('📈 グラフ一括表示', false);
+        setBulkGraphBtn(BULK_GRAPH_LABEL, false);
         return;
       }
       const toOpen = targets.filter(t => t.box.dataset.open !== '1');
@@ -7454,13 +7456,13 @@ async function syncPatrolData() {
       let done = 0;
       for (const t of toOpen) {
         done++;
-        setBulkGraphBtn(`グラフ読み込み中（${done}/${toOpen.length}）`, true);
+        setBulkGraphBtn(`<span class="btn3">⏳</span><span class="btn3">読み込み中</span><span class="btn3">${done}/${toOpen.length}</span>`, true);
         if (t.box.dataset.open === '1') continue;
         await toggleKeepaGraph(t.asin, t.boxId);
       }
       bulkGraphBusy = false;
       bulkGraphOpen = true;
-      setBulkGraphBtn('📉 グラフを全部閉じる', false);
+      setBulkGraphBtn('<span class="btn3">📉</span><span class="btn3">グラフを</span><span class="btn3">全部閉じる</span>', false);
     }
     // 🌟【buybox平均をまとめて取得】
     //   夜のリサーチは buybox を付けずに叩いているので、この列は空のまま来る。
@@ -7475,7 +7477,7 @@ async function syncPatrolData() {
       if (asins.length === 0) { alert('ASINがありません'); return; }
       const btn = document.getElementById('bbRefreshBtn');
       const original = btn ? btn.innerHTML : '';
-      if (btn) { btn.disabled = true; btn.innerHTML = '取得中… (' + asins.length + '件)'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="btn3">⏳</span><span class="btn3">取得中…</span><span class="btn3">' + asins.length + '件</span>'; }
       try {
         const res = await fetchWithAuth(getManagerApiUrl(), {
           method: 'POST',

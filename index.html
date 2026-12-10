@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10e">
+  <meta name="sh-build" content="2026-12-10f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1324,6 +1324,7 @@
         </select>
         <div style="display:flex; gap:8px;">
           <button onclick="openProfitLoss()" style="background:#2f855a; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📊 損益表</button>
+          <button onclick="openInventoryAnalysis()" style="background:#b7791f; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">📦 在庫分析</button>
           <button onclick="loadMonthlyData()" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
         </div>
       </div>
@@ -1374,6 +1375,22 @@
   </div>
   
   <!-- 🌟【損益表】1年ぶんを1月〜12月と合計で出す。確定申告の下書き用 -->
+  <div id="view-inv" class="view">
+    <div class="content">
+      <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="inv-year-selector" onchange="loadInventoryAnalysis(this.value)" style="padding:8px; border-radius:6px; border:1px solid #cbd5e0; font-weight:bold; font-size:14px; outline:none; background:#fff;">
+          <option>読込中...</option>
+        </select>
+        <button onclick="loadInventoryAnalysis(document.getElementById('inv-year-selector').value)" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;"><i class="fas fa-sync-alt"></i> 更新</button>
+      </div>
+      <div id="inv-body"></div>
+      <div style="font-size:11px; color:#718096; margin-top:10px; line-height:1.7;">
+        ※ 在庫日数は仕入日から数えています。返金・補填になった商品は、在庫日数と利益率の平均から外しています。<br>
+        ※ 回転率は「その年の売上原価 ÷ 月末の在庫額の平均」です。年の途中は1年に換算しています。<br>
+        ※ 今の在庫は、選んだ年に関係なく、今日の時点でまだ売れていない商品です。
+      </div>
+    </div>
+  </div>
   <div id="view-pl" class="view">
     <div class="content">
       <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -2470,6 +2487,7 @@
         else if(viewId === 'view-monthly-sales') titleEl.innerText = '月別販売情報';
         else if(viewId === 'view-expense') titleEl.innerText = '経費一覧';
         else if(viewId === 'view-pl') titleEl.innerText = '損益表';
+        else if(viewId === 'view-inv') titleEl.innerText = '在庫分析';
         else if(viewId === 'view-job-logs') titleEl.innerText = '実行ログ';
         // 🌟【追加】指定が抜けていた画面。
         //   ここに無い画面へ移ると、上の帯が【前の画面の名前のまま】残っていた。
@@ -5132,6 +5150,7 @@ async function syncPatrolData() {
             <div style="text-align:right;">
               <div style="font-size:10px; color:#a0aec0;">No.${item.no || '-'}</div>
               <div style="font-size:11px; color:#4a5568; font-weight:bold;"><i class="far fa-calendar-alt"></i> ${item.buyDate || '-'}</div>
+              <div style="margin-top:3px;">${ledgerDaysBadge(item)}</div>
             </div>
           </div>
           <div style="display:flex; gap:10px; margin-bottom:8px;">
@@ -6462,6 +6481,97 @@ async function syncPatrolData() {
     let plData = null;
     function plGasUrl() {
       return AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+    }
+    // 🌟 台帳の在庫日数。売れた商品は「何日で売れたか」、まだの商品は「今日まで何日か」。
+    //   まだの商品は90日を超えたらオレンジ、180日を超えたら赤(長期在庫の目印)
+    function ledgerDaysBadge(item) {
+      const toT = (v) => { const m = String(v || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+      const b = toT(item.buyDate);
+      if (isNaN(b) || item.status === '返金済み' || item.status === '補填済み') return '';
+      const pill = (text, bg, fg) => `<span style="display:inline-block; background:${bg}; color:${fg}; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;">${text}</span>`;
+      if (item.sellDate) {
+        const sd = toT(item.sellDate);
+        if (isNaN(sd)) return '';
+        return pill(`${Math.max(0, Math.round((sd - b) / 86400000))}日で販売`, '#edf2f7', '#4a5568');
+      }
+      const now = new Date();
+      const d = Math.max(0, Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - b) / 86400000));
+      if (d > 180) return pill(`在庫${d}日`, '#e53e3e', '#fff');
+      if (d > 90) return pill(`在庫${d}日`, '#dd6b20', '#fff');
+      return pill(`在庫${d}日`, '#ebf8ff', '#2b6cb0');
+    }
+    // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
+    function openInventoryAnalysis() {
+      openView('view-inv');
+      loadInventoryAnalysis();
+    }
+    async function loadInventoryAnalysis(year) {
+      const box = document.getElementById('inv-body');
+      box.innerHTML = '<div class="card" style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</div>';
+      try {
+        const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getInventoryAnalysis', year: year || '' }) });
+        const json = await res.json();
+        if (!json.success) { box.innerHTML = '<div class="card" style="padding:30px; text-align:center; color:#c53030;">' + escapeHtml(json.message || '読み込めませんでした') + '</div>'; return; }
+        const d = json.data;
+        const sel = document.getElementById('inv-year-selector');
+        sel.innerHTML = (d.years || [d.year]).map(y => `<option value="${y}" ${String(y) === String(d.year) ? 'selected' : ''}>${y}年</option>`).join('');
+        renderInventoryAnalysis(d);
+      } catch (e) {
+        box.innerHTML = '<div class="card" style="padding:30px; text-align:center; color:#c53030;">通信に失敗しました</div>';
+      }
+    }
+    function renderInventoryAnalysis(d) {
+      const yen = (n) => '¥' + Math.round(Number(n) || 0).toLocaleString();
+      const tile = (label, value, sub, color) => `
+        <div class="card" style="padding:10px 12px; margin:0;">
+          <div style="font-size:10px; color:#718096; font-weight:bold;">${label}</div>
+          <div style="font-size:18px; font-weight:900; color:${color || '#1a365d'}; margin-top:2px;">${value}</div>
+          ${sub ? `<div style="font-size:10px; color:#a0aec0; margin-top:2px;">${sub}</div>` : ''}
+        </div>`;
+      const grid = (inner) => `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:8px; margin-bottom:14px;">${inner}</div>`;
+      const head = (text) => `<div style="font-size:13px; font-weight:bold; color:#2d3748; margin:4px 0 8px;">${text}</div>`;
+      const s = d.sold, st = d.stock;
+      const rate = s.profitRate;
+      const rateColor = rate == null ? null : (rate < 0 ? '#e53e3e' : '#2f855a');
+      const turnSub = d.months > 0 && d.months < 12 ? `${d.months}か月分を1年に換算` : '1年で在庫が入れ替わった回数';
+      let html = '';
+      html += head(`${d.year}年に売れた分`);
+      html += grid(
+        tile('売れた件数', `${Number(s.count).toLocaleString()}件`, `売上 ${yen(s.sales)}`) +
+        tile('平均の在庫日数', s.avgDays == null ? '-' : `${s.avgDays}日`, '仕入れてから売れるまで') +
+        tile('平均の利益率', rate == null ? '-' : `${rate}%`, `利益 ${yen(s.profit)} ÷ 売上`, rateColor) +
+        tile('回転率', d.turnover == null ? '-' : `${d.turnover}回`, turnSub)
+      );
+      html += head(`今の在庫(${d.today} 時点)`);
+      html += grid(
+        tile('在庫', `${Number(st.count).toLocaleString()}件`, `仕入額 ${yen(st.amount)}`) +
+        tile('90日超', `${Number(st.over90.count).toLocaleString()}件`, `仕入額 ${yen(st.over90.amount)}`, '#dd6b20') +
+        tile('180日超', `${Number(st.over180.count).toLocaleString()}件`, `仕入額 ${yen(st.over180.amount)}`, '#e53e3e')
+      );
+      html += head(`長期在庫(90日超)の一覧 — 日数の長い順${d.longTotal > d.longList.length ? `(上位${d.longList.length}件 / 全${d.longTotal}件)` : ''}`);
+      if (!d.longList.length) {
+        html += '<div class="card" style="padding:20px; text-align:center; color:#a0aec0;">90日を超えた在庫はありません。</div>';
+      } else {
+        d.longList.forEach(it => {
+          const bg = it.days > 180 ? '#e53e3e' : '#dd6b20';
+          const img = it.imgUrl
+            ? `<img src="${it.imgUrl}" style="width:40px; height:40px; object-fit:contain; background:#fff; border:1px solid #e2e8f0; border-radius:6px; flex-shrink:0;">`
+            : '<div style="width:40px; height:40px; flex-shrink:0;"></div>';
+          html += `
+          <div class="card" style="padding:10px 12px; margin-bottom:8px; display:flex; gap:10px; align-items:center;">
+            ${img}
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.title) || '(商品名なし)'}</div>
+              <div style="font-size:10px; color:#718096; margin-top:2px;">No.${it.no || '-'}　${escapeHtml(it.asin) || '-'}　仕入日 ${it.buyDate}　${it.status}</div>
+            </div>
+            <div style="text-align:right; flex-shrink:0;">
+              <span style="display:inline-block; background:${bg}; color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">${it.days}日</span>
+              <div style="font-size:11px; font-weight:bold; color:#2d3748; margin-top:3px;">${yen(it.cost)}</div>
+            </div>
+          </div>`;
+        });
+      }
+      document.getElementById('inv-body').innerHTML = html;
     }
     function openProfitLoss() {
       openView('view-pl');

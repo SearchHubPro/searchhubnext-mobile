@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-10h">
+  <meta name="sh-build" content="2026-12-10i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1148,6 +1148,7 @@
         <button class="tab-btn" onclick="switchTab('sniper-paypay', this, 'view-sniper')">ヤフフリ<span class="tab-dot"></span></button>
         <button class="tab-btn" onclick="switchTab('sniper-offmall', this, 'view-sniper')">オフモ<span class="tab-dot"></span></button>
       </div>
+      <button id="sniperGraphBtn" onclick="toggleSniperGraphs()" title="各商品にランキング付きのグラフを出します。新しく読む分は1枚1トークン" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">📈 OFF</button>
       <button class="ai-out-toggle" data-scope="sniper" onclick="toggleAiOut()" style="display:none;">対象外</button>
       <button onclick="syncPatrolData()" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:13px; cursor:pointer;"><i class="fas fa-sync-alt"></i></button>
     </div>
@@ -2439,6 +2440,7 @@
       
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
+      if (viewId === 'view-sniper' && typeof loadSniperGraphs === 'function') setTimeout(loadSniperGraphs, 0);
       currentActiveView = viewId;
       if (typeof shTabMark === 'function') shTabMark(viewId);
       
@@ -2550,6 +2552,7 @@
         b.style.display = n > 0 ? '' : 'none';
         b.textContent = shown ? '対象外を隠す' : '対象外 ' + n + '件';
       });
+      if (typeof loadSniperGraphs === 'function') loadSniperGraphs();
     }
     function toggleAiOut() { AppStorage.set('sh_show_ai_out', aiOutShown() ? '0' : '1'); applyAiOut(); }
     function recalcBadges() {
@@ -2922,6 +2925,8 @@ async function syncPatrolData() {
                   }
                   let htmlStr = buildPatrolCardBody(item, gasSiteName, dateTimeText, uniqueKey);
                   if (item.asin && item.asin !== "undefined") {
+                    // 🌟 スナイパーだけ、利益と一発解析の間にグラフの枠を置く(📈ONの時だけ中身を読む)
+                    if (/^S/.test(gasSiteName)) htmlStr += '<div class="sniper-graph" data-asin="' + escapeHtml(item.asin) + '" style="display:none; margin-top:10px;"></div>';
                     htmlStr += '<div style="margin-top:10px; border-top:1px dashed #e2e8f0; padding-top:10px;">' +
                       '<button class="auto-asin-btn" data-key="' + escapeHtml(uniqueKey) + '" data-url="' + escapeHtml(item.url) + '" onclick="markAsRead(this); openView(\'view-amazon\'); jumpToAmazonResearch(' + jsArg(item.asin) + ', ' + jsArg(item.title) + ', ' + jsArg(safeUrl(item.url)) + ', ' + jsArg(String(item.price || '')) + ', ' + jsArg(gasSiteName.replace(/^S/, '')) + ')">' +
                       '<span style="font-size:14px;">📦</span> ASIN: ' + escapeHtml(item.asin) + ' で一発解析</button></div>';
@@ -3119,6 +3124,7 @@ async function syncPatrolData() {
           document.querySelectorAll(`#${viewId} .tab-content`).forEach(c => c.classList.remove('active'));
           document.querySelectorAll(`#${viewId} .tab-btn`).forEach(b => b.classList.remove('active'));
           document.getElementById(targetId).classList.add('active'); btn.classList.add('active');
+          if (viewId === 'view-sniper' && typeof loadSniperGraphs === 'function') loadSniperGraphs();
         }
         function switchMonthlyTab(targetId, btn) {
           document.querySelectorAll('#view-monthly .tab-content').forEach(c => c.classList.remove('active'));
@@ -7383,6 +7389,64 @@ async function syncPatrolData() {
     //   毎回1減ったので当てにせず、こちらで持っておく。
     const graphImageCache = {};
     const GRAPH_IMG_STYLE = 'width:100%; max-width:500px; border:1px solid #e2e8f0; border-radius:8px;';
+    // 🌟【スナイパーのグラフ】📈ボタンでON/OFF。ONの時は、今見ているタブのカードにだけ
+    //   ランキング付きのグラフを出す(新しく読む分は1枚1トークン。一度読んだASINは読み直さない)。
+    //   スナイパー画面を開いていない時や、AI精査で隠れているカードは読まない。
+    const sniperGraphPending = {};
+    function sniperGraphOn() { return AppStorage.get('sh_sniper_graph', '0') === '1'; }
+    function toggleSniperGraphs() {
+      AppStorage.set('sh_sniper_graph', sniperGraphOn() ? '0' : '1');
+      loadSniperGraphs();
+    }
+    async function loadSniperGraphs() {
+      const on = sniperGraphOn();
+      const btn = document.getElementById('sniperGraphBtn');
+      if (btn) {
+        btn.textContent = on ? '📈 ON' : '📈 OFF';
+        btn.style.background = on ? '#319795' : '#edf2f7';
+        btn.style.color = on ? '#fff' : '#4a5568';
+      }
+      const slots = document.querySelectorAll('#view-sniper .sniper-graph');
+      if (!on) { slots.forEach(el => { el.style.display = 'none'; }); return; }
+      const view = document.getElementById('view-sniper');
+      if (!view || !view.classList.contains('active')) return;
+      const aiShown = document.body.classList.contains('show-ai-out');
+      const targets = [];
+      slots.forEach(el => {
+        const inActive = !!el.closest('.tab-content.active');
+        const hidden = !aiShown && !!el.closest('.ai-out-card');
+        if (!inActive || hidden) return;
+        el.style.display = '';
+        targets.push(el);
+      });
+      for (const el of targets) {
+        const asin = el.getAttribute('data-asin');
+        if (!asin) continue;
+        if (graphImageCache[asin]) {
+          if (!el.querySelector('img')) el.innerHTML = '<img src="' + graphImageCache[asin] + '" style="' + GRAPH_IMG_STYLE + '">';
+          continue;
+        }
+        if (sniperGraphPending[asin]) continue;
+        sniperGraphPending[asin] = true;
+        el.innerHTML = '<div style="font-size:11px; color:#718096; padding:6px 0;">グラフを読み込み中…</div>';
+        try {
+          const res = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'keepaGraph', asin: asin }) });
+          const json = await res.json();
+          if (json.success && json.dataUrl) graphImageCache[asin] = json.dataUrl;
+          // 同じASINのカードが複数あれば全部に入れる
+          document.querySelectorAll('#view-sniper .sniper-graph').forEach(x => {
+            if (x.getAttribute('data-asin') !== asin) return;
+            x.innerHTML = graphImageCache[asin]
+              ? '<img src="' + graphImageCache[asin] + '" style="' + GRAPH_IMG_STYLE + '">'
+              : '<div style="font-size:11px; color:#c53030; padding:6px 0;">' + escapeHtml(json.message || 'グラフを取得できませんでした') + '</div>';
+          });
+        } catch (e) {
+          el.innerHTML = '<div style="font-size:11px; color:#c53030; padding:6px 0;">通信に失敗しました</div>';
+        } finally {
+          sniperGraphPending[asin] = false;
+        }
+      }
+    }
     async function toggleKeepaGraph(asin, boxId) {
       const box = document.getElementById(boxId);
       if (!box) return;

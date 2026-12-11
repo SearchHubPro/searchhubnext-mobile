@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12c">
+  <meta name="sh-build" content="2026-12-12d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -625,7 +625,10 @@
     <div class="content">
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
         <div style="font-size:12px; color:#718096;">直近100件の実行ログです。</div>
-        <button onclick="loadJobLogs()" style="background:#edf2f7; color:#4a5568; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;"><i class="fas fa-sync-alt"></i> 更新</button>
+        <div style="display:flex; gap:6px;">
+          <button id="jobLogSoldBtn" onclick="window.JOBLOG_SOLD_ONLY = !window.JOBLOG_SOLD_ONLY; loadJobLogs();" style="background:#edf2f7; color:#4a5568; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">🛒 売れた通知だけ</button>
+          <button onclick="loadJobLogs()" style="background:#edf2f7; color:#4a5568; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:11px; cursor:pointer;"><i class="fas fa-sync-alt"></i> 更新</button>
+        </div>
       </div>
       <div id="job-logs-list"></div>
     </div>
@@ -1002,7 +1005,8 @@
           <i class="fab fa-amazon" style="margin-right:4px;"></i> アップロードへ
         </a>
         
-        <button id="bulkCompleteBtn" onclick="completeBulkRegistration()" style="background:#07A27B; color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:11px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">
+        <button id="bulkSpapiAllBtn" onclick="bulkSpapiListAll(this)" title="表示中の行をまとめてAmazonに出品します(先に全部チェックして、通ったものだけ出品)" style="display:none; background:#2b6cb0; color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">🚀 まとめて出品</button>
+          <button id="bulkCompleteBtn" onclick="completeBulkRegistration()" style="background:#07A27B; color:white; border:none; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:11px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">
           ✅ 登録完了（出品中へ変更）
         </button>
       </div>
@@ -5837,6 +5841,8 @@ async function syncPatrolData() {
         if (json.success && json.data.length > 0) {
           globalBulkData = json.data;
           window.BULK_SPAPI = !!json.spapiEnabled;
+          const allBtn = document.getElementById('bulkSpapiAllBtn');
+          if (allBtn) allBtn.style.display = window.BULK_SPAPI ? '' : 'none';
           renderBulkRegisterTable();
         } else {
           tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:30px; color:#a0aec0;">現在、一括登録対象（納品待ち）の商品はありません。</td></tr>';
@@ -5869,13 +5875,16 @@ async function syncPatrolData() {
         const total = a ? asinTotal[a] : 0;
         let dupN = 0;   // 重複の何行目か(重複していない行は0)
         if (total > 1) { asinSeen[a] = (asinSeen[a] || 0) + 1; dupN = asinSeen[a]; }
-        const rowBg = dupN ? '#feebc8' : '#fff';
+        // 🌟 SKUがASINの10文字だけになっている(コピペ間違い)時は赤で知らせる。ASIN入りのSKUはそのままでよい
+        const skuStr = String(item.sku || '').trim();
+        const skuIsAsin = /^B0[0-9A-Z]{8}$/i.test(skuStr) || (!!a && skuStr.toUpperCase() === a.toUpperCase());
+        const rowBg = skuIsAsin ? '#fed7d7' : (dupN ? '#feebc8' : '#fff');
         const dupMark = dupN ? `<div style="font-size:10px; font-weight:bold; color:#c05621; margin-top:2px;">⚠ 重複 ${dupN}/${total}</div>` : '';
         html += `
-        <tr id="bulk_row_${item.sku}" data-dup-n="${dupN}" style="border-bottom: 1px solid #e2e8f0; background: ${rowBg};">
+        <tr id="bulk_row_${item.sku}" data-dup-n="${dupN}" data-sku-asin="${skuIsAsin ? 1 : 0}" style="border-bottom: 1px solid #e2e8f0; background: ${rowBg};">
           <td style="padding: 12px 10px; max-width: 200px; white-space: normal; overflow: hidden; text-overflow: ellipsis; line-height: 1.4;">${escapeHtml(item.title)}</td>
           <td style="padding: 12px 10px; font-weight: bold; text-align: center; color: #1a365d;">${escapeHtml(item.asin)}${dupMark}</td>
-          <td style="padding: 12px 10px; font-family: monospace; text-align: center; color: #4a5568;">${escapeHtml(item.sku)}</td>
+          <td style="padding: 12px 10px; font-family: monospace; text-align: center; color: #4a5568;">${escapeHtml(item.sku)}${skuIsAsin ? '<div style="font-size:10px; font-weight:bold; color:#c53030; margin-top:2px; font-family:sans-serif;">⚠ SKUがASINだけです</div>' : ''}</td>
           <td style="padding: 12px 10px; text-align: center; font-weight: bold; color: #2d3748;">${escapeHtml(item.condition)}</td>
           <td style="padding: 10px; cursor: pointer; background: #ebf8ff; border: 1px dashed #90cdf4; max-width: 250px; white-space: normal;" onclick="openBulkDescModal('${item.sku}')">
             <div id="bulk_desc_${item.sku}" style="font-size:11px; line-height: 1.4; color: #4a5568;">${escapeHtml(item.desc)}</div>
@@ -5941,7 +5950,7 @@ async function syncPatrolData() {
           if (!preview) {
             btnEl.innerHTML = '✅ 出品済';
             const row = document.getElementById('bulk_row_' + sku);
-            if (row) { row.style.opacity = '0.45'; }
+            if (row) { row.style.opacity = '0.45'; row.dataset.listed = '1'; }
             return;
           }
           btnEl.innerHTML = '✅ OK';
@@ -5954,6 +5963,48 @@ async function syncPatrolData() {
         alert('❌ 通信エラーが発生しました');
         btnEl.innerHTML = old; btnEl.disabled = false;
       }
+    }
+    // 🌟【まとめて出品】表示中の行(除外していない・出品済みでない・SKUの警告が無い)を、
+    //   ① 先に全部「出品チェック」 → ② 通ったものだけ1件ずつ出品。途中で止めても、出した分はそのまま。
+    async function bulkSpapiListAll(btnEl) {
+      const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+      const targets = [];
+      let skuBad = 0;
+      document.querySelectorAll('#bulkRegisterBody tr[id^="bulk_row_"]').forEach(row => {
+        if (row.style.display === 'none' || row.dataset.listed === '1') return;
+        if (row.dataset.skuAsin === '1') { skuBad++; return; }
+        const it = (globalBulkData || []).find(x => 'bulk_row_' + x.sku === row.id);
+        if (it) targets.push(it);
+      });
+      if (targets.length === 0) return alert('出品する行がありません' + (skuBad ? `\n(SKUがASINだけの${skuBad}件は外しています)` : ''));
+      if (!confirm(`表示中の${targets.length}件をAmazonに出品します(FBA・表の値段)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
+      const old = btnEl.innerHTML; btnEl.disabled = true;
+      const call = async (it, preview) => {
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: 'FBA', preview: preview }) });
+        return await res.json();
+      };
+      const ok = [], ng = [];
+      for (let i = 0; i < targets.length; i++) {
+        btnEl.innerHTML = `チェック中 ${i + 1}/${targets.length}`;
+        try { const j = await call(targets[i], true); if (j.success) ok.push(targets[i]); else ng.push(`${targets[i].sku}: ${j.message || 'NG'}`); }
+        catch (e) { ng.push(`${targets[i].sku}: 通信エラー`); }
+      }
+      if (ok.length === 0) { alert('❌ チェックが通った商品がありません\n\n' + ng.join('\n')); btnEl.innerHTML = old; btnEl.disabled = false; return; }
+      if (!confirm(`チェックOK ${ok.length}件` + (ng.length ? ` / NG ${ng.length}件\n\n${ng.join('\n')}\n\nOKの${ok.length}件だけ` : '\n\nこの') + `出品しますか？`)) { btnEl.innerHTML = old; btnEl.disabled = false; return; }
+      let done = 0; const fail = [];
+      for (let i = 0; i < ok.length; i++) {
+        btnEl.innerHTML = `出品中 ${i + 1}/${ok.length}`;
+        try {
+          const j = await call(ok[i], false);
+          if (j.success) {
+            done++;
+            const row = document.getElementById('bulk_row_' + ok[i].sku);
+            if (row) { row.dataset.listed = '1'; row.style.opacity = '0.45'; }
+          } else fail.push(`${ok[i].sku}: ${j.message || '出品できませんでした'}`);
+        } catch (e) { fail.push(`${ok[i].sku}: 通信エラー`); }
+      }
+      btnEl.innerHTML = old; btnEl.disabled = false;
+      alert(`✅ ${done}件を出品しました` + (fail.length ? `\n❌ ${fail.length}件は出品できませんでした\n\n${fail.join('\n')}` : '') + `\n\n倉庫への納品はセラセンでいつも通り行ってください。`);
     }
     window.showToast = function(msg) {
       let toast = document.getElementById('sh-toast');
@@ -6007,7 +6058,9 @@ async function syncPatrolData() {
       const rows = document.querySelectorAll('#bulkRegisterBody tr[id^="bulk_row_"]');
       let n = 0;
       rows.forEach(r => { if (r.style.display !== 'none') n++; });
-      el.innerText = n + '件' + (bulkDupAsinCount > 0 ? `(⚠ 重複ASIN ${bulkDupAsinCount}種)` : '');
+      let skuBad = 0;
+      rows.forEach(r => { if (r.style.display !== 'none' && r.dataset.skuAsin === '1') skuBad++; });
+      el.innerText = n + '件' + (bulkDupAsinCount > 0 ? `(⚠ 重複ASIN ${bulkDupAsinCount}種)` : '') + (skuBad > 0 ? `(⚠ SKUがASINだけ ${skuBad}件)` : '');
     }
     // 🌟【重複ASIN】行の表示/除外をまとめて切り替える
     function bulkSetRowShown(row, shown) {
@@ -8683,16 +8736,18 @@ async function syncPatrolData() {
         return escapeHtml(`${prefix} ${parts.join("、")}`);
       }
       const container = document.getElementById("job-logs-list");
+      const soldBtn = document.getElementById("jobLogSoldBtn");
+      if (soldBtn) { soldBtn.style.background = window.JOBLOG_SOLD_ONLY ? "#07A27B" : "#edf2f7"; soldBtn.style.color = window.JOBLOG_SOLD_ONLY ? "#fff" : "#4a5568"; soldBtn.innerText = window.JOBLOG_SOLD_ONLY ? "🛒 売れた通知だけ ✓" : "🛒 売れた通知だけ"; }
       container.innerHTML = '<div style="text-align:center; color:#a0aec0; padding:20px;">読み込み中...</div>';
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
       try {
-        const res = await fetchWithAuth(mgrUrl, { method: "POST", body: JSON.stringify({ command: "getJobLogs" }) });
+        const res = await fetchWithAuth(mgrUrl, { method: "POST", body: JSON.stringify({ command: "getJobLogs", soldOnly: !!window.JOBLOG_SOLD_ONLY }) });
         const result = await res.json();
         if (!result.success) { container.innerHTML = '<div style="text-align:center; color:#e53e3e; padding:20px;">取得に失敗しました</div>'; return; }
         if (result.planLocked) { container.innerHTML = planLockHtml(result); return; }
         const logs = result.data || [];
         if (logs.length === 0) {
-          container.innerHTML = '<div style="text-align:center; color:#a0aec0; padding:20px;">まだログがありません</div>';
+          container.innerHTML = `<div style="text-align:center; color:#a0aec0; padding:20px;">${window.JOBLOG_SOLD_ONLY ? 'まだ売れた通知はありません' : 'まだログがありません'}</div>`;
           return;
         }
         const levelColor = { info: "#4a5568", success: "#38a169", error: "#e53e3e" };

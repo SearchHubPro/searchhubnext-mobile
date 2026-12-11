@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-11a">
+  <meta name="sh-build" content="2026-12-11b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1596,6 +1596,18 @@
       
       <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">商品説明（メモ）</label>
       <textarea id="edit_description" rows="3" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;"></textarea>
+
+      <!-- 🌟【帳簿3】仕入れの詳細(任意)。閉じたまま使えば今までと同じ -->
+      <details id="edit_detailBox" style="margin-top:10px; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;">
+        <summary style="font-size:12px; font-weight:bold; color:#4a5568; cursor:pointer;">詳細（任意）<span id="edit_detailHint" style="font-weight:normal; color:#a0aec0; margin-left:6px;"></span></summary>
+        <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">支払元</label>
+        <select id="edit_payMethod" style="width:100%; padding:8px; box-sizing:border-box;"></select>
+        <div style="font-size:10px; color:#a0aec0; margin-top:3px; line-height:1.5;">空のままならカード払い扱い（今まで通り、仕入れ日でカードを決めます）。カードを選ぶとそのカードの支払予測に、現金・その他を選ぶとカード支払予測から外れます。</div>
+        <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">追跡番号</label>
+        <input type="text" id="edit_trackingNo" placeholder="例: 1234-5678-9012" style="width:100%; padding:8px; box-sizing:border-box;">
+        <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">付属品</label>
+        <input type="text" id="edit_accessories" placeholder="例: 箱・説明書あり、ケーブルなし" style="width:100%; padding:8px; box-sizing:border-box;">
+      </details>
       
       <div style="background:#f8fafc; padding:10px; border-radius:8px; margin-top:12px; border:1px solid #e2e8f0;">
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
@@ -5052,7 +5064,7 @@ async function syncPatrolData() {
               document.getElementById('ledger-pagination').style.display = 'none';
               return;
             }
-            globalLedgerData = json.data;
+            globalLedgerData = json.data; window.globalCardNames = json.cardNames || [];
             ledgerCurrentPage = 1;
             renderLedgerList();
           } catch (err) {
@@ -5157,7 +5169,7 @@ async function syncPatrolData() {
             <div style="text-align:right;">
               <div style="font-size:10px; color:#a0aec0;">No.${item.no || '-'}</div>
               <div style="font-size:11px; color:#4a5568; font-weight:bold;"><i class="far fa-calendar-alt"></i> ${item.buyDate || '-'}</div>
-              <div style="margin-top:3px;">${ledgerDaysBadge(item)}</div>
+              <div style="margin-top:3px;">${ledgerDaysBadge(item)}${ledgerDetailBadges(item)}</div>
             </div>
           </div>
           <div style="display:flex; gap:10px; margin-bottom:8px;">
@@ -5578,6 +5590,23 @@ async function syncPatrolData() {
       document.getElementById('edit_itemId').value = item.itemId || '';
       document.getElementById('edit_purchaseUrl').value = item.url || '';
       document.getElementById('edit_description').value = item.description || '';
+      // 🌟【帳簿3】仕入れの詳細(任意)
+      (function () {
+        const sel = document.getElementById('edit_payMethod');
+        const cards = (window.globalCardNames || []);
+        const opts = [['', '空（カード払い・仕入れ日で決める）']]
+          .concat(cards.map(c => [c, '💳 ' + c]))
+          .concat([['現金', '💴 現金'], ['その他', 'その他（PayPay・ポイントなど）']]);
+        const cur = item.payMethod || '';
+        if (cur && !opts.some(o => o[0] === cur)) opts.push([cur, cur + '（登録に無い）']);
+        sel.innerHTML = opts.map(o => '<option value="' + escapeHtml(o[0]) + '">' + escapeHtml(o[1]) + '</option>').join('');
+        sel.value = cur;
+        document.getElementById('edit_trackingNo').value = item.trackingNo || '';
+        document.getElementById('edit_accessories').value = item.accessories || '';
+        const filled = [cur, item.trackingNo, item.accessories].filter(Boolean).length;
+        document.getElementById('edit_detailHint').innerText = filled ? '（' + filled + '件入力あり）' : '';
+        document.getElementById('edit_detailBox').open = filled > 0;
+      })();
       document.getElementById('edit_buyPrice').value = item.buyPrice || 0;
       document.getElementById('edit_expense').value = item.expense || 0;
       document.getElementById('edit_estPrice').value = item.estPrice || 0;
@@ -5690,6 +5719,9 @@ async function syncPatrolData() {
         itemId: document.getElementById('edit_itemId').value,
         url: document.getElementById('edit_purchaseUrl').value,
         description: document.getElementById('edit_description').value,
+        payMethod: document.getElementById('edit_payMethod').value,
+        trackingNo: document.getElementById('edit_trackingNo').value,
+        accessories: document.getElementById('edit_accessories').value,
         buyPrice: Number(document.getElementById('edit_buyPrice').value),
         expense: Number(document.getElementById('edit_expense').value),
         estPrice: Number(document.getElementById('edit_estPrice').value),
@@ -6491,6 +6523,22 @@ async function syncPatrolData() {
     }
     // 🌟 台帳の在庫日数。売れた商品は「何日で売れたか」、まだの商品は「今日まで何日か」。
     //   まだの商品は90日を超えたらオレンジ、180日を超えたら赤(長期在庫の目印)
+    // 🌟【帳簿3】仕入れの詳細が入っている時だけ、小さい印を出す。追跡番号は押すとコピー
+    function ledgerDetailBadges(item) {
+      const pill = (text, title, extra) => `<span title="${escapeHtml(title)}" ${extra || ''} style="display:inline-block; background:#edf2f7; color:#4a5568; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; margin-left:4px; white-space:nowrap; max-width:110px; overflow:hidden; text-overflow:ellipsis; vertical-align:middle;">${text}</span>`;
+      let h = '';
+      if (item.payMethod) h += pill('💳' + escapeHtml(item.payMethod), '支払元: ' + item.payMethod);
+      if (item.trackingNo) h += pill('🚚追跡', '追跡番号: ' + item.trackingNo + '（押すとコピー）',
+        `data-t="${escapeHtml(item.trackingNo)}" onclick="event.stopPropagation(); copyTrackingNo(this.dataset.t)" role="button"`);
+      if (item.accessories) h += pill('📎付属品', '付属品: ' + item.accessories);
+      return h;
+    }
+    function copyTrackingNo(t) {
+      try {
+        if (navigator.clipboard) navigator.clipboard.writeText(t);
+        if (typeof showToast === 'function') showToast('📋 追跡番号をコピーしました'); else alert('追跡番号: ' + t);
+      } catch (e) { alert('追跡番号: ' + t); }
+    }
     function ledgerDaysBadge(item) {
       const toT = (v) => { const m = String(v || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
       const b = toT(item.buyDate);

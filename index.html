@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-11b">
+  <meta name="sh-build" content="2026-12-11c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1608,6 +1608,12 @@
         <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">付属品</label>
         <input type="text" id="edit_accessories" placeholder="例: 箱・説明書あり、ケーブルなし" style="width:100%; padding:8px; box-sizing:border-box;">
       </details>
+
+      <!-- 🌟【帳簿4】価格の履歴(出品価格が変わった記録) -->
+      <div style="margin-top:10px; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;">
+        <div style="font-size:12px; font-weight:bold; color:#4a5568;">📈 価格の履歴</div>
+        <div id="edit_priceHistory" style="font-size:12px; color:#4a5568; margin-top:4px; line-height:1.7;"></div>
+      </div>
       
       <div style="background:#f8fafc; padding:10px; border-radius:8px; margin-top:12px; border:1px solid #e2e8f0;">
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
@@ -5607,6 +5613,7 @@ async function syncPatrolData() {
         document.getElementById('edit_detailHint').innerText = filled ? '（' + filled + '件入力あり）' : '';
         document.getElementById('edit_detailBox').open = filled > 0;
       })();
+      loadPriceHistory(item.no);
       document.getElementById('edit_buyPrice').value = item.buyPrice || 0;
       document.getElementById('edit_expense').value = item.expense || 0;
       document.getElementById('edit_estPrice').value = item.estPrice || 0;
@@ -6532,6 +6539,32 @@ async function syncPatrolData() {
         `data-t="${escapeHtml(item.trackingNo)}" onclick="event.stopPropagation(); copyTrackingNo(this.dataset.t)" role="button"`);
       if (item.accessories) h += pill('📎付属品', '付属品: ' + item.accessories);
       return h;
+    }
+    // 🌟【帳簿4】価格の履歴を読む(台帳の編集画面を開いた時)
+    async function loadPriceHistory(no) {
+      const box = document.getElementById('edit_priceHistory');
+      if (!box) return;
+      box.innerHTML = '<span style="color:#a0aec0;">読み込み中...</span>';
+      try {
+        const ssUrl = AppStorage.get("sh_ssurl", "");
+        const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'getPriceHistory', ssUrl: ssUrl, no: no }) });
+        const json = await res.json();
+        if (String(document.getElementById('original_no').value) !== String(no)) return; // 別の商品を開き直した
+        if (!json.success) { box.innerHTML = '<span style="color:#c53030;">' + escapeHtml(json.message || '読み込めませんでした') + '</span>'; return; }
+        const rows = json.data || [];
+        if (!rows.length) { box.innerHTML = '<span style="color:#a0aec0;">まだ変わっていません（記録は2026年12月11日から）</span>'; return; }
+        const yen = n => '¥' + Math.round(Number(n) || 0).toLocaleString();
+        box.innerHTML = rows.map(r => {
+          const d = new Date(r.changed_at);
+          const day = (d.getMonth() + 1) + '/' + d.getDate();
+          const down = Number(r.new_price) < Number(r.old_price);
+          const color = down ? '#c53030' : '#2f855a';
+          return '<div>' + day + '　' + (r.old_price ? yen(r.old_price) : '-') + ' → <b style="color:' + color + ';">' + yen(r.new_price) + '</b></div>';
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<span style="color:#c53030;">通信に失敗しました</span>';
+      }
     }
     function copyTrackingNo(t) {
       try {

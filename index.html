@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-11c">
+  <meta name="sh-build" content="2026-12-11d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4385,6 +4385,7 @@ async function syncPatrolData() {
                <div style="font-size:13px; font-weight:bold; color:#4a5568; margin-bottom:12px; display:flex; justify-content:space-between;">
                  <span><i class="fas fa-hand-holding-usd" style="color:#d93025;"></i> 販売合計 (${monthData.count}件)</span><span style="color:#718096;">${monthData.month}</span>
                </div>
+               ${monthData.estimatedCount ? `<div style="background:#fffff0; border:1px solid #f6e05e; color:#975a16; border-radius:6px; padding:6px 8px; font-size:11px; margin-bottom:8px;">うち${monthData.estimatedCount}件はAmazonのお金が確定前のため、見込み(出品価格・見込み手数料)で計算しています。確定すると自動で置き換わります。</div>` : ''}
                <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed #e2e8f0; padding-bottom:4px;">
                  <span style="font-size:11px; color:#4a5568;">総販売額</span><span style="font-size:14px; font-weight:bold; color:#2d3748;">¥${Number(monthData.sales).toLocaleString()}</span>
                </div>
@@ -4455,8 +4456,8 @@ async function syncPatrolData() {
                   </div>
                </div>
                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
-                  <div style="font-size:11px; color:#718096; line-height:1.5;">仕入: <span style="color:#333; font-weight:bold;">¥${Number(item.cost).toLocaleString()}</span><br>販売: <span style="color:#333; font-weight:bold;">¥${Number(item.sales).toLocaleString()}</span></div>
-                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">利益</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div></div>
+                  <div style="font-size:11px; color:#718096; line-height:1.5;">仕入: <span style="color:#333; font-weight:bold;">¥${Number(item.cost).toLocaleString()}</span><br>販売: <span style="color:#333; font-weight:bold;">¥${Number(item.sales).toLocaleString()}</span>${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</div>
+                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '利益'}</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div></div>
                </div>
             </div>`;
           });
@@ -5145,14 +5146,14 @@ async function syncPatrolData() {
           priceBlock = `
             <div style="font-size:11px; color:#718096; line-height:1.6;">
               仕入: <span style="color:#333; font-weight:bold;">¥${Number(b_price).toLocaleString()}</span><br>
-              売上: <span style="color:#333; font-weight:bold;">¥${Number(item.sales || 0).toLocaleString()}</span><br>
+              売上: <span style="color:#333; font-weight:bold;">¥${Number(item.estimated ? item.estSales : (item.sales || 0)).toLocaleString()}</span>${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}<br>
               送料: <span style="color:#333; font-weight:bold;">${Number(item.shipping || 0) < 0 ? '-' : ''}¥${Math.abs(Number(item.shipping || 0)).toLocaleString()}</span>　
-              手数料: <span onclick="toggleFeeDetail('${item.no}')" style="color:#e53e3e; font-weight:bold; cursor:pointer; text-decoration:underline dotted;">${item.fee < 0 ? '' : '-'}¥${Math.abs(Number(item.fee || 0)).toLocaleString()}</span>
+              手数料: <span onclick="toggleFeeDetail('${item.no}')" style="color:#e53e3e; font-weight:bold; cursor:pointer; text-decoration:underline dotted;">${item.estimated ? '-¥' + Math.abs(Number(item.estFee || 0)).toLocaleString() + '(見込)' : (item.fee < 0 ? '' : '-') + '¥' + Math.abs(Number(item.fee || 0)).toLocaleString()}</span>
               <div id="feeDetail_${item.no}" style="display:none; margin-top:6px; background:#fff5f5; border:1px solid #fed7d7; border-radius:6px; padding:6px 8px; font-size:10px; color:#742a2a; line-height:1.6;">${feeDetailLines(item).join('<br>')}</div>
             </div>
             <div style="text-align:right; flex-shrink:0;">
-              <div style="font-size:10px; color:#718096;">確定利益</div>
-              <div style="font-size:18px; font-weight:900; color:${actualProfitColor};">¥${Number(item.profit || 0).toLocaleString()}</div>
+              <div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '確定利益'}</div>
+              <div style="font-size:18px; font-weight:900; color:${item.estimated ? (Number(item.estProfit || 0) >= 0 ? '#b7791f' : '#e53e3e') : actualProfitColor};">¥${Number(item.estimated ? item.estProfit : (item.profit || 0)).toLocaleString()}</div>
             </div>`;
         } else {
           priceBlock = `

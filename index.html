@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12b">
+  <meta name="sh-build" content="2026-12-12c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -470,6 +470,8 @@
            ・上段: システムの判定(自動)。閉じられない。直れば自動で消える
            ・下段: 運営からのお知らせ。×で閉じられる -->
       <div id="noticeArea" style="display:none; margin-bottom:12px;"></div>
+      <!-- 🌟【本日の販売】どのタブでも一番上に1行で出す。確定前の注文は見込みで数える -->
+      <div id="todaySalesBand" style="display:none; margin-bottom:10px;"></div>
       <!-- 🌟 タブを5つに増やした。
            カード支払予測と在庫は「今この瞬間」の情報で、
            グラフ(時間の流れ)とは種類が違うため、縦に積まずタブに分けている。
@@ -1998,6 +2000,7 @@
         const json = await res.json();
         if (json.success && json.data) {
           homeData = json.data;
+          renderTodaySalesBand();
           if (!homeData.monthly) homeData.monthly = {};
           if (homeData.availableMonths.length > 0) {
             currentHomeMonth = homeData.availableMonths[0];
@@ -2081,6 +2084,22 @@
       } catch(err) {
         console.error("Dashboard fetch error", err);
       }
+    }
+    // 🌟【本日の販売の帯】ホームの一番上。今日売れた個数・販売額・利益(確定前は見込み)
+    function renderTodaySalesBand() {
+      const el = document.getElementById('todaySalesBand');
+      if (!el) return;
+      const t = (homeData && homeData.todaySales) || null;
+      if (!t) { el.style.display = 'none'; return; }
+      const pc = t.profit >= 0 ? '#07A27B' : '#e53e3e';
+      el.innerHTML = `<div onclick="openView('view-monthly-sales')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f0fff4; border:1px solid #9ae6b4; border-radius:10px; padding:8px 12px; font-weight:bold; flex-wrap:wrap;">
+        <span style="font-size:12px; color:#276749; white-space:nowrap;">🛒 本日の販売</span>
+        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">${t.count}個</span>
+        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(t.sales).toLocaleString()}</span>
+        <span style="font-size:12px; color:#4a5568; white-space:nowrap;">利益 <span style="font-size:15px; color:${pc};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:9px; color:#b7791f; margin-left:2px;">(見込含む)</span>' : ''}</span>
+        <span style="font-size:12px; color:#276749;">›</span>
+      </div>`;
+      el.style.display = 'block';
     }
     function updateHomeView() {
       // 🌟【重要】この関数は fetchDashboardData など、あちこちから呼ばれる。

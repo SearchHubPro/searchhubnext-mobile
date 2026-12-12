@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12r">
+  <meta name="sh-build" content="2026-12-12s">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -947,7 +947,8 @@
           <option value="ALL">すべて表示</option>
           <option value="納品待ち">🚚 納品待ち</option>
           <option value="納品中">🚚 納品中</option>
-          <option value="出品中">📦 出品中</option> <option value="販売済">💰 販売完了</option>
+          <option value="出品中">📦 出品中</option>
+          <option value="フリマ出品">🏪 フリマ出品</option> <option value="販売済">💰 販売完了</option>
           <option value="返金済み">🔄 返金済み</option>
           <option value="補填済み">🛡️ 補填済み</option>
         </select>
@@ -1577,8 +1578,8 @@
           <option value="その他">その他</option>
         </select>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; min-width:0;">
-          <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">販売日</label><input type="date" id="edit_saleDate" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box;"></div>
-          <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">注文番号</label><input type="text" id="edit_orderNum" style="width:100%; padding:8px; box-sizing:border-box;"></div>
+          <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">販売日</label><input type="date" id="edit_saleDate" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; height:40px; min-width:0; max-width:100%; display:block; -webkit-appearance:none; appearance:none; margin:0;"></div>
+          <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">注文番号</label><input type="text" id="edit_orderNum" style="width:100%; padding:8px; box-sizing:border-box; height:40px; min-width:0; max-width:100%; display:block; -webkit-appearance:none; appearance:none; margin:0;"></div>
         </div>
         <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:8px;">
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">売上額</label><input type="number" id="edit_actualSales" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
@@ -5146,8 +5147,11 @@ async function syncPatrolData() {
           : (statusFilter === '未販売')
             ? (item.status === '納品待ち' || item.status === '出品中')
             // 🌟「納品中」=出品済みだがAmazonではまだ在庫切れ。「出品中」はAmazonで買える状態のものだけ(納品中は外す)
+            // 🌟 フリマ出品=Amazonに出品が無いもの。納品中・出品中からは外す
+            : (statusFilter === 'フリマ出品')
+              ? (item.status === '出品中' && item.amazonListed === false)
             : (statusFilter === '納品中')
-              ? (item.status === '出品中' && item.amazonBuyable === false)
+              ? (item.status === '出品中' && item.amazonBuyable === false && item.amazonListed !== false)
               : (statusFilter === '出品中')
                 ? (item.status === '出品中' && item.amazonBuyable !== false)
                 : (item.status && item.status.includes(statusFilter));
@@ -5171,6 +5175,7 @@ async function syncPatrolData() {
         if (item.status === '出品中') { statusTag = '<span style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">📦 出品中</span>'; borderColor = '#3182ce'; }
         // 🌟 Amazonではまだ在庫切れ(倉庫に向かっている途中)の行は「納品中」と出す。倉庫に入れば自動で出品中に戻る
         if (item.status === '出品中' && item.amazonBuyable === false) { statusTag = '<span style="background:#fffaf0; color:#c05621; border:1px solid #fbd38d; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品中</span>'; borderColor = '#dd6b20'; }
+        if (item.status === '出品中' && item.amazonListed === false) { statusTag = '<span style="background:#f0fff4; color:#276749; border:1px solid #9ae6b4; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🏪 フリマ出品</span>'; borderColor = '#38a169'; }
         if (item.status === '販売済') { statusTag = '<span style="background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">💰 販売済</span>'; borderColor = '#38a169'; }
         if (item.status === '返金済み') { statusTag = '<span style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🔄 返金済み</span>'; borderColor = '#e53e3e'; }
         if (item.status === '補填済み') { statusTag = '<span style="background:#faf5ff; color:#6b46c1; border:1px solid #d6bcfa; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🛡️ 補填済み</span>'; borderColor = '#805ad5'; }

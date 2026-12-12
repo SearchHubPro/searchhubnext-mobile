@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13a">
+  <meta name="sh-build" content="2026-12-13b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2039,7 +2039,7 @@
         <span style="font-size:12px; color:#276749; white-space:nowrap;">🛒 本日の販売</span>
         <span style="font-size:15px; color:#1a365d; white-space:nowrap;">${t.count}個</span>
         <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(t.sales).toLocaleString()}</span>
-        <span style="font-size:12px; color:#4a5568; white-space:nowrap;">利益 <span style="font-size:15px; color:${pc};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:9px; color:#b7791f; margin-left:2px;">(見込含む)</span>' : ''}</span>
+        <span style="font-size:12px; color:#4a5568; white-space:nowrap;">利益 <span style="font-size:15px; color:${pc};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:9px; color:#b7791f; margin-left:2px;">(見込含む)</span>' : ''}${t.selfShipEstCount ? '<span style="font-size:9px; color:#c05621; margin-left:2px;">＋別途送料</span>' : ''}</span>
         <span style="font-size:12px; color:#276749;">›</span>
       </div>`;
       el.style.display = 'block';
@@ -4257,7 +4257,7 @@ async function syncPatrolData() {
                 </div>
                 <div id="sim_comm_${uniqueId}" style="display:flex; justify-content:space-between; font-size:10px; color:#718096; margin-bottom:8px;">
                   <span>仕入: ¥${Number(item.cost).toLocaleString()}</span>
-                  <span>手数料: ¥${Math.floor(Number(item.price || 0) * (Number(item.feePercent || 10) / 100)).toLocaleString()} / FBA: ¥${Number(item.fbaFee).toLocaleString()}</span>
+                  <span>手数料: ¥${Math.floor(Number(item.price || 0) * (Number(item.feePercent || 10) / 100)).toLocaleString()} / FBA: ¥${Number(item.fbaFee).toLocaleString()}</span>${item.selfShip ? '<span style="color:#c05621; font-weight:bold;">　📦自己発送(送料は別途)</span>' : ''}
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px dashed #cbd5e0; padding-top:8px;">
                   <span style="font-size:11px; font-weight:bold; color:#4a5568;">手残り利益:</span>
@@ -4455,7 +4455,7 @@ async function syncPatrolData() {
             html += `
             <div class="card" style="padding:12px; margin-bottom:10px; border-left:4px solid ${isPurchase ? '#3182ce' : '#e53e3e'};">
                <div style="display:flex; justify-content:space-between; margin-bottom:6px; align-items:center;">
-                  <span style="font-size:11px; font-weight:bold; color:#718096;"><i class="far fa-calendar-alt"></i> ${item.date}</span>
+                  <span style="font-size:11px; font-weight:bold; color:#718096;"><i class="far fa-calendar-alt"></i> ${isPurchase ? item.date : orderDateLabel(item)}</span>
                   <span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">${escapeHtml(item.asin)}</span>
                </div>
                <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">
@@ -4467,7 +4467,7 @@ async function syncPatrolData() {
                </div>
                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
                   <div style="font-size:11px; color:#718096; line-height:1.5;">仕入: <span style="color:#333; font-weight:bold;">¥${Number(item.cost).toLocaleString()}</span><br>販売: <span style="color:#333; font-weight:bold;">¥${Number(item.sales).toLocaleString()}</span>${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</div>
-                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '利益'}</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div></div>
+                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '利益'}</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div>${!isPurchase && item.estimated ? selfShipNote(item) : ''}</div>
                </div>
             </div>`;
           });
@@ -6763,6 +6763,8 @@ async function syncPatrolData() {
       if (item.trackingNo) h += pill('🚚追跡', '追跡番号: ' + item.trackingNo + '（押すとコピー）',
         `data-t="${escapeHtml(item.trackingNo)}" onclick="event.stopPropagation(); copyTrackingNo(this.dataset.t)" role="button"`);
       if (item.accessories) h += pill('📎付属品', '付属品: ' + item.accessories);
+      // 🌟(66回目)自己発送はFBA料を見込みから外している。送料は売れてお金が確定した時に入る
+      if (item.shipChannel === 'MFN' && (!item.sellDate || item.estimated)) h += pill('📦自己発送・別途送料', '自己発送: 見込み利益にFBA手数料は入れていません。送料は別途かかります');
       return h;
     }
     // 🌟【帳簿4】価格の履歴を読む(台帳の編集画面を開いた時)
@@ -6814,12 +6816,37 @@ async function syncPatrolData() {
       return pill(`在庫${d}日`, '#ebf8ff', '#2b6cb0');
     }
     // 🌟(65回目)注文の状態と配送サービスの札(月別販売情報の販売カード)。Amazonから5分おきに取って台帳に入れている
+    // 🌟(66回目)FBAか自己発送かで言い方を変える(セラセンと同じ)。FBAは発送後も「支払い完了」、自己発送は未発送を赤で出す
     function orderBadgesHtml(item) {
-      const st = { Pending: ['保留中', '#fefcbf', '#975a16'], Unshipped: ['支払い完了', '#c6f6d5', '#276749'], PartiallyShipped: ['一部発送済み', '#bee3f8', '#2c5282'], Shipped: ['発送済み', '#bee3f8', '#2c5282'] }[item.orderStatus || ''];
+      const mfn = item.shipChannel === 'MFN';
+      const os = item.orderStatus || '';
+      let st = null;
+      if (os === 'Pending') st = ['保留中', '#fefcbf', '#975a16'];
+      else if (mfn && (os === 'Unshipped' || os === 'PartiallyShipped')) st = ['未発送', '#fed7d7', '#c53030'];
+      else if (mfn && os === 'Shipped') st = ['発送済み', '#bee3f8', '#2c5282'];
+      else if (!mfn && (os === 'Unshipped' || os === 'PartiallyShipped' || os === 'Shipped')) st = ['支払い完了', '#c6f6d5', '#276749'];
       const sv = { Expedited: 'お急ぎ便', Standard: '通常配送', SameDay: '当日お急ぎ便', NextDay: '翌日お届け', Priority: 'お急ぎ便', Scheduled: '日時指定便', FreeEconomy: '通常配送' }[item.shipService || ''] || (item.shipService || '');
       const pill = (t, bg, fg) => `<span style="background:${bg}; color:${fg}; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-right:4px; white-space:nowrap;">${escapeHtml(t)}</span>`;
-      const out = (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
+      const ch = item.shipChannel === 'FBA' ? pill('FBA', '#e9d8fd', '#553c9a') : (mfn ? pill('自己発送', '#e2e8f0', '#2d3748') : '');
+      const out = ch + (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
       return out ? `<div style="margin-top:3px;">${out}</div>` : '';
+    }
+    // 🌟(66回目)販売日をセラセンと同じ形で出す。時刻が分かる注文は「2026年12月12日(土) 13:29」、分からない古い注文は曜日まで
+    function orderDateLabel(item) {
+      const W = ['日', '月', '火', '水', '木', '金', '土'];
+      if (item.orderTime) {
+        const d = new Date(new Date(item.orderTime).getTime() + 9 * 3600000);
+        if (!isNaN(d)) return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日(${W[d.getUTCDay()]}) ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+      }
+      const s = String(item._sortDate || '').slice(0, 10);
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return item.date || '';
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      return `${+m[1]}年${+m[2]}月${+m[3]}日(${W[d.getUTCDay()]})`;
+    }
+    // 🌟(66回目)自己発送で、まだ送料が入っていない見込みの時の注意書き
+    function selfShipNote(item, size) {
+      return item.shipChannel === 'MFN' ? `<div style="font-size:${size || 9}px; color:#c05621; font-weight:bold;">＋別途送料</div>` : '';
     }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {

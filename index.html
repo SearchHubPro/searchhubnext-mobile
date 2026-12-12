@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13f">
+  <meta name="sh-build" content="2026-12-13g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3788,12 +3788,16 @@ async function syncPatrolData() {
               ${dropsBand(drops, drops30)}
 
               <div class="calc-box">
+                <div style="display:flex; gap:6px; margin-bottom:10px;">
+                  <button id="rsShipFBA" onclick="rsSetShip('FBA')" style="${rsShipBtnStyle(window.RS_SHIP !== 'MFN')}">🏭 FBA</button>
+                  <button id="rsShipMFN" onclick="rsSetShip('MFN')" style="${rsShipBtnStyle(window.RS_SHIP === 'MFN')}">📮 自己発送</button>
+                </div>
                 <div class="calc-row"><span>仕入れ値</span><input type="number" id="bPrice" value="${patrolOrigin && patrolOrigin.price > 0 ? patrolOrigin.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>経費/送料</span><input type="number" id="ePrice" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>販売価格</span><input type="number" id="sPrice" value="${realUsed > 0 ? realUsed : (minUsed > 0 ? minUsed : avgUsed)}"></div>
                 <div style="border-top:1px solid #555; margin:12px 0 8px 0; padding-top:8px; font-size:12px; color:#aaa;">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>販売手数料 (${referralFeePercent}%)</span><span id="resComm">--</span></div>
-                  <div style="display:flex; justify-content:space-between;"><span>FBA手数料</span><span>-¥${fbaFee.toLocaleString()}</span></div>
+                  <div style="display:flex; justify-content:space-between;"><span id="resFeeLabel">FBA手数料</span><span id="resFba">-¥${fbaFee.toLocaleString()}</span></div>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:14px; color:#90cdf4;"><span>入金目安</span><span id="resNyukin">--</span></div>
                 <div style="display:flex; justify-content:space-between; font-size:18px; color:#48bb78;"><span>想定利益</span><span id="resProfit">--</span></div>
@@ -3812,7 +3816,14 @@ async function syncPatrolData() {
               const bPrice = parseInt(document.getElementById('bPrice').value) || 0;
               const ePrice = parseInt(document.getElementById('ePrice').value) || 0;
               const comm = Math.floor(sPrice * (referralFeePercent / 100)); 
-              const nyukin = sPrice - comm - fbaFee; 
+              // 🌟(70回目)自己発送はFBA手数料の代わりに送料目安を引く
+              const isMfn = window.RS_SHIP === 'MFN';
+              const shipEst = Number(window.SELF_SHIP_FEE) || 0;
+              const feeUse = isMfn ? shipEst : fbaFee;
+              const flEl = document.getElementById('resFeeLabel'), fvEl = document.getElementById('resFba');
+              if (flEl) flEl.innerText = isMfn ? (shipEst > 0 ? '送料目安' : '送料目安 未設定(別途送料)') : 'FBA手数料';
+              if (fvEl) fvEl.innerText = '-¥' + feeUse.toLocaleString();
+              const nyukin = sPrice - comm - feeUse; 
               const profit = nyukin - bPrice - ePrice;
               const margin = sPrice > 0 ? Math.floor((profit / sPrice) * 100) : 0;
               document.getElementById('resComm').innerText = '-¥' + comm.toLocaleString(); 
@@ -3821,6 +3832,8 @@ async function syncPatrolData() {
               document.getElementById('resProfit').style.color = profit >= 0 ? '#48bb78' : '#e53e3e';
             };
             ['sPrice', 'bPrice', 'ePrice'].forEach(id => { document.getElementById(id).addEventListener('input', updateCalc); });
+            window.__rsUpdateCalc = updateCalc;
+            loadSelfShipFeeOnce();
             updateCalc();
             refreshSearchLinks();
             // 🌟 辞書から出したときだけ、上に注意書きと聞き直しボタンを出す
@@ -3963,7 +3976,8 @@ async function syncPatrolData() {
             model: window.tmpModel || "",
             img: window.tmpImg || "",
             fbaFee: window.tmpFbaFee || 0,
-            fee: Math.floor(sPrice * ((window.tmpFeePercent || 10) / 100))
+            fee: Math.floor(sPrice * ((window.tmpFeePercent || 10) / 100)),
+            shipChannel: window.RS_SHIP === 'MFN' ? 'MFN' : 'FBA' // 🌟(70回目)台帳にもFBA/自己発送を入れる
           };
           document.getElementById("confirmDetails").innerHTML = 
             `<b>ASIN:</b> ${asin}<br>
@@ -6902,6 +6916,30 @@ async function syncPatrolData() {
       const bg = over ? '#fed7d7' : (today ? '#feebc8' : '#ebf8ff'), fg = over ? '#c53030' : (today ? '#c05621' : '#2c5282');
       return `<div style="margin-top:3px;"><span style="background:${bg}; color:${fg}; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; white-space:nowrap;">${over ? '⚠️ 発送期限を過ぎました ' + txt : '🕒 発送期限 ' + txt + 'まで'}</span></div>`;
     }
+    // 🌟(70回目)Amazonリサーチの FBA / 自己発送 の切り替え。自己発送は⚙️情報設定の「送料目安」をFBA手数料の代わりに引く
+    window.RS_SHIP = (AppStorage.get('sh_rs_ship', 'FBA') === 'MFN') ? 'MFN' : 'FBA';
+    async function loadSelfShipFeeOnce() {
+      if (window.SELF_SHIP_FEE !== undefined) return;
+      window.SELF_SHIP_FEE = 0;
+      try {
+        const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+        if (!url) return;
+        const j = await (await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'getInfoSettings', ssUrl: AppStorage.get("sh_ssurl", "") }) })).json();
+        window.SELF_SHIP_FEE = Number(j.selfShipFee) || 0;
+      } catch (e) {}
+      if (typeof window.__rsUpdateCalc === 'function') window.__rsUpdateCalc();
+    }
+    function rsShipBtnStyle(on) {
+      return `flex:1; padding:6px 4px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer; border:1px solid ${on ? '#3182ce' : '#cbd5e0'}; background:${on ? '#3182ce' : '#fff'}; color:${on ? '#fff' : '#4a5568'};`;
+    }
+    function rsSetShip(ch) {
+      window.RS_SHIP = ch === 'MFN' ? 'MFN' : 'FBA';
+      AppStorage.set('sh_rs_ship', window.RS_SHIP);
+      const a = document.getElementById('rsShipFBA'), b = document.getElementById('rsShipMFN');
+      if (a) a.style.cssText = rsShipBtnStyle(window.RS_SHIP === 'FBA');
+      if (b) b.style.cssText = rsShipBtnStyle(window.RS_SHIP === 'MFN');
+      if (typeof window.__rsUpdateCalc === 'function') window.__rsUpdateCalc();
+    }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {
       openView('view-inv');
@@ -7493,7 +7531,7 @@ async function syncPatrolData() {
             command: 'saveInfoSettings',
             ssUrl: ssUrl,
             lowTokenScope: (document.getElementById('info-low-token-scope') || {}).value || 'off',
-            selfShipFee: (document.getElementById('info-self-ship-fee') || {}).value ?? '',
+            selfShipFee: ((v) => { window.SELF_SHIP_FEE = Number(v) || 0; return v; })((document.getElementById('info-self-ship-fee') || {}).value ?? ''),
             suppliers: document.getElementById('info-suppliers').value,
             condC: document.getElementById('info-cond-c').value,
             condD: document.getElementById('info-cond-d').value,

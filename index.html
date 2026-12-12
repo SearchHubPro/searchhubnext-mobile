@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12f">
+  <meta name="sh-build" content="2026-12-12g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1144,6 +1144,7 @@
   </div>
   <div id="view-researcher" class="view">
     <div class="content">
+      <div id="resLiteNote" style="display:none; background:#fffaf0; border:1px solid #fbd38d; color:#975a16; border-radius:8px; padding:8px 10px; font-size:11px; font-weight:bold; line-height:1.5; margin-bottom:10px;"></div>
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px;">
         
         <div style="display:flex; gap:12px; align-items:center;">
@@ -4452,6 +4453,14 @@ async function syncPatrolData() {
       el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
     };
         let globalResearcherData = [];
+        // 🌟【ライトの案内】自動リサーチはKeepaの49ユーロ以上のプランでないと回らない。ライトの人にだけ出す
+        function renderResLiteNote(plan) {
+          const el = document.getElementById('resLiteNote');
+          if (!el) return;
+          if (plan !== 'lite') { el.style.display = 'none'; return; }
+          el.innerHTML = 'ℹ️ 自動リサーチには Keepa の49ユーロ以上のプランが要ります。29ユーロプランの方は、Amazonリサーチから仕入れリストに登録して、仕入れリストの10サイトボタンで探してください。';
+          el.style.display = 'block';
+        }
         let asinCopyIndex = 0; // コピーした件数を記憶
         // 🌟【手動の相場確認】ヤフオク・メルカリを新しいタブで開くだけの機能。
         //   サーバーもKeepaも一切叩かないので、トークンも呼び出し回数も1つも増えない。
@@ -4560,6 +4569,7 @@ async function syncPatrolData() {
             } catch(e) {
               throw new Error("GASエラー発生中: " + text.substring(0, 40) + "...");
             }
+            renderResLiteNote(json && json.plan);
             if (json.success && json.planLocked) {
               globalResearcherData = [];
               document.getElementById('resCount').innerText = "🔒";
@@ -6300,10 +6310,21 @@ async function syncPatrolData() {
                 </div>
               </div>
             </div>
+            ${siteButtonsHtml(item, true)}
           </div>
         </div>`;
       });
       resDiv.innerHTML = html;
+    }
+    // 🌟【10サイトの手動検索】サーバーが巡回と同じ条件(仕入値基準・除外ワード)で作ったURLを開くだけ
+    const SITE_SHORT = { "メルカリ": "メルカリ", "ヤフーフリマ": "PayPay", "ヤフオク": "ヤフオク", "オフモール": "オフモ", "セカストオンライン": "セカスト", "ラクマ": "ラクマ", "駿河屋": "駿河屋", "ヤフショ": "ヤフショ", "au PAY": "au", "トレファク": "トレファク" };
+    function siteButtonsHtml(item, small) {
+      const list = Array.isArray(item.siteUrls) ? item.siteUrls : [];
+      if (!list.length) return '';
+      const fs = small ? 9 : 10;
+      return `<div style="display:flex; flex-wrap:wrap; gap:3px; margin-top:6px;">` + list.map(x =>
+        `<a href="${escapeHtml(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="background:#edf2f7; color:#2d3748; border:1px solid #cbd5e0; padding:2px 6px; border-radius:4px; font-size:${fs}px; font-weight:bold; text-decoration:none; white-space:nowrap;">${escapeHtml(SITE_SHORT[x.site] || x.site)}</a>`
+      ).join('') + `</div>`;
     }
     function openPurchaseEditModal(id) {
       document.getElementById('edit-purchase-id').value = id;

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12o">
+  <meta name="sh-build" content="2026-12-12p">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1457,7 +1457,7 @@
       <input type="text" id="cfgSupabaseKey" placeholder="発行されたライセンスキーを貼り付け">
       <label style="color:#d9534f;">Keepa APIキー(必須)</label>
       <input type="text" id="cfgKeepa" placeholder="あなたのKeepaAPIキー">
-      <label style="color:#d9534f;">AmazonセラーID(必須)</label>
+      <label id="cfgSellerLabel" style="color:#d9534f;">AmazonセラーID(必須)</label>
       <input type="text" id="cfgSellerId" placeholder="A1234567890XYZなど">
       <label>🔎 検索ボタンの行き先</label>
       <select id="cfgSearchEngine" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box;">
@@ -2966,6 +2966,24 @@ async function syncPatrolData() {
                 if (result.data.keepa_api_key) document.getElementById("cfgKeepa").value = result.data.keepa_api_key;
                 if (result.data.seller_id) document.getElementById("cfgSellerId").value = result.data.seller_id;
               }
+            }
+          } catch (e) {}
+          // 🌟 SP-APIの人はセラーIDを自動で取っているので、入力欄ではなく表示だけにする(Keepaの人は今まで通り必須)
+          try {
+            const lab = document.getElementById("cfgSellerLabel");
+            const inp = document.getElementById("cfgSellerId");
+            const r2 = await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "getSettings" }) });
+            const j2 = await r2.json();
+            const st2 = (j2 && j2.success && j2.settings) || {};
+            if (st2.spapiEnabled) {
+              if (st2.sellerId) inp.value = st2.sellerId;
+              inp.readOnly = true;
+              inp.style.background = "#edf2f7"; inp.style.color = "#4a5568";
+              lab.style.color = "#4a5568";
+              lab.innerText = "AmazonセラーID(SP-APIで自動取得済み)";
+            } else {
+              inp.readOnly = false; inp.style.background = ""; inp.style.color = "";
+              lab.style.color = "#d9534f"; lab.innerText = "AmazonセラーID(必須)";
             }
           } catch (e) {}
         }

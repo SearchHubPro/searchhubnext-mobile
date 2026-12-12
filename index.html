@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13d">
+  <meta name="sh-build" content="2026-12-13e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5269,6 +5269,7 @@ async function syncPatrolData() {
           <div style="display:flex; justify-content:space-between; align-items:flex-end; padding-top:8px; border-top:1px dashed #e2e8f0; margin-bottom:10px;">
             ${priceBlock}
           </div>
+          ${quickShipHtml(item)}
           <div style="display:flex; gap:6px;">
             ${listToggleBtn}
             <button onclick="openLedgerEdit('${item.no}')" style="flex-shrink:0; width:40px; background:#3182ce; color:white; border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:13px;"><i class="fas fa-edit"></i></button>
@@ -6860,6 +6861,32 @@ async function syncPatrolData() {
     // 🌟(66回目)自己発送で、まだ送料が入っていない見込みの時の注意書き
     function selfShipNote(item, size) {
       return item.shipChannel === 'MFN' ? `<div style="font-size:${size || 9}px; color:#c05621; font-weight:bold;">＋別途送料</div>` : '';
+    }
+    // 🌟(68回目)自己発送で、Amazonを通さずに(佐川・窓口など)送った時の送料をカードからすぐ入れる。
+    //   セラセンでラベルを買った分は1時間ごとに自動で入るので、送料が空の間だけ出す(入ったら消える)
+    function quickShipHtml(item) {
+      if (item.shipChannel !== 'MFN' || !item.sellDate || Number(item.shipping || 0) !== 0) return '';
+      const id = 'qship_' + String(item.no).replace(/[^\w-]/g, '');
+      return `<div onclick="event.stopPropagation()" style="background:#fffaf0; border:1px solid #fbd38d; border-radius:6px; padding:6px 8px; margin:6px 0; font-size:10px; color:#975a16;">
+        📦 送料(Amazonを通さずに送った時だけ入れる。セラセンのラベルは自動で入ります)
+        <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+          <span style="font-weight:bold;">¥</span>
+          <input type="number" id="${id}" min="0" placeholder="例: 900" style="flex:1; min-width:0; padding:5px; border:1px solid #cbd5e0; border-radius:4px; font-size:12px; text-align:right;">
+          <button onclick="quickShipSave('${escapeHtml(String(item.no))}','${id}',this)" style="background:#dd6b20; color:#fff; border:none; border-radius:4px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer;">保存</button>
+        </div>
+      </div>`;
+    }
+    async function quickShipSave(no, inputId, btn) {
+      const v = Math.round(Number(document.getElementById(inputId)?.value || 0));
+      if (!(v > 0)) { alert('送料を入れてください(例: 900)'); return; }
+      const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+      btn.disabled = true; const old = btn.innerText; btn.innerText = '保存中…';
+      try {
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'updateLedgerItem', ssUrl: AppStorage.get("sh_ssurl", ""), data: { originalNo: no, actualShipping: -v } }) });
+        const j = await res.json();
+        if (!j.success) { alert('保存できませんでした: ' + (j.message || '')); btn.disabled = false; btn.innerText = old; return; }
+        loadLedgerData(true);
+      } catch (e) { alert('通信に失敗しました'); btn.disabled = false; btn.innerText = old; }
     }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {

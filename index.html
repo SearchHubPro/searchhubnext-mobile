@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12s">
+  <meta name="sh-build" content="2026-12-12t">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -483,7 +483,6 @@
         <button class="home-tab-btn" onclick="switchHomeTab('purchase', this)">仕入</button>
         <button class="home-tab-btn" onclick="switchHomeTab('sales', this)">販売</button>
         <button class="home-tab-btn" onclick="switchHomeTab('fund', this)">資金</button>
-        <button class="home-tab-btn" onclick="switchHomeTab('stock', this)">在庫</button>
       </div>
       
       <div id="homeGraphContent">
@@ -6855,6 +6854,25 @@ async function syncPatrolData() {
         tile('90日超', `${Number(st.over90.count).toLocaleString()}件`, `仕入額 ${yen(st.over90.amount)}`, '#dd6b20') +
         tile('180日超', `${Number(st.over180.count).toLocaleString()}件`, `仕入額 ${yen(st.over180.amount)}`, '#e53e3e')
       );
+      // 🌟(64回目)月別の在庫(期首・期末)。ホームの在庫タブから移した。数え方は上と同じ(仕入値＋送料/経費)
+      if (d.monthly && d.monthly.length) {
+        const curM = String(d.today).slice(0, 7) === `${d.year}-${String(d.monthly.length).padStart(2, '0')}` ? d.monthly.length : 0;
+        const th = 'padding:6px 8px; font-size:11px; color:#718096; font-weight:bold; border-bottom:1px solid #e2e8f0;';
+        const td = 'padding:6px 8px; font-size:12px; border-bottom:1px solid #edf2f7; text-align:right; white-space:nowrap;';
+        html += head(`月別の在庫(期首・期末)`);
+        html += `<div class="card" style="padding:4px 6px; margin-bottom:14px; overflow-x:auto;"><table style="width:100%; border-collapse:collapse;">
+          <tr><th style="${th} text-align:left;">月</th><th style="${th} text-align:right;">期首(1日時点)</th><th style="${th} text-align:right;">期末(月末時点)</th><th style="${th} text-align:right;">増減</th></tr>
+          ${d.monthly.map(m => {
+            const diff = (m.close || 0) - (m.open || 0);
+            const dc = diff > 0 ? '#2b6cb0' : (diff < 0 ? '#e53e3e' : '#a0aec0');
+            const endLbl = m.month === curM ? '<div style="font-size:9px; color:#a0aec0;">今日時点</div>' : '';
+            return `<tr><td style="${td} text-align:left; font-weight:bold; color:#1a365d;">${m.month}月</td>
+              <td style="${td}">${yen(m.open)}<div style="font-size:10px; color:#a0aec0;">${m.openCount}件</div></td>
+              <td style="${td}">${yen(m.close)}<div style="font-size:10px; color:#a0aec0;">${m.closeCount}件</div>${endLbl}</td>
+              <td style="${td} color:${dc}; font-weight:bold;">${diff > 0 ? '+' : ''}${diff === 0 ? '±0' : yen(diff).replace('¥-', '-¥')}</td></tr>`;
+          }).join('')}
+        </table></div>`;
+      }
       html += head(`長期在庫(90日超)の一覧 — 日数の長い順${d.longTotal > d.longList.length ? `(上位${d.longList.length}件 / 全${d.longTotal}件)` : ''}`);
       if (!d.longList.length) {
         html += '<div class="card" style="padding:20px; text-align:center; color:#a0aec0;">90日を超えた在庫はありません。</div>';

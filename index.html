@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12l">
+  <meta name="sh-build" content="2026-12-12m">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -943,11 +943,10 @@
         <select id="ledger-year-filter" onchange="ledgerCurrentPage=1; loadLedgerData();" style="flex:0 0 92px; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="">--</option>
         </select>
-        <select id="ledger-status-filter" onchange="ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
+        <select id="ledger-status-filter" onchange="ledgerDropTempUnsold(); ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="ALL">すべて表示</option>
-          <option value="未販売">🚚📦 納品待ち＋納品中＋出品中</option>
           <option value="納品待ち">🚚 納品待ち</option>
-          <option value="納品中">🚚 納品中(Amazonで在庫切れ)</option>
+          <option value="納品中">🚚 納品中</option>
           <option value="出品中">📦 出品中</option> <option value="販売済">💰 販売完了</option>
           <option value="返金済み">🔄 返金済み</option>
           <option value="補填済み">🛡️ 補填済み</option>
@@ -3831,11 +3830,24 @@ async function syncPatrolData() {
         //   自在庫の数字は「まだ売れていない行」を数えているので、それに合わせる。
         //   一覧をまだ読んでいなければ openView 側が読みに行くので、
         //   ここでは先に絞り込みの条件だけ入れておけばよい。
+        // 自在庫から飛んだ時だけ足した選択肢は、ほかを選んだら消す
+        window.ledgerDropTempUnsold = function () {
+          const st = document.getElementById('ledger-status-filter');
+          if (!st || st.value === '未販売') return;
+          [...st.options].filter(o => o.dataset.temp === '1').forEach(o => o.remove());
+        };
         window.openLedgerForAsin = function (asin) {
           const kw = document.getElementById('ledger-search-kw');
           const st = document.getElementById('ledger-status-filter');
           if (kw) kw.value = asin || '';
-          if (st) st.value = '未販売';
+          // 🌟 絞り込みのメニューには「未販売(まだ売れていない分全部)」を出さないので、自在庫から飛んだ時だけ一時的に足す
+          if (st) {
+            if (![...st.options].some(o => o.value === '未販売')) {
+              const op = document.createElement('option'); op.value = '未販売'; op.text = '🚚📦 まだ売れていない分(自在庫)'; op.dataset.temp = '1';
+              st.insertBefore(op, st.options[1] || null);
+            }
+            st.value = '未販売';
+          }
           try { ledgerCurrentPage = 1; } catch (e) {}
           openView('view-ledger');
           // 🌟【食い違いをその場で直す】自在庫の数は起動時に読んだきりなので、

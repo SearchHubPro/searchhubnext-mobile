@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12h">
+  <meta name="sh-build" content="2026-12-12i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -472,6 +472,8 @@
       <div id="noticeArea" style="display:none; margin-bottom:12px;"></div>
       <!-- 🌟【本日の販売】どのタブでも一番上に1行で出す。確定前の注文は見込みで数える -->
       <div id="todaySalesBand" style="display:none; margin-bottom:10px;"></div>
+      <!-- 🌟【Amazonの残高】SP-APIの人だけ。押すとセラセンの支払い画面(振込の手続きはセラセンで) -->
+      <div id="amazonBalanceBand" style="display:none; margin:-4px 0 10px;"></div>
       <!-- 🌟 タブを5つに増やした。
            カード支払予測と在庫は「今この瞬間」の情報で、
            グラフ(時間の流れ)とは種類が違うため、縦に積まずタブに分けている。
@@ -2039,6 +2041,23 @@
         <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(t.sales).toLocaleString()}</span>
         <span style="font-size:12px; color:#4a5568; white-space:nowrap;">利益 <span style="font-size:15px; color:${pc};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:9px; color:#b7791f; margin-left:2px;">(見込含む)</span>' : ''}</span>
         <span style="font-size:12px; color:#276749;">›</span>
+      </div>`;
+      el.style.display = 'block';
+      renderAmazonBalanceBand();
+    }
+    // 🌟【Amazonの残高の帯】合計残高 = 利用可能 + 保留中(お届けから7日待ち)。毎時の取り込みで保存した値を出すだけ
+    function renderAmazonBalanceBand() {
+      const el = document.getElementById('amazonBalanceBand');
+      if (!el) return;
+      const b = (homeData && homeData.amazonBalance) || null;
+      if (!b || typeof b.total !== 'number') { el.style.display = 'none'; return; }
+      let at = '';
+      if (b.at) { const d = new Date(b.at); at = `${d.getHours()}時${String(d.getMinutes()).padStart(2, '0')}分更新`; }
+      el.innerHTML = `<div onclick="window.open('https://sellercentral.amazon.co.jp/payments/dashboard/index.html', '_blank')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#ebf8ff; border:1px solid #90cdf4; border-radius:10px; padding:7px 12px; font-weight:bold; flex-wrap:wrap;">
+        <span style="font-size:12px; color:#2b6cb0; white-space:nowrap;">💴 Amazonの残高</span>
+        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(b.total).toLocaleString()}</span>
+        <span style="font-size:11px; color:#4a5568; white-space:nowrap;">うち保留中 ¥${Number(b.deferred || 0).toLocaleString()}</span>
+        <span style="font-size:9px; color:#718096; white-space:nowrap;">${at} ›</span>
       </div>`;
       el.style.display = 'block';
     }

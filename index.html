@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12n">
+  <meta name="sh-build" content="2026-12-12o">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5046,7 +5046,7 @@ async function syncPatrolData() {
             }
           }
         }
-        async function loadLedgerData() {
+        async function loadLedgerData(silent) {
           const resDiv = document.getElementById('ledgerResult');
           const countEl = document.getElementById('ledgerCount');
           const ssUrl = AppStorage.get("sh_ssurl", "");
@@ -5056,8 +5056,10 @@ async function syncPatrolData() {
             resDiv.innerHTML = '<div class="card" style="text-align:center; padding:20px; color:#e53e3e; font-weight:bold;">⚙️設定からManagerのURLとGAS URLを登録してください！</div>';
             return;
           }
-          resDiv.innerHTML = '<div class="loading-spinner" style="grid-column: 1 / -1;">⌛ Managerシートから帳簿データを同期中...</div>';
-          countEl.innerText = "同期中...";
+          if (!silent) {
+            resDiv.innerHTML = '<div class="loading-spinner" style="grid-column: 1 / -1;">⌛ Managerシートから帳簿データを同期中...</div>';
+            countEl.innerText = "同期中...";
+          }
           try {
             // 🌟【年で絞る】画面に出すのは1年ぶん。選ばれていなければサーバーが最新の年を返す。
             const ysel = document.getElementById('ledger-year-filter');
@@ -5078,14 +5080,39 @@ async function syncPatrolData() {
               document.getElementById('ledger-pagination').style.display = 'none';
               return;
             }
+            // 🌟 裏で読み直した時(silent)は、中身が変わっていなければ描き直さない。変わっていてもページと位置はそのまま
+            const sig = JSON.stringify(json.data);
+            if (silent && sig === window.__ledgerSig) return;
+            window.__ledgerSig = sig;
             globalLedgerData = json.data; window.globalCardNames = json.cardNames || [];
-            ledgerCurrentPage = 1;
+            if (!silent) ledgerCurrentPage = 1;
+            const keepY = window.scrollY;
             renderLedgerList();
+            if (silent) window.scrollTo(0, keepY);
           } catch (err) {
+            if (silent) return;
             resDiv.innerHTML = '<div class="card" style="text-align:center; color:#e53e3e; font-weight:bold; grid-column: 1 / -1;">❌ 通信エラーが発生しました</div>';
             countEl.innerText = "通信失敗";
           }
         }
+        // 🌟【その場で変わる】ホームと販売管理を開いている間は1分おきに裏で読み直す。
+        //   入力中・編集の窓が開いている時・画面が裏に回っている時は読まない。
+        function autoRefreshBusy() {
+          if (document.visibilityState !== 'visible') return true;
+          const ae = document.activeElement;
+          if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
+          return [...document.querySelectorAll('.modal')].some(m => m.style.display && m.style.display !== 'none');
+        }
+        setInterval(() => {
+          try {
+            if (autoRefreshBusy()) return;
+            if (currentActiveView === 'view-home') fetchDashboardData();
+            else if (currentActiveView === 'view-ledger') loadLedgerData(true);
+          } catch (e) {}
+        }, 60000);
+        document.addEventListener('visibilitychange', () => {
+          try { if (document.visibilityState === 'visible' && currentActiveView === 'view-ledger' && !autoRefreshBusy()) loadLedgerData(true); } catch (e) {}
+        });
         // 💡 テーブルの切替
         window.toggleLedgerView = function() {
           const table = document.getElementById('ledgerTable');

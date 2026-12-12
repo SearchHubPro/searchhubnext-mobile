@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12j">
+  <meta name="sh-build" content="2026-12-12k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5115,6 +5115,8 @@ async function syncPatrolData() {
         let statusTag = '<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品待ち</span>';
         let borderColor = '#ecc94b';
         if (item.status === '出品中') { statusTag = '<span style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">📦 出品中</span>'; borderColor = '#3182ce'; }
+        // 🌟 Amazonではまだ在庫切れ(倉庫に向かっている途中)の行は「納品中」と出す。倉庫に入れば自動で出品中に戻る
+        if (item.status === '出品中' && item.amazonBuyable === false) { statusTag = '<span style="background:#fffaf0; color:#c05621; border:1px solid #fbd38d; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品中</span>'; borderColor = '#dd6b20'; }
         if (item.status === '販売済') { statusTag = '<span style="background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">💰 販売済</span>'; borderColor = '#38a169'; }
         if (item.status === '返金済み') { statusTag = '<span style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🔄 返金済み</span>'; borderColor = '#e53e3e'; }
         if (item.status === '補填済み') { statusTag = '<span style="background:#faf5ff; color:#6b46c1; border:1px solid #d6bcfa; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🛡️ 補填済み</span>'; borderColor = '#805ad5'; }

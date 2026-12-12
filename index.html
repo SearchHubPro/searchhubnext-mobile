@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12v">
+  <meta name="sh-build" content="2026-12-13a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4447,7 +4447,8 @@ async function syncPatrolData() {
           let html = "";
           pageItems.forEach(item => {
             let orderHtml = (item.sku ? `<div style="font-size:10px; color:#4a5568; margin-top:4px; font-family:monospace; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</div>` : "")
-              + (item.orderNum ? `<div style="font-size:10px; color:#a0aec0; margin-top:2px;">注文番号: ${escapeHtml(item.orderNum)}</div>` : "");
+              + (item.orderNum ? `<div style="font-size:10px; color:#a0aec0; margin-top:2px;">注文番号: ${escapeHtml(item.orderNum)}</div>` : "")
+              + orderBadgesHtml(item);
             const thumbHtml = item.imgUrl
               ? `<div style="width:40px; height:40px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0;"><img src="${item.imgUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`
               : `<div style="width:40px; height:40px; background:#f8fafc; border:1px solid #eee; border-radius:6px; flex-shrink:0;"></div>`;
@@ -6811,6 +6812,14 @@ async function syncPatrolData() {
       if (d > 180) return pill(`在庫${d}日`, '#e53e3e', '#fff');
       if (d > 90) return pill(`在庫${d}日`, '#dd6b20', '#fff');
       return pill(`在庫${d}日`, '#ebf8ff', '#2b6cb0');
+    }
+    // 🌟(65回目)注文の状態と配送サービスの札(月別販売情報の販売カード)。Amazonから5分おきに取って台帳に入れている
+    function orderBadgesHtml(item) {
+      const st = { Pending: ['保留中', '#fefcbf', '#975a16'], Unshipped: ['支払い完了', '#c6f6d5', '#276749'], PartiallyShipped: ['一部発送済み', '#bee3f8', '#2c5282'], Shipped: ['発送済み', '#bee3f8', '#2c5282'] }[item.orderStatus || ''];
+      const sv = { Expedited: 'お急ぎ便', Standard: '通常配送', SameDay: '当日お急ぎ便', NextDay: '翌日お届け', Priority: 'お急ぎ便', Scheduled: '日時指定便', FreeEconomy: '通常配送' }[item.shipService || ''] || (item.shipService || '');
+      const pill = (t, bg, fg) => `<span style="background:${bg}; color:${fg}; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-right:4px; white-space:nowrap;">${escapeHtml(t)}</span>`;
+      const out = (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
+      return out ? `<div style="margin-top:3px;">${out}</div>` : '';
     }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {

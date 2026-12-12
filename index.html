@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12p">
+  <meta name="sh-build" content="2026-12-12q">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1462,12 +1462,10 @@
       <label>🔎 検索ボタンの行き先</label>
       <select id="cfgSearchEngine" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box;">
         <option value="google">Google</option>
-        <option value="bing">Bing</option>
-        <option value="duckduckgo">DuckDuckGo</option>
         <option value="amazon">Amazonで直接さがす</option>
       </select>
       <div style="font-size:11px; color:#718096; margin-top:4px; line-height:1.6;">
-        スマホにGoogleアプリが入っていると、検索を押したときにそちらへ持っていかれます。アプリの中で開きたいときは、BingかDuckDuckGoにしてください。リンクを長押しすれば、その場で開き方を選ぶこともできます。
+        スマホにGoogleアプリが入っていると、検索を押したときにそちらへ持っていかれます。アプリの中で開きたいときは、Amazonにしてください。リンクを長押しすれば、その場で開き方を選ぶこともできます。
       </div>
       <label for="cfgDarkMode" style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
         <span style="font-size:13px; font-weight:bold; color:#4a5568;">🌙 ダークモード</span>
@@ -2954,7 +2952,7 @@ async function syncPatrolData() {
           document.getElementById("cfgKeepa").value = AppStorage.get("sh_keepa", ""); 
           document.getElementById("cfgSellerId").value = AppStorage.get("sh_seller_id", "");
           const seEl = document.getElementById("cfgSearchEngine");
-          if (seEl) seEl.value = AppStorage.get("sh_search_engine", "google");
+          if (seEl) { const se0 = AppStorage.get("sh_search_engine", "google"); seEl.value = (se0 === "amazon") ? "amazon" : "google"; }
           document.getElementById("configModal").style.display = "flex";
           // 🌟 サーバー側の最新値があれば、それで上書きして表示する
           try {
@@ -3339,9 +3337,8 @@ async function syncPatrolData() {
         function searchUrlFor(word) {
           const w = String(word || '').trim();
           if (!w) return '';
+          // 🌟 行き先はGoogleとAmazonの2つだけ(前にBing・DuckDuckGoを選んでいた人はGoogleにする)
           const engine = AppStorage.get('sh_search_engine', 'google');
-          if (engine === 'bing') return 'https://www.bing.com/search?q=' + encodeURIComponent(w + ' Amazon');
-          if (engine === 'duckduckgo') return 'https://duckduckgo.com/?q=' + encodeURIComponent(w + ' Amazon');
           if (engine === 'amazon') return 'https://www.amazon.co.jp/s?k=' + encodeURIComponent(w);
           return 'https://www.google.com/search?q=' + encodeURIComponent(w + ' Amazon');
         }

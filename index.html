@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12q">
+  <meta name="sh-build" content="2026-12-12r">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2077,11 +2077,7 @@
         contentArea.innerHTML = `
           <div class="turnover-container">
             <div class="turnover-row-1">
-              <div class="keepa-token-panel" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
-                <div style="font-size:11px; font-weight:bold; color:#4a5568; margin-bottom:8px;">Keepaトークン</div>
-                <div id="keepa-token-val" style="font-size:28px; font-weight:900; color:#3182ce; margin-bottom:8px;">--</div>
-                <button id="keepa-token-refresh-btn" onclick="checkKeepaToken()" style="background:#e2e8f0; color:#4a5568; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-sync-alt"></i> 更新</button>
-              </div>
+              <!-- 🌟 スマホではKeepaトークンの表示を出さない(PC版には残す)。開くたびに1トークン使っていたので、自動の確認もやめた -->
               <div class="metrics-list">
                 <div style="font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #008296;">本日(${homeData.today.dateStr})の仕入れ</div>
                 <div class="metric-item"><span>仕入れ額</span><span class="metric-value">¥${homeData.today.buyAmount.toLocaleString()}</span></div>
@@ -2106,8 +2102,6 @@
           </div>
         `;
         setTimeout(() => { drawTurnoverChart(homeData.turnover.value); }, 50);
-        // タブ切り替え時に自動でトークンも取得
-        checkKeepaToken();
       } else {
         monthArea.style.display = 'flex';
         const config = chartConfig[currentHomeMode];

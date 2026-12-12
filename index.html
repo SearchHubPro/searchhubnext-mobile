@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12k">
+  <meta name="sh-build" content="2026-12-12l">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -945,8 +945,9 @@
         </select>
         <select id="ledger-status-filter" onchange="ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="ALL">すべて表示</option>
-          <option value="未販売">🚚📦 納品待ち＋出品中</option>
+          <option value="未販売">🚚📦 納品待ち＋納品中＋出品中</option>
           <option value="納品待ち">🚚 納品待ち</option>
+          <option value="納品中">🚚 納品中(Amazonで在庫切れ)</option>
           <option value="出品中">📦 出品中</option> <option value="販売済">💰 販売完了</option>
           <option value="返金済み">🔄 返金済み</option>
           <option value="補填済み">🛡️ 補填済み</option>
@@ -5096,7 +5097,12 @@ async function syncPatrolData() {
           ? true
           : (statusFilter === '未販売')
             ? (item.status === '納品待ち' || item.status === '出品中')
-            : (item.status && item.status.includes(statusFilter));
+            // 🌟「納品中」=出品済みだがAmazonではまだ在庫切れ。「出品中」はAmazonで買える状態のものだけ(納品中は外す)
+            : (statusFilter === '納品中')
+              ? (item.status === '出品中' && item.amazonBuyable === false)
+              : (statusFilter === '出品中')
+                ? (item.status === '出品中' && item.amazonBuyable !== false)
+                : (item.status && item.status.includes(statusFilter));
         return matchKw && matchStatus;
       });
       countEl.innerText = `表示中: ${filtered.length}件`;

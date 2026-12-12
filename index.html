@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12t">
+  <meta name="sh-build" content="2026-12-12u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4867,8 +4867,12 @@ async function syncPatrolData() {
           btn.disabled = false;
         }
         // 🚀 ステップ②: 下に引っ張って更新 (Pull to Refresh) の処理
+        // 🌟(2026-12-12)ホームは60秒ごと・アプリに戻った時に自動で取り直すようになったので、試しに止めている。
+        //   戻すときは PTR_ENABLED を true にするだけ。
+        const PTR_ENABLED = false;
         let ptrStartY = 0; let ptrCurrentY = 0; let ptrIsPulling = false;
         document.addEventListener('touchstart', e => {
+          if (!PTR_ENABLED) return;
           if (window.scrollY <= 0) {
             ptrStartY = e.touches[0].clientY;
             // 🌟【不具合の修正】ここで「今の指の位置」を初期化していなかった。

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12g">
+  <meta name="sh-build" content="2026-12-12h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2485,7 +2485,11 @@
         loadBulkRegisterData();
       }
       if (viewId === 'view-price') {
-        if (globalInventoryData.length === 0) loadInventoryPrice(); else renderInventoryList();
+        // 🌟 SP-APIでつないでいる人は、開いた時に裏で今の値段を取り直す(前に取ってから30分以内なら取らない)
+        (async () => {
+          if (globalInventoryData.length === 0) await loadInventoryPrice(); else renderInventoryList();
+          autoRefreshPriceIfStale();
+        })();
       }
       if (viewId === 'view-ledger') {
         if (globalLedgerData.length === 0) loadLedgerData(); else renderLedgerList();
@@ -6490,9 +6494,9 @@ async function syncPatrolData() {
       const formattedDate = rawDate.replace(/[^0-9]/g, '');
       document.getElementById('edit_sku').value = `${no}-${formattedDate}-${asin}`;
     } 
-    async function updateKeepaInventory() {
+    async function updateKeepaInventory(silent) {
       const btn = document.getElementById('keepaBtn');
-      if(btn) { btn.disabled = true; btn.innerText = "更新中..."; }
+      if(btn) { btn.disabled = true; btn.innerText = silent ? "最新の値段を取得中..." : "更新中..."; }
       const ssUrl = AppStorage.get("sh_ssurl", "");
       const keepaKey = AppStorage.get("sh_keepa", ""); 
       const sellerId = AppStorage.get("sh_seller_id", "");
@@ -6512,13 +6516,24 @@ async function syncPatrolData() {
           if(btn) { btn.innerText = "✅完了! 再読込中..."; }
           await loadInventoryPrice();
         } else {
-          alert("❌ エラー: " + json.message);
+          if (!silent) alert("❌ エラー: " + json.message); else console.warn("自動の値段取得に失敗:", json.message);
         }
       } catch(err) {
-        alert("❌ 通信エラーが発生しました");
+        if (!silent) alert("❌ 通信エラーが発生しました"); else console.warn("自動の値段取得: 通信エラー");
       } finally {
         if(btn) { btn.disabled = false; btn.innerText = "在庫更新"; }
       }
+    }
+    // 🌟【開いたら自動で値段を取る】SP-APIの人だけ(Keepaのトークンは使わない)。Keepaの人は今まで通りボタンで。
+    async function autoRefreshPriceIfStale() {
+      if (!window.INV_SPAPI) return;
+      const btn = document.getElementById('keepaBtn');
+      if (btn && btn.disabled) return;
+      let last = 0;
+      try { last = Number(localStorage.getItem('sh_price_auto_at')) || 0; } catch (e) {}
+      if (Date.now() - last < 30 * 60 * 1000) return;
+      try { localStorage.setItem('sh_price_auto_at', String(Date.now())); } catch (e) {}
+      await updateKeepaInventory(true);
     }
     let globalExpenseData = [];
     // 🌟 年の選択肢を作り直し、いま何を出しているかを画面に書く。

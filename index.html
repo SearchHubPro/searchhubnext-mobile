@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-12m">
+  <meta name="sh-build" content="2026-12-12n">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3236,7 +3236,7 @@ async function syncPatrolData() {
               + '</div>'
               + '</div>';
           });
-          box.innerHTML = html + '<div style="padding:6px 10px; font-size:10px; color:#a0aec0; background:#f7fafc;">サーバーの履歴から出しています。選んでも解析するまでトークンは使いません</div>';
+          box.innerHTML = html + '<div style="padding:6px 10px; font-size:10px; color:#a0aec0; background:#f7fafc;">Amazonのカタログから出しています。選んでも解析するまでトークンは使いません</div>';
           box.style.display = 'block';
           box.querySelectorAll('.dict-sg-row').forEach(function (row) {
             row.onclick = function () {
@@ -3280,7 +3280,7 @@ async function syncPatrolData() {
           dictSuggestTimer = setTimeout(function () {
             dictSuggestLast = v;
             askDictSuggest(v, ++dictSuggestSeq);
-          }, 350);
+          }, 500); // 🌟 Amazonのカタログに聞くので、打つのが止まってから0.5秒待つ
         }
 
         document.addEventListener('input', function (e) {

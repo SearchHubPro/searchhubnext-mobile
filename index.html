@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13j">
+  <meta name="sh-build" content="2026-12-13k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -582,6 +582,10 @@
         <i class="fab fa-amazon" style="color:#ff9900;"></i>Amazon リサーチ
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">単体深掘り・利益シミュレーション</span>
       </button>
+      <button class="dash-btn" onclick="openView('view-price')">
+        <i class="fas fa-yen-sign" style="color:#1a365d;"></i>価格改定
+        <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">出品価格の確認・Amazonへ反映</span>
+      </button>
       <button class="dash-btn in-tabbar" onclick="openView('view-manager-menu')">
         <i class="fas fa-chart-bar" style="color:#1a365d;"></i>SearchHub Manager
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">帳簿管理・月別分析・価格改定</span>
@@ -597,16 +601,6 @@
       <button class="dash-btn in-tabbar" onclick="openView('view-sniper')">
         <i class="fas fa-crosshairs" style="color:#e53e3e;"></i>SearchHub Sniper<span class="dash-dot" id="dash-dot-sniper"></span>
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">利益商品自動狙撃・即時購入ログ</span>
-      </button>
-      <button class="dash-btn" onclick="openView('view-progress'); loadPatrolProgress();">
-        <i class="fas fa-chart-line" style="color:#2b6cb0;"></i>巡回進捗パネル
-        <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">ウォッチャー/スナイパーの進み具合を確認</span>
-      </button>
-      <button class="dash-btn" onclick="openAllSchedulesModal()">
-        <i class="fas fa-clock" style="color:#805ad5;"></i>実行予約
-      </button>
-      <button class="dash-btn" onclick="openView('view-job-logs'); loadJobLogs();">
-        <i class="fas fa-list-alt" style="color:#2b6cb0;"></i>実行ログ
       </button>
     </div>
   </div> 
@@ -1459,7 +1453,14 @@
   </div>
   <div id="configModal" class="modal">
     <div class="modal-content">
-      <h3 style="margin-bottom:12px;">⚙️ アプリ基本設定</h3>
+      <h3 style="margin-bottom:12px;">⚙️ 設定</h3>
+      <!-- 🌟(2026-12-13)設定のタブ。実行予約・進捗・実行ログはホームからここへ移した(押すと今までの画面を開く) -->
+      <div style="display:flex; gap:4px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
+        <button type="button" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid #1a365d; background:transparent; font-size:12px; font-weight:bold; color:#1a365d; cursor:pointer;">⚙️ 基本</button>
+        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">⏰ 実行予約</button>
+        <button type="button" onclick="closeConfig(); openView('view-progress'); loadPatrolProgress();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📈 進捗</button>
+        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📋 実行ログ</button>
+      </div>
       <label style="color:#d9534f;">ライセンスキー(必須)</label>
       <input type="text" id="cfgSupabaseKey" placeholder="発行されたライセンスキーを貼り付け">
       <label style="color:#d9534f;">Keepa APIキー(必須)</label>

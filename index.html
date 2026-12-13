@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13w">
+  <meta name="sh-build" content="2026-12-14a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1606,14 +1606,16 @@
       <div style="background:#fff5f5; padding:10px; border-radius:8px; margin-top:12px; border:1px solid #feb2b2;">
         <div style="font-size:12px; font-weight:bold; color:#c53030; margin-bottom:8px;"><i class="fas fa-receipt"></i> 販売情報（古物台帳用・売却時に入力）</div>
         <label style="font-size:11px; font-weight:bold; color:#718096; display:block; margin-bottom:2px;">販路</label>
-        <select id="edit_salesChannel" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #cbd5e0; border-radius:6px; outline:none; margin-bottom:8px;">
+        <select id="edit_salesChannel" onchange="onSalesChannelPicked()" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #cbd5e0; border-radius:6px; outline:none; margin-bottom:8px;">
           <option value="">ーー 未設定 ーー</option>
           <option value="Amazon">Amazon</option>
           <option value="メルカリ">メルカリ</option>
           <option value="ヤフオク">ヤフオク</option>
           <option value="ラクマ">ラクマ</option>
           <option value="その他">その他</option>
+          <option value="家事消費">🏠 家事消費(自分で使った)</option>
         </select>
+        <div id="edit_kajiHint" style="display:none; background:#fffaf0; border:1px solid #fbd38d; color:#975a16; border-radius:6px; padding:6px 8px; font-size:11px; line-height:1.6; margin-bottom:8px;">🏠 仕入れた商品を自分で使った時の扱いです。売上額は仕入値＋送料/経費(利益0円)を入れています。その商品を普通に売る値段の7割が仕入値より高い時は、売上額をその金額に上げてください。在庫から外れ、損益表では「家事消費」として別に出ます(カードの支払いは残ります)。</div>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; min-width:0;">
           <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">販売日</label><input type="date" id="edit_saleDate" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; height:40px; min-width:0; max-width:100%; display:block; -webkit-appearance:none; appearance:none; margin:0;"></div>
           <div style="min-width:0;"><label style="font-size:11px; font-weight:bold; color:#718096;">注文番号</label><input type="text" id="edit_orderNum" style="width:100%; padding:8px; box-sizing:border-box; height:40px; min-width:0; max-width:100%; display:block; -webkit-appearance:none; appearance:none; margin:0;"></div>
@@ -5433,6 +5435,7 @@ async function syncPatrolData() {
         if (item.status === '出品中' && item.amazonBuyable === false) { statusTag = '<span style="background:#fffaf0; color:#c05621; border:1px solid #fbd38d; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品中</span>'; borderColor = '#dd6b20'; }
         if (item.status === '出品中' && item.amazonListed === false) { statusTag = '<span style="background:#f0fff4; color:#276749; border:1px solid #9ae6b4; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🏪 フリマ出品</span>'; borderColor = '#38a169'; }
         if (item.status === '販売済') { statusTag = '<span style="background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">💰 販売済</span>'; borderColor = '#38a169'; }
+        if (item.status === '販売済' && item.salesChannel === '家事消費') statusTag = '<span style="background:#fffaf0; color:#975a16; border:1px solid #fbd38d; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🏠 家事消費</span>'; // 🌟(87回目)
         if (item.status === '返金済み') { statusTag = '<span style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🔄 返金済み</span>'; borderColor = '#e53e3e'; }
         if (item.status === '補填済み') { statusTag = '<span style="background:#faf5ff; color:#6b46c1; border:1px solid #d6bcfa; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🛡️ 補填済み</span>'; borderColor = '#805ad5'; }
         const isSold = (item.status === '販売済' || item.status === '返金済み' || item.status === '補填済み');
@@ -5938,7 +5941,7 @@ async function syncPatrolData() {
       document.getElementById('edit_expense').value = item.expense || 0;
       document.getElementById('edit_estPrice').value = item.estPrice || 0;
       const ptEl = document.getElementById('edit_pointsPct'); if (ptEl) ptEl.value = Number(item.pointsPct) || 0; // 🌟(78回目)
-      document.getElementById('edit_salesChannel').value = item.salesChannel || '';
+      document.getElementById('edit_salesChannel').value = item.salesChannel || ''; kajiHintUpdate();
       document.getElementById('edit_saleDate').value = item.sellDate || '';
       document.getElementById('edit_orderNum').value = item.orderNum || '';
       document.getElementById('edit_actualSales').value = item.sales || 0;
@@ -6150,6 +6153,22 @@ async function syncPatrolData() {
       st.innerText = (ng ? `❌ ${ng}枚失敗 ` : '') + (ok ? `✅ ${ok}枚追加(保存で確定)` : '') + (files.length > take.length ? `・${files.length - take.length}枚は6枚を超えたので外しました` : '');
     }
 
+    // 🌟(87回目)販路で「家事消費」を選んだら、空いている欄を埋める(利益0円)
+    function kajiHintUpdate() {
+      const h = document.getElementById('edit_kajiHint');
+      if (h) h.style.display = (document.getElementById('edit_salesChannel').value === '家事消費') ? '' : 'none';
+    }
+    function onSalesChannelPicked() {
+      kajiHintUpdate();
+      if (document.getElementById('edit_salesChannel').value !== '家事消費') return;
+      const g = (id) => document.getElementById(id);
+      if (!g('edit_saleDate').value) { const n = new Date(Date.now() + 9 * 3600000); g('edit_saleDate').value = n.toISOString().slice(0, 10); }
+      if (!String(g('edit_orderNum').value || '').trim()) g('edit_orderNum').value = '家事消費';
+      if (!Number(g('edit_actualSales').value)) g('edit_actualSales').value = (Number(g('edit_buyPrice').value) || 0) + (Number(g('edit_expense').value) || 0);
+      g('edit_actualShipping').value = 0;
+      g('edit_actualFee').value = 0;
+      if (typeof calcEditProfit === 'function') calcEditProfit();
+    }
     async function saveLedgerEdit() {
       const btn = document.getElementById('saveLedgerBtn');
       // 🌟(13n)即時出品は、状態が無いとAmazonに出せないので先に止める
@@ -7225,6 +7244,8 @@ async function syncPatrolData() {
     // 🌟(65回目)注文の状態と配送サービスの札(月別販売情報の販売カード)。Amazonから5分おきに取って台帳に入れている
     // 🌟(66回目)FBAか自己発送かで言い方を変える(セラセンと同じ)。FBAは発送後も「支払い完了」、自己発送は未発送を赤で出す
     function orderBadgesHtml(item) {
+      // 🌟(87回目)家事消費(自分で使った)はAmazonの注文ではないので、札は「家事消費」だけ
+      if (item.salesChannel === '家事消費') return '<div style="margin-top:3px;"><span style="background:#feebc8; color:#975a16; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; white-space:nowrap;">🏠 家事消費</span></div>';
       const mfn = item.shipChannel === 'MFN';
       const os = item.orderStatus || '';
       let st = null;

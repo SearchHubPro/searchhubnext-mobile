@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13q">
+  <meta name="sh-build" content="2026-12-13r">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5903,7 +5903,8 @@ async function syncPatrolData() {
           window.RS_SPAPI = !!(j && j.success && j.settings && j.settings.spapiEnabled);
         } catch (e) {}
       }
-      b.style.display = window.RS_SPAPI ? 'block' : 'none';
+      // 🌟(13r)即時出品は自己発送のときだけ(FBAは一括登録から)
+      b.style.display = (window.RS_SPAPI && window.RS_SHIP === 'MFN') ? 'block' : 'none';
     }
     function quickListReset() {
       window.QUICK_LIST = null;

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13l">
+  <meta name="sh-build" content="2026-12-13m">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -139,6 +139,9 @@
     .dash-btn i { font-size: 26px; }
     .dash-dot { display: none; position: absolute; top: -6px; right: -6px; width: 16px; height: 16px; background-color: #e53e3e; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.3); border: 2px solid white; }
     .dash-dot.active { display: block; animation: pop 0.3s ease; }
+    /* 🌟(13m)カートを取られている件数のバッジ(価格改定ボタン) */
+    .dash-badge { display: none; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; background: #e53e3e; color: #fff; border-radius: 11px; font-size: 12px; font-weight: bold; line-height: 18px; text-align: center; border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.3); box-sizing: border-box; }
+    .dash-badge.active { display: block; animation: pop 0.3s ease; }
     /* 🌟【下タブ】ホーム・マネージャー・リサーチャー・ウォッチャー・スナイパーを画面の一番下に固定で並べる */
     .sh-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 500; background: #fff; border-top: 1px solid #e2e8f0; display: flex; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); }
     .sh-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: none; color: #718096; font-size: 10px; font-weight: bold; position: relative; padding: 4px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -583,9 +586,11 @@
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">単体深掘り・利益シミュレーション</span>
       </button>
       <button class="dash-btn" onclick="openView('view-price')">
-        <i class="fas fa-yen-sign" style="color:#1a365d;"></i>価格改定
+        <i class="fas fa-yen-sign" style="color:#1a365d;"></i>価格改定<span class="dash-badge" id="dash-badge-price"></span>
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">出品価格の確認・Amazonへ反映</span>
       </button>
+      <!-- 🌟(13m)カートを取られている商品がある時だけ出るお知らせ(毎時40分の価格改定で更新)。押すと価格改定へ -->
+      <div id="cartLostNotice" onclick="openView('view-price')" style="display:none; grid-column:1 / -1; background:#fff5f5; border:1px solid #feb2b2; color:#c53030; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:bold; cursor:pointer; text-align:left;"></div>
       <button class="dash-btn in-tabbar" onclick="openView('view-manager-menu')">
         <i class="fas fa-chart-bar" style="color:#1a365d;"></i>SearchHub Manager
         <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">帳簿管理・月別分析・価格改定</span>
@@ -1954,6 +1959,7 @@
         if (json.success && json.data) {
           homeData = json.data;
           renderTodaySalesBand();
+          renderCartLost();
           if (!homeData.monthly) homeData.monthly = {};
           if (homeData.availableMonths.length > 0) {
             currentHomeMonth = homeData.availableMonths[0];
@@ -2039,6 +2045,18 @@
       }
     }
     // 🌟【本日の販売の帯】ホームの一番上。今日売れた個数・販売額・利益(確定前は見込み)
+    // 🌟(13m)カートを取られている件数(価格改定の一覧から数えたもの)をバッジとお知らせに出す。0件なら両方消す
+    function renderCartLost() {
+      const n = Number((homeData && homeData.cartLostCount) || 0);
+      const badge = document.getElementById('dash-badge-price');
+      const note = document.getElementById('cartLostNotice');
+      if (badge) { badge.textContent = n > 99 ? '99+' : String(n); badge.classList.toggle('active', n > 0); }
+      if (note) {
+        note.innerHTML = n > 0 ? `⚠️ カートを取られている商品が${n}件あります <span style="float:right; font-weight:normal;">価格改定へ ›</span>` : '';
+        note.style.display = n > 0 ? 'block' : 'none';
+      }
+    }
+
     function renderTodaySalesBand() {
       const el = document.getElementById('todaySalesBand');
       if (!el) return;
@@ -7816,7 +7834,7 @@ async function syncPatrolData() {
       //    「📊 仕入れ・販売同期」はSupabase化でデータが統合済みのため廃止しました。
       { key: "watcher_patrol-1",  task_type: "watcher_patrol",         slot_no: 1, label: "🚀 自動巡回（1回目）",                             defaultHour: 6,  defaultEnabled: false },
       { key: "watcher_patrol-2",  task_type: "watcher_patrol",         slot_no: 2, label: "🚀 自動巡回（2回目）",                             defaultHour: 17, defaultEnabled: false },
-      { key: "manager_price_revision-1", task_type: "manager_price_revision", slot_no: 1, label: "💰 価格改定を自動実行",                    defaultHour: 0,  defaultEnabled: false },
+      // 🌟(13m)価格改定は毎時40分に自動で回るようになったので、実行予約からは外した
     ];
     // 🌟【修正】マネージャーAPIのURLはコードに埋め込んであるが、
     //   それが AppStorage に書き込まれるのは⚙️設定で「保存」を押した時だけだった。

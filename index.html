@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13m">
+  <meta name="sh-build" content="2026-12-13n">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1651,6 +1651,8 @@
         <button style="background:#e2e8f0; color:#4a5568;" onclick="closeConfirmModal()">キャンセル</button>
         <button id="executeRegBtn" style="background:#1a365d; color:white;" onclick="executeRegistration()">この内容で登録</button>
       </div>
+      <!-- 🌟(13n)【即時出品】SP-APIの人だけ。登録してすぐ帳簿の編集画面を開き、状態・説明を入れて「保存して出品」 -->
+      <button id="quickListBtn" style="display:none; width:100%; margin-top:10px; background:#dd6b20; color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; font-size:14px; cursor:pointer;" onclick="executeRegistration(true)">⚡ 登録して即時出品</button>
     </div>
   </div>
 <script>
@@ -4021,6 +4023,7 @@ async function syncPatrolData() {
           document.getElementById("regPurchaseUrl").value = "";
           document.getElementById("regPurchaseId").value = "";
           document.getElementById("confirmRegisterModal").style.display = "flex";
+          rsShowQuickListBtn();
           // 🌟 仕入れ先も、見つけたサイトを最初から選んでおく(あとから変えられる)
           fetchSupplierList(patrolOrigin ? patrolOrigin.site : "");
         }
@@ -4107,7 +4110,7 @@ async function syncPatrolData() {
             idInput.value = extractedId;
           }
         };
-        window.executeRegistration = async function() {
+        window.executeRegistration = async function(quick) {
           const supplier = document.getElementById("supplierSelect").value;
           if (!supplier) { return alert("仕入れ先を選択してください！"); }
           pendingRegData.supplier = supplier;
@@ -4143,6 +4146,13 @@ async function syncPatrolData() {
                 : "✅ 登録完了！";
               // 仕入れリストを開いたままなら、次に開いた時に取り直させる
               if (resJson.purchaseListUpdated > 0) { try { globalPurchaseListData = []; } catch (e) {} }
+              // 🌟(13n)即時出品: すぐに帳簿の編集画面を開く
+              if (quick === true && resJson.data) {
+                closeConfirmModal();
+                btn.style.background = "#1a365d"; btn.innerHTML = "この内容で登録"; btn.disabled = false;
+                openQuickListEdit(resJson.data);
+                return;
+              }
               setTimeout(() => {
                 closeConfirmModal();
                 btn.style.background = "#1a365d"; btn.innerHTML = "この内容で登録"; btn.disabled = false;
@@ -5680,6 +5690,7 @@ async function syncPatrolData() {
       }
     }
     async function openLedgerEdit(no) {
+      quickListReset();
       const item = globalLedgerData.find(i => String(i.no).trim() === String(no).trim());
       if (!item) {
         alert("⚠️ 編集するデータが見つかりません (No: " + no + ")\n一度「最新を取得」ボタンを押してみてな！");
@@ -5834,8 +5845,82 @@ async function syncPatrolData() {
       btn.innerHTML = originalText;
       btn.disabled = false;
     }
+    // =========================================================
+    // 🌟(13n)【即時出品】Amazonリサーチの「⚡ 登録して即時出品」から使う。
+    //   登録 → この編集画面(状態・説明・ポイントを入れる) → 「💾 保存して出品」で一括登録の🚀出品と同じ出品をする。
+    //   値段は編集画面の販売予定価格、FBA/自己発送はリサーチで選んだほう。
+    // =========================================================
+    window.QUICK_LIST = null;
+    async function rsShowQuickListBtn() {
+      const b = document.getElementById('quickListBtn'); if (!b) return;
+      if (window.RS_SPAPI === undefined) {
+        window.RS_SPAPI = false;
+        try {
+          const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) })).json();
+          window.RS_SPAPI = !!(j && j.success && j.settings && j.settings.spapiEnabled);
+        } catch (e) {}
+      }
+      b.style.display = window.RS_SPAPI ? 'block' : 'none';
+    }
+    function quickListReset() {
+      window.QUICK_LIST = null;
+      const sv = document.getElementById('saveLedgerBtn'); if (sv) { sv.innerText = '保存する'; sv.style.background = '#3182ce'; }
+      const bar = document.getElementById('quickListBar'); if (bar) bar.remove();
+    }
+    async function openQuickListEdit(row) {
+      // 登録で返ってきた行を、販売管理の一覧と同じ形にして編集画面に渡す
+      const item = {
+        no: row.no, asin: row.asin, buyDate: row.buy_date, supplier: row.supplier || '', title: row.title || '',
+        imgUrl: row.image_url || '', model: row.model || '', sku: row.sku, condition: row.condition || '',
+        itemId: row.purchase_item_id || '', url: row.purchase_url || '', description: row.description || '',
+        buyPrice: row.buy_price || 0, expense: row.expense || 0, estPrice: row.est_price || 0,
+        pointsPct: Number(row.points_percent) || 0, shipChannel: row.ship_channel || '',
+      };
+      globalLedgerData = (globalLedgerData || []).filter(i => String(i.no) !== String(item.no));
+      globalLedgerData.unshift(item);
+      await openLedgerEdit(item.no);
+      const ch = row.ship_channel === 'MFN' ? 'MFN' : 'FBA';
+      window.QUICK_LIST = { sku: row.sku, no: row.no, channel: ch };
+      // 電池の申告(FBAのみ)は一括登録と同じ小窓を使うので、そちら用の入れ物にも入れておく
+      globalBulkData = (globalBulkData || []).filter(x => x.sku !== row.sku);
+      globalBulkData.push({ sku: row.sku, title: row.title || '', channel: ch, battery: { mode: 'none' } });
+      const sv = document.getElementById('saveLedgerBtn');
+      if (sv) { sv.innerText = '💾 保存して出品'; sv.style.background = '#dd6b20'; }
+      const actions = sv ? sv.closest('.modal-actions') : null;
+      if (actions) {
+        const bar = document.createElement('div');
+        bar.id = 'quickListBar';
+        bar.style.cssText = 'margin-top:16px; padding:10px 12px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; font-size:12px; color:#7b341e; display:flex; align-items:center; gap:8px; flex-wrap:wrap;';
+        bar.innerHTML = `<span style="font-weight:bold;">⚡ 即時出品:${ch === 'MFN' ? '📮 自己発送' : '🏭 FBA'}・販売予定価格で出品します。商品の状態を選んでください。</span>`
+          + (ch === 'FBA' ? `<button id="bulk_bat_${row.sku}" onclick="bulkOpenBattery('${row.sku}')" style="${batBtnStyle({ mode: 'none' })}">${batLabel({ mode: 'none' })}</button>` : '');
+        actions.parentNode.insertBefore(bar, actions);
+      }
+    }
+    async function quickListSubmit() {
+      const q = window.QUICK_LIST; if (!q) return false;
+      const price = Math.round(Number(document.getElementById('edit_estPrice').value) || 0);
+      const it = (globalBulkData || []).find(x => x.sku === q.sku) || {};
+      const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
+      try {
+        const j = await (await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: q.sku, price: price, channel: q.channel, preview: false, battery: (q.channel === 'FBA' && it.battery) ? it.battery : { mode: 'none' } }) })).json();
+        if (j.success) {
+          globalBulkData = (globalBulkData || []).filter(x => x.sku !== q.sku);
+          document.getElementById('ledgerEditModal').style.display = 'none';
+          quickListReset();
+          showToast('✅ Amazonに出品しました(' + (q.channel === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + ')' + (q.channel === 'FBA' ? ' 倉庫への納品はセラセンでいつも通り' : ''));
+          return true;
+        }
+        alert('❌ 出品できませんでした: ' + (j.message || '') + '\n帳簿には保存済みです。直して「保存して出品」をもう一度押すか、一括商品登録から出品できます。');
+      } catch (e) {
+        alert('❌ 通信エラーで出品できませんでした。帳簿には保存済みです。');
+      }
+      return false;
+    }
+
     async function saveLedgerEdit() {
       const btn = document.getElementById('saveLedgerBtn');
+      // 🌟(13n)即時出品は、状態が無いとAmazonに出せないので先に止める
+      if (window.QUICK_LIST && !document.getElementById('edit_condition').value) { alert('商品の状態を選んでください(Amazonに出品するのに必要です)'); return; }
       const originalText = btn.innerText;
       btn.innerText = "⌛ 保存中...";
       btn.disabled = true;
@@ -5878,6 +5963,14 @@ async function syncPatrolData() {
         });
         const json = await res.json();
         if (json.success) {
+          // 🌟(13n)即時出品: 保存できたら、そのままAmazonに出品する
+          if (window.QUICK_LIST) {
+            btn.innerText = "⌛ 出品中...";
+            const ok = await quickListSubmit();
+            btn.innerText = ok ? '保存する' : originalText; btn.disabled = false;
+            try { loadLedgerData(true); } catch (e) {}
+            return;
+          }
           document.getElementById('ledgerEditModal').style.display = 'none';
           loadLedgerData();
         } else {

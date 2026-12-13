@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13h">
+  <meta name="sh-build" content="2026-12-13i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1545,7 +1545,7 @@
       <input type="text" id="edit_purchaseUrl" placeholder="https://..." style="width:100%; padding:8px; box-sizing:border-box;">
       
       <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">商品説明（メモ）</label>
-      <textarea id="edit_description" rows="3" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;"></textarea>
+      <textarea id="edit_description" rows="3" oninput="autoGrowDesc(this)" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; overflow-y:auto; resize:vertical;"></textarea>
 
       <!-- 🌟【帳簿3】仕入れの詳細(任意)。閉じたまま使えば今までと同じ -->
       <details id="edit_detailBox" style="margin-top:10px; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;">
@@ -5701,6 +5701,7 @@ async function syncPatrolData() {
       document.getElementById('edit_itemId').value = item.itemId || '';
       document.getElementById('edit_purchaseUrl').value = item.url || '';
       document.getElementById('edit_description').value = item.description || '';
+      setTimeout(() => autoGrowDesc(document.getElementById('edit_description')), 60);
       // 🌟【帳簿3】仕入れの詳細(任意)
       (function () {
         const sel = document.getElementById('edit_payMethod');
@@ -5982,7 +5983,7 @@ async function syncPatrolData() {
             <div id="bulk_desc_${item.sku}" style="font-size:11px; color:#4a5568; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">${escapeHtml(item.desc)}</div>
           </div>
           <div style="display:flex; gap:6px; margin-top:8px;">
-            ${window.BULK_SPAPI ? `<label style="display:flex; align-items:center; gap:2px; font-size:10px; font-weight:bold; color:#6b46c1; white-space:nowrap;">P<input type="number" id="bulk_pts_${item.sku}" min="0" max="50" value="${Number(item.points) || 0}" title="ポイント率(%)" onchange="bulkSetPoints('${item.sku}', this.value)" style="width:38px; padding:5px 3px; border:1px solid #d6bcfa; border-radius:4px; text-align:right; font-size:12px; font-weight:bold;">%</label><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)} flex:1;">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="flex:1; background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="flex:1; background:#2b6cb0; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 出品</button>` : ''}
+            ${window.BULK_SPAPI ? `<label style="display:flex; align-items:center; gap:2px; font-size:10px; font-weight:bold; color:#6b46c1; white-space:nowrap;">P<input type="number" id="bulk_pts_${item.sku}" min="0" max="50" value="${Number(item.points) || 0}" title="ポイント率(%)" onchange="bulkSetPoints('${item.sku}', this.value)" style="width:38px; padding:5px 3px; border:1px solid #d6bcfa; border-radius:4px; text-align:right; font-size:12px; font-weight:bold;">%</label><button id="bulk_bat_${item.sku}" onclick="bulkOpenBattery('${item.sku}')" style="${batBtnStyle(item.battery)}">${batLabel(item.battery)}</button><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)} flex:1;">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="flex:1; background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="flex:1; background:#2b6cb0; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 出品</button>` : ''}
             <button onclick="excludeBulkItem('${item.sku}')" style="flex:1; background:#e53e3e; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">除外</button>
           </div>
         </div>
@@ -6055,7 +6056,7 @@ async function syncPatrolData() {
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = preview ? 'チェック中...' : '出品中...';
       try {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview, points: Math.round(Number(item.points) || 0) }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview, points: Math.round(Number(item.points) || 0), battery: item.battery || { mode: 'none' } }) });
         const j = await res.json();
         if (j.success) {
           showToast(j.message || 'OK');
@@ -6094,7 +6095,7 @@ async function syncPatrolData() {
       if (!confirm(`表示中の${targets.length}件をAmazonに出品します(表の値段・FBA ${targets.length - mfnN}件／自己発送 ${mfnN}件)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
       const old = btnEl.innerHTML; btnEl.disabled = true;
       const call = async (it, preview) => {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, points: Math.round(Number(it.points) || 0) }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, points: Math.round(Number(it.points) || 0), battery: it.battery || { mode: 'none' } }) });
         return await res.json();
       };
       const ok = [], ng = [];
@@ -6960,6 +6961,57 @@ async function syncPatrolData() {
       if (a) a.style.cssText = rsShipBtnStyle(window.RS_SHIP === 'FBA');
       if (b) b.style.cssText = rsShipBtnStyle(window.RS_SHIP === 'MFN');
       if (typeof window.__rsUpdateCalc === 'function') window.__rsUpdateCalc();
+    }
+    // 🌟(76回目)一括登録の電池・危険物の申告(FBAで必須)。押すと選ぶ窓が出る
+    const BAT_CELLS = [['alkaline','アルカリ'],['wet_alkali','ウェットアルカリ'],['sodium_ion','ナトリウムイオン'],['NiCAD','ニッケルカドミウム'],['NiMh','ニッケル水素'],['lithium_ion','リチウムイオン'],['lithium_polymer','リチウムポリマー'],['lithium_metal','リチウム金属'],['other_than_listed','上記以外'],['lead_acid','鉛酸']];
+    const BAT_WUNITS = [['ounces','オンス'],['kilograms','キログラム'],['grams','グラム'],['pounds','ポンド'],['milligrams','ミリグラム']];
+    const BAT_DGS = [['not_applicable','該当なし'],['ghs','危険物ラベル(GHS)'],['storage','保管'],['waste','廃棄物廃棄'],['transportation','輸送'],['other','その他'],['unknown','不明']];
+    function batLabel(b) {
+      b = b || {};
+      if (b.mode === 'required') return '🔋別売';
+      if (b.mode === 'included') { const c = BAT_CELLS.find(x => x[0] === b.cell); return '🔋' + (c ? c[1] : '付属'); }
+      return '🔋なし';
+    }
+    function batBtnStyle(b) {
+      const on = b && b.mode && b.mode !== 'none';
+      return `background:${on ? '#fefcbf' : '#f7fafc'}; color:${on ? '#975a16' : '#718096'}; border:1px solid ${on ? '#f6e05e' : '#e2e8f0'}; padding:6px 6px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;`;
+    }
+    function bulkOpenBattery(sku) {
+      const item = (globalBulkData || []).find(x => x.sku === sku); if (!item) return;
+      const b = Object.assign({ mode: 'none', cell: 'alkaline', wunit: 'grams', wvalue: '', dg: 'not_applicable' }, item.battery || {});
+      let ov = document.getElementById('batModal');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'batModal'; ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:99999; display:flex; align-items:center; justify-content:center; padding:16px;'; document.body.appendChild(ov); }
+      const opt = (arr, v) => arr.map(x => `<option value="${x[0]}" ${x[0] === v ? 'selected' : ''}>${x[1]}</option>`).join('');
+      const sel = 'width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-top:3px; background:#fff;';
+      const radio = (m, t) => `<label style="display:flex; align-items:center; gap:8px; padding:8px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:6px; font-size:13px; font-weight:bold; cursor:pointer;"><input type="radio" name="batMode" value="${m}" ${b.mode === m ? 'checked' : ''} onchange="document.getElementById('batMore').style.display=(this.value==='included'?'block':'none')">${t}</label>`;
+      ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:380px; max-height:85vh; overflow:auto;">
+        <div style="font-size:14px; font-weight:bold; margin-bottom:4px;">🔋 電池・危険物の申告</div>
+        <div style="font-size:10px; color:#718096; margin-bottom:10px;">${escapeHtml(String(item.title || '').slice(0, 40))}</div>
+        ${radio('none', '① 電池はいらない')}${radio('required', '② 電池が要るが付いていない')}${radio('included', '③ 電池が付いている')}
+        <div id="batMore" style="display:${b.mode === 'included' ? 'block' : 'none'}; background:#f7fafc; border-radius:8px; padding:10px; margin-top:4px;">
+          <div style="font-size:11px; font-weight:bold;">電池の種類</div><select id="batCell" style="${sel}">${opt(BAT_CELLS, b.cell)}</select>
+          <div style="font-size:11px; font-weight:bold; margin-top:8px;">リチウムバッテリーの重量(リチウムの時だけ)</div>
+          <div style="display:flex; gap:6px;"><input id="batWval" type="number" min="0" step="0.1" placeholder="重さ" value="${b.wvalue || ''}" style="${sel} flex:1;"><select id="batWunit" style="${sel} flex:1;">${opt(BAT_WUNITS, b.wunit)}</select></div>
+          <div style="font-size:11px; font-weight:bold; margin-top:8px;">商品に適用される危険物規制</div><select id="batDg" style="${sel}">${opt(BAT_DGS, b.dg)}</select>
+        </div>
+        <div style="font-size:10px; color:#718096; margin:8px 0;">①②は危険物規制「該当なし」で送ります。同じASINは次から今の設定が最初から入ります。</div>
+        <div style="display:flex; gap:8px;"><button onclick="document.getElementById('batModal').remove()" style="flex:1; padding:10px; border:1px solid #cbd5e0; background:#fff; border-radius:8px; font-weight:bold;">やめる</button>
+        <button onclick="bulkSaveBattery('${sku}')" style="flex:1; padding:10px; border:none; background:#2b6cb0; color:#fff; border-radius:8px; font-weight:bold;">決める</button></div></div>`;
+    }
+    function bulkSaveBattery(sku) {
+      const item = (globalBulkData || []).find(x => x.sku === sku); if (!item) return;
+      const mode = (document.querySelector('input[name="batMode"]:checked') || {}).value || 'none';
+      const b = { mode: mode };
+      if (mode === 'included') { b.cell = document.getElementById('batCell').value; b.wunit = document.getElementById('batWunit').value; b.wvalue = document.getElementById('batWval').value; b.dg = document.getElementById('batDg').value; }
+      item.battery = b;
+      const btn = document.getElementById('bulk_bat_' + sku); if (btn) { btn.innerText = batLabel(b); btn.style.cssText = batBtnStyle(b); }
+      document.getElementById('batModal').remove();
+    }
+    // 🌟(76回目)販売管理の編集の商品説明は、中身に合わせて高さを伸ばす(スマホは欄をつまんで広げられないため)
+    function autoGrowDesc(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight + 4, Math.round(window.innerHeight * 0.6)) + 'px';
     }
     // 🌟【在庫分析】月別販売情報の「📦 在庫分析」から開く
     function openInventoryAnalysis() {

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13s">
+  <meta name="sh-build" content="2026-12-13t">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -142,9 +142,9 @@
     /* 🌟(13m)カートを取られている件数のバッジ(価格改定ボタン) */
     .dash-badge { display: none; position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; background: #e53e3e; color: #fff; border-radius: 11px; font-size: 12px; font-weight: bold; line-height: 18px; text-align: center; border: 2px solid #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.3); box-sizing: border-box; }
     .dash-badge.active { display: block; animation: pop 0.3s ease; }
-    /* 🌟(13s)仕入れリストの10サイトボタン: 5列×2段、全部同じ大きさ、サイトごとに色分け */
+    /* 🌟(13s)仕入れリストの10サイトボタン: 5列×2段、全部同じ大きさ。(13t)目が疲れるので色分けはやめて全部グレー1色。トレファク(5文字)が枠に被らないよう文字を画面幅に合わせて少し小さく */
     .site-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 8px; }
-    .site-btn { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 2px; background: #fff; border: 1.5px solid var(--sc, #cbd5e0); color: var(--sc, #2d3748); border-radius: 8px; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent; }
+    .site-btn { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0; background: #fff; border: 1px solid #a0aec0; color: #4a5568; border-radius: 8px; font-size: min(10.5px, 2.4vw); letter-spacing: -0.06em; font-weight: bold; text-decoration: none; white-space: nowrap; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: transform .08s, box-shadow .08s, background .15s; -webkit-tap-highlight-color: transparent; }
     .site-btn:active { transform: translateY(1px) scale(0.97); box-shadow: none; background: #f7fafc; }
     .site-grid.small .site-btn { height: 30px; font-size: 11px; border-radius: 7px; }
     /* 🌟【下タブ】ホーム・マネージャー・リサーチャー・ウォッチャー・スナイパーを画面の一番下に固定で並べる */
@@ -6689,7 +6689,7 @@ async function syncPatrolData() {
       if (!list.length) return '';
       // 🌟(13s)5列×2段で全部同じ大きさ。PC(表の欄)は少し小さめ
       return `<div class="site-grid${PC_SITE_GRID ? ' small' : ''}">` + list.map(x =>
-        `<a class="site-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="--sc:${SITE_COLOR[x.site] || '#4a5568'};">${escapeHtml(SITE_SHORT[x.site] || x.site)}</a>`
+        `<a class="site-btn" href="${escapeHtml(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation();">${escapeHtml(SITE_SHORT[x.site] || x.site)}</a>`
       ).join('') + `</div>`;
     }
     function openPurchaseEditModal(id) {

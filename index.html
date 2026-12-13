@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13g">
+  <meta name="sh-build" content="2026-12-13h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3794,10 +3794,12 @@ async function syncPatrolData() {
                 </div>
                 <div class="calc-row"><span>仕入れ値</span><input type="number" id="bPrice" value="${patrolOrigin && patrolOrigin.price > 0 ? patrolOrigin.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>経費/送料</span><input type="number" id="ePrice" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
+                <div class="calc-row"><span>ポイント(%)</span><input type="number" id="ptPct" min="0" max="50" value="${Math.max(0, Math.min(50, Number(AppStorage.get('sh_rs_pts', '0')) || 0))}"></div>
                 <div class="calc-row"><span>販売価格</span><input type="number" id="sPrice" value="${realUsed > 0 ? realUsed : (minUsed > 0 ? minUsed : avgUsed)}"></div>
                 <div style="border-top:1px solid #555; margin:12px 0 8px 0; padding-top:8px; font-size:12px; color:#aaa;">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>販売手数料 (${referralFeePercent}%)</span><span id="resComm">--</span></div>
                   <div style="display:flex; justify-content:space-between;"><span id="resFeeLabel">FBA手数料</span><span id="resFba">-¥${fbaFee.toLocaleString()}</span></div>
+                  <div style="display:flex; justify-content:space-between; margin-top:4px;"><span id="resPtsLabel">ポイント (0%)</span><span id="resPts">-¥0</span></div>
                 </div>
                 <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:14px; color:#90cdf4;"><span>入金目安</span><span id="resNyukin">--</span></div>
                 <div style="display:flex; justify-content:space-between; font-size:18px; color:#48bb78;"><span>想定利益</span><span id="resProfit">--</span></div>
@@ -3823,7 +3825,14 @@ async function syncPatrolData() {
               const flEl = document.getElementById('resFeeLabel'), fvEl = document.getElementById('resFba');
               if (flEl) flEl.innerText = isMfn ? (shipEst > 0 ? '送料目安' : '送料目安 未設定(別途送料)') : 'FBA手数料';
               if (fvEl) fvEl.innerText = '-¥' + feeUse.toLocaleString();
-              const nyukin = sPrice - comm - feeUse; 
+              // 🌟(74回目)ポイント分(販売価格×ポイント率)
+              const ptPct = Math.max(0, Math.min(50, Math.round(Number((document.getElementById('ptPct') || {}).value) || 0)));
+              AppStorage.set('sh_rs_pts', String(ptPct));
+              const ptsAmt = Math.floor(sPrice * ptPct / 100);
+              const plEl = document.getElementById('resPtsLabel'), pvEl = document.getElementById('resPts');
+              if (plEl) plEl.innerText = 'ポイント (' + ptPct + '%)';
+              if (pvEl) pvEl.innerText = '-¥' + ptsAmt.toLocaleString();
+              const nyukin = sPrice - comm - feeUse - ptsAmt; 
               const profit = nyukin - bPrice - ePrice;
               const margin = sPrice > 0 ? Math.floor((profit / sPrice) * 100) : 0;
               document.getElementById('resComm').innerText = '-¥' + comm.toLocaleString(); 
@@ -3831,7 +3840,7 @@ async function syncPatrolData() {
               document.getElementById('resProfit').innerText = '¥' + profit.toLocaleString() + ' (' + margin + '%)'; 
               document.getElementById('resProfit').style.color = profit >= 0 ? '#48bb78' : '#e53e3e';
             };
-            ['sPrice', 'bPrice', 'ePrice'].forEach(id => { document.getElementById(id).addEventListener('input', updateCalc); });
+            ['sPrice', 'bPrice', 'ePrice', 'ptPct'].forEach(id => { document.getElementById(id).addEventListener('input', updateCalc); });
             window.__rsUpdateCalc = updateCalc;
             loadSelfShipFeeOnce();
             updateCalc();
@@ -3977,7 +3986,8 @@ async function syncPatrolData() {
             img: window.tmpImg || "",
             fbaFee: window.tmpFbaFee || 0,
             fee: Math.floor(sPrice * ((window.tmpFeePercent || 10) / 100)),
-            shipChannel: window.RS_SHIP === 'MFN' ? 'MFN' : 'FBA' // 🌟(70回目)台帳にもFBA/自己発送を入れる
+            shipChannel: window.RS_SHIP === 'MFN' ? 'MFN' : 'FBA', // 🌟(70回目)台帳にもFBA/自己発送を入れる
+            pointsPercent: Math.max(0, Math.min(50, Math.round(Number((document.getElementById('ptPct') || {}).value) || 0))) // 🌟(74回目)
           };
           document.getElementById("confirmDetails").innerHTML = 
             `<b>ASIN:</b> ${asin}<br>
@@ -4135,13 +4145,17 @@ async function syncPatrolData() {
           
           const price = Number(priceInput.value) || 0; 
           const comm = Math.floor(price * (actualFeePercent / 100)); 
-          const profit = price - comm - fbaFee - cost; 
+          // 🌟(74回目)ポイント分も引く
+          const ptsEl = document.getElementById('sim_pts_' + id);
+          const ppct = ptsEl ? Math.max(0, Math.min(50, Math.round(Number(ptsEl.value) || 0))) : 0;
+          const pts = Math.floor(price * ppct / 100);
+          const profit = price - comm - fbaFee - cost - pts; 
           const margin = price > 0 ? Math.floor((profit / price) * 100) : 0;
           profitSpan.style.color = profit >= 0 ? '#07A27B' : '#e53e3e'; 
           profitSpan.innerText = '¥' + profit.toLocaleString() + ' (' + margin + '%)';
           // 👇 追加（PC版は仕入とセットなので innerHTML で書き換え）
           if (commSpan) {
-            commSpan.innerHTML = '仕入: ¥' + cost.toLocaleString() + '<br>手数料: ¥' + comm.toLocaleString() + ' / ' + (feeLabel || 'FBA') + ': ¥' + fbaFee.toLocaleString();
+            commSpan.innerHTML = '仕入: ¥' + cost.toLocaleString() + '<br>手数料: ¥' + comm.toLocaleString() + ' / ' + (feeLabel || 'FBA') + ': ¥' + fbaFee.toLocaleString() + (pts > 0 ? ' / ポイント: ¥' + pts.toLocaleString() : '');
           }
         };
         async function loadInventoryPrice() {
@@ -4279,7 +4293,7 @@ async function syncPatrolData() {
                   <span style="font-size:11px; font-weight:bold; color:#4a5568;">改定価格テスト:</span>
                   <div style="display:flex; align-items:center;">
                     <span style="font-size:14px; font-weight:bold; color:#333; margin-right:4px;">¥</span>
-                    <input type="number" id="sim_price_${uniqueId}" value="${item.price > 0 ? item.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'" oninput="calcSimProfit('${uniqueId}', ${item.cost}, ${item.fbaFee}, ${item.feePercent || 10}, '${item.shipFeeEst ? '送料目安' : 'FBA'}')" style="width:80px; text-align:right; padding:6px; border:1px solid #cbd5e0; border-radius:4px; font-size:15px; font-weight:900; color:#1a365d; outline:none;">
+                    <input type="number" id="sim_price_${uniqueId}" value="${item.price > 0 ? item.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'" oninput="calcSimProfit('${uniqueId}', ${item.cost}, ${item.fbaFee}, ${item.feePercent || 10}, '${item.shipFeeEst ? '送料目安' : 'FBA'}')" style="width:80px; text-align:right; padding:6px; border:1px solid #cbd5e0; border-radius:4px; font-size:15px; font-weight:900; color:#1a365d; outline:none;">${window.INV_SPAPI ? `<span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:6px;">P</span><input type="number" id="sim_pts_${uniqueId}" min="0" max="50" value="${Number(item.pointsPct) || 0}" title="ポイント率(%)" oninput="document.getElementById('sim_price_${uniqueId}').dispatchEvent(new Event('input'))" style="width:40px; text-align:right; padding:6px 4px; border:1px solid #cbd5e0; border-radius:4px; font-size:13px; font-weight:bold; color:#6b46c1; outline:none; margin-left:2px;"><span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:1px;">%</span>` : ''}
                   </div>
                 </div>
                 <div id="sim_comm_${uniqueId}" style="display:flex; justify-content:space-between; font-size:10px; color:#718096; margin-bottom:8px;">
@@ -5216,7 +5230,7 @@ async function syncPatrolData() {
         const b_price = Number(item.buyPrice || 0);
         const b_exp = Number(item.expense || 0);
         const est_price = Number(item.estPrice || 0);
-        const expectedFee = (item.estFbaFee > 0 || item.estAmazonFee > 0) ? (item.estFbaFee + item.estAmazonFee) : (Math.floor(est_price * 0.10) + 450);
+        const expectedFee = ((item.estFbaFee > 0 || item.estAmazonFee > 0) ? (item.estFbaFee + item.estAmazonFee) : (Math.floor(est_price * 0.10) + 450)) + Math.floor(est_price * (Number(item.pointsPct) || 0) / 100); // 🌟(74回目)ポイント分
         const expectedProfit = est_price > 0 ? (est_price - b_price - b_exp - expectedFee) : 0;
         const estProfitColor = (expectedProfit >= 0) ? "#07A27B" : "#e53e3e";
         const actualProfitColor = (Number(item.profit || 0) >= 0) ? "#07A27B" : "#e53e3e";
@@ -5968,7 +5982,7 @@ async function syncPatrolData() {
             <div id="bulk_desc_${item.sku}" style="font-size:11px; color:#4a5568; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; min-width:0;">${escapeHtml(item.desc)}</div>
           </div>
           <div style="display:flex; gap:6px; margin-top:8px;">
-            ${window.BULK_SPAPI ? `<button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)} flex:1;">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="flex:1; background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="flex:1; background:#2b6cb0; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 出品</button>` : ''}
+            ${window.BULK_SPAPI ? `<label style="display:flex; align-items:center; gap:2px; font-size:10px; font-weight:bold; color:#6b46c1; white-space:nowrap;">P<input type="number" id="bulk_pts_${item.sku}" min="0" max="50" value="${Number(item.points) || 0}" title="ポイント率(%)" onchange="bulkSetPoints('${item.sku}', this.value)" style="width:38px; padding:5px 3px; border:1px solid #d6bcfa; border-radius:4px; text-align:right; font-size:12px; font-weight:bold;">%</label><button id="bulk_ch_${item.sku}" onclick="bulkToggleChannel('${item.sku}')" style="${bulkChStyle(item.channel)} flex:1;">${item.channel === 'MFN' ? '📮 自己発送' : '🏭 FBA'}</button><button onclick="spapiListFromBulk('${item.sku}', true, this)" style="flex:1; background:#edf2f7; color:#2b6cb0; border:1px solid #bee3f8; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🔍 チェック</button><button onclick="spapiListFromBulk('${item.sku}', false, this)" style="flex:1; background:#2b6cb0; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">🚀 出品</button>` : ''}
             <button onclick="excludeBulkItem('${item.sku}')" style="flex:1; background:#e53e3e; color:#fff; border:none; padding:6px 4px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">除外</button>
           </div>
         </div>
@@ -5988,11 +6002,13 @@ async function syncPatrolData() {
       const inp = document.getElementById('sim_price_' + uniqueId);
       const price = Math.round(Number(inp && inp.value) || 0);
       if (!(price >= 100)) return alert('値段を入れてください');
-      if (!confirm('Amazonの出品価格を ¥' + price.toLocaleString() + ' に変えます。よろしいですか？')) return;
+      const ptsInp = document.getElementById('sim_pts_' + uniqueId);
+      const points = ptsInp ? Math.max(0, Math.min(50, Math.round(Number(ptsInp.value) || 0))) : undefined;
+      if (!confirm('Amazonの出品価格を ¥' + price.toLocaleString() + (points !== undefined ? '・ポイント' + points + '%' : '') + ' にします。よろしいですか？')) return;
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = '反映中...';
       try {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiSetPrice', id: rowId, price: price }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiSetPrice', id: rowId, price: price, points: points }) });
         const j = await res.json();
         if (j.success) {
           const it = (globalInventoryData || []).find(x => String(x.id) === String(rowId));
@@ -6015,6 +6031,11 @@ async function syncPatrolData() {
         ? 'background:#fefcbf; color:#975a16; border:1px solid #f6e05e; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;'
         : 'background:#e6fffa; color:#234e52; border:1px solid #81e6d9; padding:6px 8px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;';
     }
+    // 🌟(74回目)一括登録の行ごとのポイント率
+    function bulkSetPoints(sku, v) {
+      const item = (globalBulkData || []).find(x => x.sku === sku);
+      if (item) item.points = Math.max(0, Math.min(50, Math.round(Number(v) || 0)));
+    }
     function bulkToggleChannel(sku) {
       const item = (globalBulkData || []).find(x => x.sku === sku);
       if (!item) return;
@@ -6030,11 +6051,11 @@ async function syncPatrolData() {
       if (!item) return;
       const price = Math.round(Number(item.price) || 0);
       const ch = item.channel === 'MFN' ? 'MFN' : 'FBA';
-      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
+      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + '・ポイント' + (Number(item.points) || 0) + '%)。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = preview ? 'チェック中...' : '出品中...';
       try {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: sku, price: price, channel: ch, preview: !!preview, points: Math.round(Number(item.points) || 0) }) });
         const j = await res.json();
         if (j.success) {
           showToast(j.message || 'OK');
@@ -6073,7 +6094,7 @@ async function syncPatrolData() {
       if (!confirm(`表示中の${targets.length}件をAmazonに出品します(表の値段・FBA ${targets.length - mfnN}件／自己発送 ${mfnN}件)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
       const old = btnEl.innerHTML; btnEl.disabled = true;
       const call = async (it, preview) => {
-        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview }) });
+        const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, points: Math.round(Number(it.points) || 0) }) });
         return await res.json();
       };
       const ok = [], ng = [];

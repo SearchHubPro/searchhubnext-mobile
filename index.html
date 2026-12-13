@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13u">
+  <meta name="sh-build" content="2026-12-13v">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2882,7 +2882,14 @@
       var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'] };
       if (!map[v]) return '';
       AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '' };
-      return '<span class="pl-badge pl-ai ' + map[v][1] + '" data-key="' + escapeHtml(uniqueKey) + '" onclick="showAiVerdict(event, this)">' + map[v][0] + ' ›</span>';
+      var mainB = '<span class="pl-badge pl-ai ' + map[v][1] + '" data-key="' + escapeHtml(uniqueKey) + '" onclick="showAiVerdict(event, this)">' + map[v][0] + ' ›</span>';
+      // 🌟(AI精査・両方で比べる)本人だけ: サーバー(Haiku・文字だけ)の判定を灰色の小さい札で並べる。押すと理由
+      var cv = String(item.aiCmpVerdict || '');
+      if (map[cv]) {
+        AI_VERDICT_STORE[uniqueKey + '|cmp'] = { verdict: cv, label: 'サーバー(Haiku・文字だけ):' + map[cv][0], reason: item.aiCmpReason || '', note: '', title: item.title || '' };
+        mainB += '<span class="pl-badge" data-key="' + escapeHtml(uniqueKey + '|cmp') + '" onclick="showAiVerdict(event, this)" style="background:#e2e8f0; color:#4a5568; font-size:10px; cursor:pointer;">サーバー:' + cv + ' ›</span>';
+      }
+      return mainB;
     }
     function showAiVerdict(ev, el) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }

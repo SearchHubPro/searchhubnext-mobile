@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13v">
+  <meta name="sh-build" content="2026-12-13w">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2121,13 +2121,15 @@
         </div>` : '';
       ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:460px; max-height:88vh; overflow:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><b style="font-size:15px;">🤖 AI精査</b><button onclick="document.getElementById('aiSrvModal').remove()" style="${bt('#edf2f7','#4a5568')}">閉じる</button></div>
-        <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">ウォッチャー・スナイパーで見つけた商品の説明文を、AI(Claude Haiku)が読んで「買い・要確認・あかん」を付けます。あかんは対象外にたたみます。写真は見ません。<br>費用の目安:1件約0.03円、1日100件で月100円くらい(ご自身のClaude APIの料金)。巡回を始めた最初の1回と、前に判定した同じ商品はAIに聞きません。</div>
+        <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">ウォッチャー・スナイパーで見つけた商品の説明文を、AI(Claude Haiku)が読んで「買い・要確認・あかん」を付けます。あかんは対象外にたたみます。写真は見ません。<br>費用の目安:1件約0.1円、1日100件で月300円くらい(ご自身のClaude APIの料金)。巡回を始めた最初の1回と、前に判定した同じ商品はAIに聞きません。</div>
         ${paused}
         <div style="${box}">
           <span style="${lab}">🔑 Claude APIキー</span>
           ${j.hasKey ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span style="font-size:13px;">設定済み(末尾 <b>${escapeHtml(j.keyLast4)}</b>)</span><button onclick="aiSrvDeleteKey()" style="${bt('#fff5f5','#c53030')} border:1px solid #feb2b2;">キーを消す</button></div>` : ''}
           <div style="display:flex; gap:6px; margin-top:${j.hasKey ? 8 : 0}px;"><input id="aiSrvKey" type="password" autocomplete="off" placeholder="${j.hasKey ? '入れ直す時だけ貼る' : 'sk-ant- で始まるキーを貼る'}" style="${inp} flex:1;"><button onclick="aiSrvSaveKey(this)" style="${bt('#2b6cb0','#fff')} white-space:nowrap;">確かめて保存</button></div>
-          <div style="font-size:11px; color:#718096; margin-top:6px; line-height:1.6;">キーは <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropicのコンソール</a> の「API Keys」で作ります(Claudeの月額プランとは別の契約で、先にクレジットのチャージが要ります)。保存したキーはサーバーで暗号化して預かり、画面には二度と出しません。</div>
+          <div style="font-size:11px; color:#718096; margin-top:6px; line-height:1.6;">キーは <a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a> で作ります(Claudeの月額プランとは別の契約で、先にクレジットのチャージが要ります)。保存したキーはサーバーで暗号化して預かり、画面には二度と出しません。</div>
+          <button type="button" onclick="aiSrvGuideToggle(this)" style="${bt('#ebf8ff','#2b6cb0')} border:1px solid #90cdf4; width:100%; margin-top:8px;">📘 キーの作り方を見る</button>
+          <div id="aiSrvGuide" style="display:none; margin-top:8px;">${aiSrvGuideHtml()}</div>
         </div>
         ${modeHtml}
         <div style="${box}">
@@ -2150,6 +2152,30 @@
         </div>
         <button onclick="aiSrvSaveSettings(this)" style="${bt('#07A27B','#fff')} width:100%; padding:12px; font-size:14px;">設定を保存</button>
       </div>`;
+    }
+    // 🌟 キーの作り方(画像付き)。画像のお名前・残高は塗りつぶし済み
+    function aiSrvGuideToggle(btn) {
+      const g = document.getElementById('aiSrvGuide'); if (!g) return;
+      const open = g.style.display === 'none';
+      g.style.display = open ? '' : 'none';
+      btn.innerText = open ? '📘 作り方を閉じる' : '📘 キーの作り方を見る';
+    }
+    function aiSrvGuideHtml() {
+      const steps = [
+        ['1', '<a href="https://platform.claude.com/" target="_blank" rel="noopener">Claude Console</a> を開き、Googleかメールでログイン(初めてならそのまま登録)。「どのように使用しますか?」は<b>「個人」</b>を選びます。', 's1'],
+        ['2', 'クレジットを買います(前払い)。まずは<b>$5</b>で十分です。支払い方法と請求先住所を入れて購入します。', 's2'],
+        ['3', '「自動チャージをオンにする」は<b>「今はスキップ」</b>がおすすめ(知らないうちにカードから引き落とされるのを防ぎます)。残高が無くなるとAI精査はその日止まり、ホームにお知らせが出ます。', 's3'],
+        ['4', '「APIキー」の画面で<b>「キーを作成」</b>を押します。', 's4'],
+        ['5', '「Claude APIに接続」が出たら<b>「その他の場所」</b>を押します。', 's5'],
+        ['6', '名前は何でもOK(例:SearchHub)。入れたら右下の<b>「キーを作成」</b>。', 's6'],
+        ['7', '<b>⚠️ 大事:</b>「有効期限」は最初「30日間」です。このままだと30日でキーが切れてAI精査が止まるので、<b>「なし」</b>に変えてから作成してください。', 's7'],
+        ['8', '出てきたキー(sk-ant- で始まる長い文字)を<b>コピー</b>します。<b>この画面を閉じると二度と見られません。</b>キーは他人に見せないでください。', ''],
+        ['9', 'この画面の上の欄に貼って<b>「確かめて保存」</b>→「AI精査を使う」をONにして<b>「設定を保存」</b>で完了です。', ''],
+      ];
+      return steps.map(s => `<div style="border-top:1px solid #edf2f7; padding:8px 0;">
+          <div style="display:flex; gap:8px; font-size:12px; line-height:1.6; color:#2d3748;"><span style="flex:none; width:20px; height:20px; border-radius:50%; background:#2b6cb0; color:#fff; font-weight:bold; font-size:11px; display:flex; align-items:center; justify-content:center;">${s[0]}</span><div>${s[1]}</div></div>
+          ${s[2] ? `<img src="images/aiguide/${s[2]}.png" loading="lazy" alt="手順${s[0]}" style="width:100%; border-radius:8px; margin-top:6px; border:1px solid #e2e8f0;">` : ''}
+        </div>`).join('') + '<div style="font-size:11px; color:#718096; margin-top:4px; line-height:1.6;">料金や残高は Claude Console の「請求」で見られます。Claudeの画面は変わることがあるので、見た目が少し違っても同じ名前のボタンを探してください。</div>';
     }
     async function aiSrvSaveKey(btn) {
       const k = (document.getElementById('aiSrvKey').value || '').trim();

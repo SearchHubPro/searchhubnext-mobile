@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13t">
+  <meta name="sh-build" content="2026-12-13u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1473,6 +1473,8 @@
         <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">⏰ 実行予約</button>
         <button type="button" onclick="closeConfig(); openView('view-progress'); loadPatrolProgress();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📈 進捗</button>
         <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📋 実行ログ</button>
+        <!-- 🌟(AI精査)NEXT・極の人と本人だけ出す -->
+        <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">🤖 AI精査</button>
       </div>
       <label style="color:#d9534f;">ライセンスキー(必須)</label>
       <input type="text" id="cfgSupabaseKey" placeholder="発行されたライセンスキーを貼り付け">
@@ -2085,6 +2087,102 @@
       window.PRICE_CART_ONLY = !window.PRICE_CART_ONLY;
       invCurrentPage = 1;
       renderInventoryList();
+    }
+
+
+    // =========================================================
+    // 🌟【客用AI精査の設定】⚙️設定の「🤖 AI精査」。Claude APIキー(サーバーで暗号化して預かる)・スイッチ・
+    //   足す基準・通知・1日の上限。本人だけ「やり方(ミニPC/サーバー/両方で比べる)」も出す。
+    // =========================================================
+    async function aiSrvCall(cmd, extra) {
+      const r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify(Object.assign({ command: cmd }, extra || {})) });
+      return await r.json();
+    }
+    async function aiSrvTabCheck() {
+      const t = document.getElementById('cfgAiTab'); if (!t) return;
+      try { const j = await aiSrvCall('aiSrvStatus'); t.style.display = (j && j.success && j.allowed) ? '' : 'none'; } catch (e) { t.style.display = 'none'; }
+    }
+    async function openAiSrv() {
+      let ov = document.getElementById('aiSrvModal');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'aiSrvModal'; ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99998; display:flex; align-items:center; justify-content:center; padding:14px;'; document.body.appendChild(ov); }
+      ov.innerHTML = '<div style="background:#fff; color:#2d3748; border-radius:12px; padding:18px; width:100%; max-width:460px; text-align:center;">⌛ 読み込み中...</div>';
+      let j;
+      try { j = await aiSrvCall('aiSrvStatus'); } catch (e) { j = { success: false }; }
+      if (!j || !j.success) { ov.innerHTML = '<div style="background:#fff; border-radius:12px; padding:18px;">読み込めませんでした <button onclick="document.getElementById(\'aiSrvModal\').remove()">閉じる</button></div>'; return; }
+      window.__aiSrv = j;
+      const box = 'border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:10px;';
+      const lab = 'font-size:12px; font-weight:bold; color:#2d3748; display:block; margin-bottom:6px;';
+      const inp = 'width:100%; padding:9px; border:1px solid #cbd5e0; border-radius:8px; font-size:13px; box-sizing:border-box;';
+      const bt = (bg, fg) => `padding:8px 12px; border:none; border-radius:8px; background:${bg}; color:${fg}; font-weight:bold; font-size:12px; cursor:pointer;`;
+      const paused = j.pausedReason ? `<div style="background:#fff5f5; border:1px solid #feb2b2; color:#c53030; border-radius:8px; padding:8px 10px; font-size:12px; font-weight:bold; margin-bottom:10px;">⚠️ 今日は止まっています:${escapeHtml(j.pausedReason)}<br><span style="font-weight:normal;">直したら、明日になると自動で再開します(キーを入れ直すとすぐ再開)</span></div>` : '';
+      const modeHtml = j.owner ? `<div style="${box} background:#faf5ff;">
+          <span style="${lab}">🔧 精査のやり方(本人だけ)</span>
+          ${[['minipc','ミニPC(今まで通り・写真も見る)'],['server','サーバー(お客さんと同じ・Haiku・文字だけ)'],['both','両方で比べる(札はミニPC、サーバーの判定は比べる用に残す)']].map(m => `<label style="display:flex; gap:6px; align-items:flex-start; font-size:12px; margin-bottom:4px; cursor:pointer;"><input type="radio" name="aiSrvMode" value="${m[0]}" ${j.mode === m[0] ? 'checked' : ''}>${m[1]}</label>`).join('')}
+        </div>` : '';
+      ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:460px; max-height:88vh; overflow:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><b style="font-size:15px;">🤖 AI精査</b><button onclick="document.getElementById('aiSrvModal').remove()" style="${bt('#edf2f7','#4a5568')}">閉じる</button></div>
+        <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">ウォッチャー・スナイパーで見つけた商品の説明文を、AI(Claude Haiku)が読んで「買い・要確認・あかん」を付けます。あかんは対象外にたたみます。写真は見ません。<br>費用の目安:1件約0.03円、1日100件で月100円くらい(ご自身のClaude APIの料金)。巡回を始めた最初の1回と、前に判定した同じ商品はAIに聞きません。</div>
+        ${paused}
+        <div style="${box}">
+          <span style="${lab}">🔑 Claude APIキー</span>
+          ${j.hasKey ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span style="font-size:13px;">設定済み(末尾 <b>${escapeHtml(j.keyLast4)}</b>)</span><button onclick="aiSrvDeleteKey()" style="${bt('#fff5f5','#c53030')} border:1px solid #feb2b2;">キーを消す</button></div>` : ''}
+          <div style="display:flex; gap:6px; margin-top:${j.hasKey ? 8 : 0}px;"><input id="aiSrvKey" type="password" autocomplete="off" placeholder="${j.hasKey ? '入れ直す時だけ貼る' : 'sk-ant- で始まるキーを貼る'}" style="${inp} flex:1;"><button onclick="aiSrvSaveKey(this)" style="${bt('#2b6cb0','#fff')} white-space:nowrap;">確かめて保存</button></div>
+          <div style="font-size:11px; color:#718096; margin-top:6px; line-height:1.6;">キーは <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropicのコンソール</a> の「API Keys」で作ります(Claudeの月額プランとは別の契約で、先にクレジットのチャージが要ります)。保存したキーはサーバーで暗号化して預かり、画面には二度と出しません。</div>
+        </div>
+        ${modeHtml}
+        <div style="${box}">
+          <label style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:bold; cursor:pointer;">AI精査を使う<input id="aiSrvEnabled" type="checkbox" ${j.enabled ? 'checked' : ''} ${j.hasKey ? '' : 'disabled'} style="width:20px; height:20px;"></label>
+          ${j.hasKey ? '' : '<div style="font-size:11px; color:#a0aec0; margin-top:4px;">先にキーを入れてください</div>'}
+        </div>
+        <div style="${box}">
+          <span style="${lab}">✏️ 自分の基準に足す一言(300字まで・任意)</span>
+          <textarea id="aiSrvExtra" rows="3" maxlength="300" placeholder="例:箱なしはOK。色違いはあかん。" style="${inp} resize:vertical;">${escapeHtml(j.extraRules || '')}</textarea>
+        </div>
+        <div style="${box}">
+          <span style="${lab}">🔔 通知</span>
+          <label style="display:flex; gap:6px; font-size:12px; cursor:pointer;"><input type="radio" name="aiSrvNotify" value="ok" ${j.notify !== 'all' ? 'checked' : ''}>買い・要確認だけ鳴らす(おすすめ)</label>
+          <label style="display:flex; gap:6px; font-size:12px; cursor:pointer; margin-top:4px;"><input type="radio" name="aiSrvNotify" value="all" ${j.notify === 'all' ? 'checked' : ''}>全部鳴らす</label>
+        </div>
+        <div style="${box}">
+          <span style="${lab}">📊 1日の上限</span>
+          <div style="display:flex; align-items:center; gap:8px;"><input id="aiSrvLimit" type="number" min="10" max="2000" value="${Number(j.dailyLimit) || 300}" style="${inp} width:110px;"><span style="font-size:12px;">件/日 ・ 今日 <b>${Number(j.todayCount) || 0}</b> / ${Number(j.dailyLimit) || 300} 件</span></div>
+          <div style="font-size:11px; color:#718096; margin-top:4px;">上限を超えた分は、判定なしでそのまま出します。</div>
+        </div>
+        <button onclick="aiSrvSaveSettings(this)" style="${bt('#07A27B','#fff')} width:100%; padding:12px; font-size:14px;">設定を保存</button>
+      </div>`;
+    }
+    async function aiSrvSaveKey(btn) {
+      const k = (document.getElementById('aiSrvKey').value || '').trim();
+      if (!k) return alert('キーを貼ってください');
+      const old = btn.innerText; btn.disabled = true; btn.innerText = '確かめ中...';
+      try {
+        const j = await aiSrvCall('aiSrvSaveKey', { key: k });
+        if (j.success) { showToast('✅ ' + (j.message || 'キーを保存しました')); openAiSrv(); return; }
+        alert('❌ ' + (j.message || '保存できませんでした'));
+      } catch (e) { alert('❌ 通信エラーが発生しました'); }
+      btn.disabled = false; btn.innerText = old;
+    }
+    async function aiSrvDeleteKey() {
+      if (!confirm('預かっているClaude APIキーを消します。AI精査もOFFになります。よろしいですか？')) return;
+      try { const j = await aiSrvCall('aiSrvDeleteKey'); if (j.success) { showToast('キーを消しました'); openAiSrv(); } else alert('❌ 消せませんでした'); }
+      catch (e) { alert('❌ 通信エラーが発生しました'); }
+    }
+    async function aiSrvSaveSettings(btn) {
+      const body = {
+        enabled: !!(document.getElementById('aiSrvEnabled') || {}).checked,
+        extraRules: (document.getElementById('aiSrvExtra') || {}).value || '',
+        notify: ((document.querySelector('input[name="aiSrvNotify"]:checked') || {}).value) || 'ok',
+        dailyLimit: Number((document.getElementById('aiSrvLimit') || {}).value) || 300,
+      };
+      const md = document.querySelector('input[name="aiSrvMode"]:checked'); if (md) body.mode = md.value;
+      if (!(window.__aiSrv && window.__aiSrv.hasKey)) delete body.enabled;
+      const old = btn.innerText; btn.disabled = true; btn.innerText = '保存中...';
+      try {
+        const j = await aiSrvCall('aiSrvSaveSettings', body);
+        if (j.success) { showToast('✅ AI精査の設定を保存しました'); document.getElementById('aiSrvModal').remove(); return; }
+        alert('❌ ' + (j.message || '保存できませんでした'));
+      } catch (e) { alert('❌ 通信エラーが発生しました'); }
+      btn.disabled = false; btn.innerText = old;
     }
 
     function renderCartLost() {
@@ -3015,6 +3113,7 @@ async function syncPatrolData() {
         function forceReload(btn) { btn.style.transform = "rotate(360deg)"; setTimeout(() => btn.style.transform = "rotate(0deg)", 500); syncPatrolData(); fetchDashboardData(); }
         
         async function openConfig() {
+          aiSrvTabCheck();
           document.getElementById("cfgSupabaseKey").value = AppStorage.get("sh_supabase_key", "");
           document.getElementById("cfgKeepa").value = AppStorage.get("sh_keepa", ""); 
           document.getElementById("cfgSellerId").value = AppStorage.get("sh_seller_id", "");

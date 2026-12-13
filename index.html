@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13n">
+  <meta name="sh-build" content="2026-12-13o">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1539,7 +1539,7 @@
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
         <div>
           <label style="font-size:11px; font-weight:bold;">コンデ</label>
-          <select id="edit_condition" onchange="applyConditionDescription()" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; outline:none;">
+          <select id="edit_condition" onchange="applyConditionDescription(); offerImgToggle();" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; outline:none;">
             <option value="">読込中...</option>
           </select>
         </div>
@@ -1551,6 +1551,16 @@
       
       <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">商品説明（メモ）</label>
       <textarea id="edit_description" rows="3" oninput="autoGrowDesc(this)" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; overflow-y:auto; resize:vertical;"></textarea>
+      <!-- 🌟(13o)出品用の写真(中古のみ・最大6枚)。SP-APIで出品する時に一緒にAmazonへ送る -->
+      <div id="edit_offerImgBox" style="display:none; margin-top:10px; padding:10px; background:#f7fafc; border:1px solid #e2e8f0; border-radius:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+          <span style="font-size:12px; font-weight:bold; color:#2d3748;">📷 出品用の写真(中古のみ・最大6枚)</span>
+          <span id="edit_offerImgStatus" style="font-size:11px; color:#718096;"></span>
+        </div>
+        <div id="edit_offerImgList" style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;"></div>
+        <input type="file" id="edit_offerImgFile" accept="image/*" multiple style="display:none" onchange="offerImgPicked(this)">
+        <div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">1枚目がメインです。Amazonに出品する時(即時出品・一括登録の🚀出品)に一緒に送ります。出品済みの商品には送りません。</div>
+      </div>
 
       <!-- 🌟【帳簿3】仕入れの詳細(任意)。閉じたまま使えば今までと同じ -->
       <details id="edit_detailBox" style="margin-top:10px; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px;">
@@ -5736,6 +5746,10 @@ async function syncPatrolData() {
       document.getElementById('edit_purchaseUrl').value = item.url || '';
       document.getElementById('edit_description').value = item.description || '';
       setTimeout(() => autoGrowDesc(document.getElementById('edit_description')), 60);
+      // 🌟(13o)出品用の写真
+      window.EDIT_OFFER_IMGS = Array.isArray(item.offerImages) ? item.offerImages.slice(0, 6) : [];
+      document.getElementById('edit_offerImgStatus').innerText = '';
+      renderOfferImgs(); offerImgToggle();
       // 🌟【帳簿3】仕入れの詳細(任意)
       (function () {
         const sel = document.getElementById('edit_payMethod');
@@ -5875,6 +5889,7 @@ async function syncPatrolData() {
         itemId: row.purchase_item_id || '', url: row.purchase_url || '', description: row.description || '',
         buyPrice: row.buy_price || 0, expense: row.expense || 0, estPrice: row.est_price || 0,
         pointsPct: Number(row.points_percent) || 0, shipChannel: row.ship_channel || '',
+        offerImages: Array.isArray(row.offer_images) ? row.offer_images : [],
       };
       globalLedgerData = (globalLedgerData || []).filter(i => String(i.no) !== String(item.no));
       globalLedgerData.unshift(item);
@@ -5917,6 +5932,57 @@ async function syncPatrolData() {
       return false;
     }
 
+    // =========================================================
+    // 🌟(13o)【出品用の写真】中古のときだけ出す。最大6枚、1枚目がメイン。
+    //   スマホの中で長い辺1600pxに縮めてから写真置き場に上げ、URLを帳簿に保存する。
+    // =========================================================
+    window.EDIT_OFFER_IMGS = [];
+    function isUsedCondition(c) { c = String(c || '').trim(); return !!c && !/^新品/.test(c); }
+    function offerImgToggle() {
+      const box = document.getElementById('edit_offerImgBox'); if (!box) return;
+      box.style.display = isUsedCondition(document.getElementById('edit_condition').value) ? 'block' : 'none';
+    }
+    function renderOfferImgs() {
+      const list = document.getElementById('edit_offerImgList'); if (!list) return;
+      const imgs = window.EDIT_OFFER_IMGS || [];
+      const sb = 'position:absolute; border:none; color:#fff; font-weight:bold; cursor:pointer; border-radius:4px;';
+      list.innerHTML = imgs.map((u, i) => `<div style="position:relative; aspect-ratio:1/1; border-radius:6px; overflow:hidden; border:${i === 0 ? '2px solid #dd6b20' : '1px solid #cbd5e0'}; background:#fff;">
+          <img src="${escapeHtml(u)}" style="width:100%; height:100%; object-fit:cover; display:block;">
+          ${i === 0 ? `<span style="position:absolute; left:3px; top:3px; background:#dd6b20; color:#fff; font-size:10px; font-weight:bold; padding:1px 5px; border-radius:4px;">メイン</span>`
+                    : `<button onclick="offerImgMain(${i})" style="${sb} left:3px; bottom:3px; background:rgba(0,0,0,.55); font-size:10px; padding:2px 5px;">メインに</button>`}
+          <button onclick="offerImgDel(${i})" style="${sb} right:3px; top:3px; background:rgba(229,62,62,.9); font-size:12px; width:22px; height:22px; line-height:20px; padding:0;">×</button>
+        </div>`).join('')
+        + (imgs.length < 6 ? `<button onclick="document.getElementById('edit_offerImgFile').click()" style="aspect-ratio:1/1; border:2px dashed #cbd5e0; border-radius:6px; background:#fff; color:#718096; font-size:12px; font-weight:bold; cursor:pointer;">＋<br>写真</button>` : '');
+    }
+    function offerImgMain(i) { const a = window.EDIT_OFFER_IMGS; const [x] = a.splice(i, 1); a.unshift(x); renderOfferImgs(); }
+    function offerImgDel(i) { window.EDIT_OFFER_IMGS.splice(i, 1); renderOfferImgs(); }
+    async function offerImgShrink(file) {
+      const MAX = 1600;
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+    }
+    async function offerImgPicked(inp) {
+      const files = [...(inp.files || [])]; inp.value = '';
+      const room = 6 - (window.EDIT_OFFER_IMGS || []).length;
+      const st = document.getElementById('edit_offerImgStatus');
+      if (room <= 0) { st.innerText = '6枚までです'; return; }
+      const take = files.slice(0, room);
+      const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
+      let ok = 0, ng = 0;
+      for (let k = 0; k < take.length; k++) {
+        st.innerText = `⌛ ${k + 1}/${take.length} アップロード中...`;
+        try {
+          const base64 = await offerImgShrink(take[k]);
+          const r = await (await fetchWithAuth(mgrUrl, { method: "POST", body: JSON.stringify({ command: "uploadLedgerPhoto", base64, fileExt: "jpg" }) })).json();
+          if (r.success && r.url) { window.EDIT_OFFER_IMGS.push(r.url); ok++; renderOfferImgs(); } else ng++;
+        } catch (e) { ng++; }
+      }
+      st.innerText = (ng ? `❌ ${ng}枚失敗 ` : '') + (ok ? `✅ ${ok}枚追加(保存で確定)` : '') + (files.length > take.length ? `・${files.length - take.length}枚は6枚を超えたので外しました` : '');
+    }
+
     async function saveLedgerEdit() {
       const btn = document.getElementById('saveLedgerBtn');
       // 🌟(13n)即時出品は、状態が無いとAmazonに出せないので先に止める
@@ -5934,7 +6000,8 @@ async function syncPatrolData() {
         buyDate: document.getElementById('edit_buyDate').value,
         supplier: document.getElementById('edit_supplier').value,
         title: document.getElementById('edit_title').value,
-        imageUrl: document.getElementById('edit_imageUrl').value,
+        imageUrl: document.getElementById('edit_imageUrl').value || ((window.EDIT_OFFER_IMGS || [])[0] || ''), // 🌟(13o)一覧用の写真が空なら出品用の1枚目を使う
+        offerImages: (window.EDIT_OFFER_IMGS || []).slice(0, 6), // 🌟(13o)
         model: document.getElementById('edit_model').value,
         sku: document.getElementById('edit_sku').value,
         condition: document.getElementById('edit_condition').value,

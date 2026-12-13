@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-13o">
+  <meta name="sh-build" content="2026-12-13p">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5745,7 +5745,7 @@ async function syncPatrolData() {
       document.getElementById('edit_itemId').value = item.itemId || '';
       document.getElementById('edit_purchaseUrl').value = item.url || '';
       document.getElementById('edit_description').value = item.description || '';
-      setTimeout(() => autoGrowDesc(document.getElementById('edit_description')), 60);
+      growDescWhenVisible(); // 🌟(13p)画面が表示されてから中身に合わせて伸ばす
       // 🌟(13o)出品用の写真
       window.EDIT_OFFER_IMGS = Array.isArray(item.offerImages) ? item.offerImages.slice(0, 6) : [];
       document.getElementById('edit_offerImgStatus').innerText = '';
@@ -6075,12 +6075,14 @@ async function syncPatrolData() {
       
       if (selectedName === "") {
         descInput.value = "";
+        autoGrowDesc(descInput);
         return;
       }
       
       const found = globalConditionData.find(c => c.name === selectedName);
       if (found && found.desc) {
         descInput.value = found.desc;
+        autoGrowDesc(descInput); // 🌟(13p)定型文が入ったら欄を伸ばす
       }
     }
     let globalBulkData = [];
@@ -7193,6 +7195,16 @@ async function syncPatrolData() {
       document.getElementById('batModal').remove();
     }
     // 🌟(76回目)販売管理の編集の商品説明は、中身に合わせて高さを伸ばす(スマホは欄をつまんで広げられないため)
+    // 🌟(13p)編集画面が実際に表示されるのを待ってから、商品説明の欄を中身に合わせて伸ばす(最大2秒待つ)
+    function growDescWhenVisible() {
+      const el = document.getElementById('edit_description'); if (!el) return;
+      let n = 0;
+      const tick = () => {
+        if (el.offsetParent !== null && el.clientWidth > 0) { autoGrowDesc(el); return; }
+        if (++n < 120) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
     function autoGrowDesc(el) {
       if (!el) return;
       el.style.height = 'auto';

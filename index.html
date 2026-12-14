@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14c">
+  <meta name="sh-build" content="2026-12-14d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -9654,6 +9654,18 @@ async function syncPatrolData() {
       const _rrlOrig = renderResearcherList;
       renderResearcherList = function () { const r = _rrlOrig.apply(this, arguments); try { applyResRestrict(); resRestrictBtnsInit(); } catch (e) {} return r; };
     }
+
+    // 🌟(14d)リサーチャーが「⌛ 処理中(残り〇件)」の間だけ、1分おきに読み直して残りの件数を更新する。
+    //   一覧が出たら止まる(触っている最中に描き直してチェックや入力が消えないように)。隠れている間は読まない。
+    setInterval(() => {
+      try {
+        if (document.visibilityState !== 'visible') return;
+        if (typeof currentActiveView === 'undefined' || currentActiveView !== 'view-researcher') return;
+        const rc = document.getElementById('resCount');
+        if (!rc || !String(rc.innerText || '').startsWith('⌛')) return;
+        if (typeof loadResearcherData === 'function') loadResearcherData();
+      } catch (e) {}
+    }, 60000);
 </script>
 </body>
 </html>

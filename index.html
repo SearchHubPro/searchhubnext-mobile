@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15m">
+  <meta name="sh-build" content="2026-12-15n">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -476,7 +476,7 @@
     .shs-grid .v { font-family: Inter, -apple-system, sans-serif; font-feature-settings: "tnum"; font-size: 16px; font-weight: 600; color: #111827; }
     #view-home .circle-bg { stroke: #EEF0F2; stroke-width: 3; }
     #view-home .circle-base { stroke: #007A8A; stroke-width: 3; }
-    #view-home .circle-over { stroke: #C2410C; stroke-width: 3; }
+    #view-home .circle-over { stroke: #C2410C; stroke-width: 3; stroke-linecap: butt; } /* 0%の時に丸い点が出ないように */
     #view-home .percentage { font-family: Inter, sans-serif; color: #111827; font-weight: 700; }
     #view-home .summary-box .summary-value { font-family: Inter, -apple-system, sans-serif; font-feature-settings: "tnum"; color: #111827; font-weight: 700; }
     #view-home .summary-box .summary-value.highlight { color: #007A8A; }

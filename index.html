@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14b">
+  <meta name="sh-build" content="2026-12-14c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1178,8 +1178,9 @@
         <div style="display:flex; gap:4px; width:100%;">
           <button onclick="bulkKeepaGraphs()" id="bulkGraphBtn" title="一覧の商品のKeepaグラフ(ランキング付き)をまとめて開きます。新しく読む分は1枚1トークン" style="background:#319795; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3">📈</span><span class="btn3">グラフ</span><span class="btn3">一括表示</span></button>
           <button onclick="refreshBuyboxAll()" id="bbRefreshBtn" style="background:#2b6cb0; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-cart-shopping"></i></span><span class="btn3">buybox</span><span class="btn3">平均を取得</span></button>
-          <button onclick="copyAsins20()" style="background:#f7941d; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-copy"></i></span><span class="btn3">ASIN20件</span><span class="btn3">コピー</span></button>
-          <button onclick="openSellerCentral20()" style="background:#805ad5; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-lock"></i></span><span class="btn3">セラセン</span><span class="btn3">確認</span></button>
+          <button id="resRestrictBtn" onclick="resCheckRestrictions(this)" style="background:#c53030; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;; display:none;"><span class="btn3">🔒</span><span class="btn3">規制</span><span class="btn3">確認</span></button>
+          <button class="resOldBtn" onclick="copyAsins20()" style="background:#f7941d; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-copy"></i></span><span class="btn3">ASIN20件</span><span class="btn3">コピー</span></button>
+          <button class="resOldBtn" onclick="openSellerCentral20()" style="background:#805ad5; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-lock"></i></span><span class="btn3">セラセン</span><span class="btn3">確認</span></button>
           <button onclick="removeCheckedItems()" style="background:#e53e3e; color:white; border:none; padding:6px 2px; border-radius:6px; font-size:11px; font-weight:bold; line-height:1.35; box-shadow:0 1px 3px rgba(0,0,0,0.1); flex:1; min-width:0;"><span class="btn3"><i class="fas fa-trash-alt"></i></span><span class="btn3">チェック</span><span class="btn3">削除</span></button>
         </div>
       </div>
@@ -3949,7 +3950,7 @@ async function syncPatrolData() {
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
                     <span class="badge" style="border:1px solid ${rColor}; color:${rColor}; padding:3px 8px;">${rankLabel}ランク</span>
                     <span class="badge" style="background:${sizeTier==='大型'?'#e53e3e':'#07A27B'}; color:white; padding:3px 8px;">${sizeTier}</span>
-                    <a href="https://sellercentral.amazon.co.jp/product-search/search?q=${asin}" target="_blank" style="background:#e53e3e; color:#fff; text-decoration:none; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.15);">規制確認</a>
+                    <a href="https://sellercentral.amazon.co.jp/product-search/search?q=${asin}" target="_blank" onclick="return rsRestrict('${asin}', this)" style="background:#e53e3e; color:#fff; text-decoration:none; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.15);">規制確認</a><span id="rsRestrictRes" style="font-size:11px; font-weight:bold;"></span>
                     <button onclick="openView('view-history'); document.getElementById('historyAsin').value='${asin}'; searchHistory();" style="background:#4285f4; color:white; border:none; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:10px; margin-left:4px; cursor:pointer;"><i class="fas fa-history"></i> 販売履歴リサーチ</button>
                   </div>
                 </div>
@@ -9566,6 +9567,93 @@ async function syncPatrolData() {
         new MutationObserver(sync).observe(src, { attributes: true, attributeFilter: ['class'] });
       });
     })();
-  </script>
+  
+    // =========================================================
+    // 🌟(92回目)【規制確認】SP-APIで出品できるかを確かめる(SP-APIの人だけ。他の人は今まで通りセラセンを開く)
+    //   Amazonリサーチ … 赤い「規制確認」を押すと、その場で 中古/新品 の可否を出す
+    //   リサーチャー   … 「🔒 規制確認」で一覧を全部確かめ、中古に規制がある行はグレーにしてチェックを入れる
+    // =========================================================
+    async function spapiOn() {
+      if (window.RS_SPAPI === undefined) {
+        window.RS_SPAPI = false;
+        try {
+          const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) })).json();
+          window.RS_SPAPI = !!(j && j.success && j.settings && j.settings.spapiEnabled);
+        } catch (e) {}
+      }
+      return window.RS_SPAPI;
+    }
+    const RESTRICT_LABEL = { ok: '✅ OK', approval: '🔒 要許可', ng: '⛔ 出品不可', notfound: '❔ 商品なし', error: '⚠️ 確認できず' };
+    async function spRestrictionsOf(asins) {
+      const r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'spRestrictions', asins }) });
+      const j = await r.json();
+      if (!j || !j.success) throw new Error((j && j.message) || '確認できませんでした');
+      return j.data || {};
+    }
+    function rsRestrict(asin, a) {
+      if (window.RS_SPAPI === false) return true; // SP-APIでない人はセラセンを開く
+      (async () => {
+        const out = document.getElementById('rsRestrictRes');
+        if (!(await spapiOn())) { window.open(a.href, '_blank'); return; }
+        if (out) out.innerHTML = '<span style="color:#718096;">確認中…</span>';
+        try {
+          const d = (await spRestrictionsOf([asin]))[asin] || {};
+          const col = (k) => k === 'ok' ? '#2f855a' : (k === 'approval' ? '#c05621' : '#c53030');
+          let h = `<span style="color:${col(d.used)};">中古:${RESTRICT_LABEL[d.used] || '-'}</span> / <span style="color:${col(d.new)};">新品:${RESTRICT_LABEL[d.new] || '-'}</span>`;
+          if (d.link && (d.used === 'approval' || d.new === 'approval')) h += ` <a href="${d.link}" target="_blank" style="color:#2b6cb0;">申請ページ</a>`;
+          if (out) out.innerHTML = h;
+        } catch (e) { if (out) out.innerHTML = `<span style="color:#c53030;">⚠️ ${escapeHtml(String(e.message || e))}</span>`; }
+      })();
+      return false;
+    }
+    window.RES_RESTRICT = {};
+    async function resRestrictBtnsInit() {
+      const on = await spapiOn();
+      const nb = document.getElementById('resRestrictBtn'); if (nb) nb.style.display = on ? '' : 'none';
+      document.querySelectorAll('.resOldBtn').forEach(b => { b.style.display = on ? 'none' : ''; });
+    }
+    function applyResRestrict() {
+      (globalResearcherData || []).forEach((item, index) => {
+        const d = window.RES_RESTRICT[item.asin]; if (!d) return;
+        const card = document.getElementById(`resCard_${index}`); const cb = document.getElementById(`check_${index}`);
+        if (!card || card.dataset.restrict) return;
+        if (d.used === 'approval' || d.used === 'ng') {
+          card.dataset.restrict = '1';
+          card.style.opacity = '0.45'; card.style.background = '#edf2f7'; card.style.filter = 'grayscale(1)';
+          if (cb) {
+            cb.checked = true;
+            const tag = document.createElement('div');
+            tag.style.cssText = 'font-size:10px; font-weight:bold; color:#c53030; margin-top:4px; white-space:nowrap;';
+            tag.textContent = d.used === 'ng' ? '⛔ 出品不可' : '🔒 規制あり';
+            cb.insertAdjacentElement('afterend', tag);
+          }
+        }
+      });
+    }
+    async function resCheckRestrictions(btn) {
+      const list = (globalResearcherData || []).map(x => x.asin).filter(Boolean);
+      const todo = Array.from(new Set(list)).filter(a => !window.RES_RESTRICT[a]);
+      if (!list.length) return alert('確認する商品がありません');
+      const orig = btn.innerHTML; btn.disabled = true;
+      let done = list.length - todo.length, hit = 0;
+      try {
+        for (let i = 0; i < todo.length; i += 40) {
+          btn.innerHTML = `確認中 ${done}/${list.length}`;
+          const d = await spRestrictionsOf(todo.slice(i, i + 40));
+          Object.assign(window.RES_RESTRICT, d);
+          done += Math.min(40, todo.length - i);
+          applyResRestrict();
+        }
+        (globalResearcherData || []).forEach(it => { const d = window.RES_RESTRICT[it.asin]; if (d && (d.used === 'approval' || d.used === 'ng')) hit++; });
+        alert(`規制確認が終わりました(${list.length}件)。\n中古に規制がある ${hit}件 をグレーにしてチェックを入れました。\n「選択削除」でまとめて消せます。`);
+      } catch (e) {
+        alert('⚠️ 規制確認できませんでした: ' + (e.message || e));
+      } finally { btn.innerHTML = orig; btn.disabled = false; }
+    }
+    if (typeof renderResearcherList === 'function') {
+      const _rrlOrig = renderResearcherList;
+      renderResearcherList = function () { const r = _rrlOrig.apply(this, arguments); try { applyResRestrict(); resRestrictBtnsInit(); } catch (e) {} return r; };
+    }
+</script>
 </body>
 </html>

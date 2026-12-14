@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14e">
+  <meta name="sh-build" content="2026-12-14f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -8193,8 +8193,8 @@ async function syncPatrolData() {
     const ALL_SCHEDULE_TASKS = [
       { key: "research-1",        task_type: "research",               slot_no: 1, label: "🔍 自動リサーチ開始（Keepa取得＋ヤフオク巡回）", defaultHour: 0,  defaultEnabled: true },
       { key: "seller-1",          task_type: "seller",                 slot_no: 1, label: "📦 セラーリスト挿入",                             defaultHour: 18, defaultEnabled: false },
-      { key: "expiry-1",          task_type: "expiry",                 slot_no: 1, label: "🗑️ 期限切れチェック",                            defaultHour: 23, defaultEnabled: false },
-      { key: "update-1",         task_type: "update",                 slot_no: 1, label: "🔄 在庫データ更新",                               defaultHour: 22, defaultEnabled: false },
+      // 🌟(14f)期限切れチェックは在庫データ更新にまとめたので、予約の枠から外した
+      { key: "update-1",         task_type: "update",                 slot_no: 1, label: "🔄 在庫データ更新(期限切れ・規制チェック込み)",                               defaultHour: 22, defaultEnabled: false },
       // 🌟 検索URL同期(ウォッチャー/スナイパー)は毎日2時、巡回結果クリアは毎日4時で
       //    サーバー側に固定したので、画面からは消しました。
       //    「📊 仕入れ・販売同期」はSupabase化でデータが統合済みのため廃止しました。

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14j">
+  <meta name="sh-build" content="2026-12-14k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -8713,6 +8713,11 @@ async function syncPatrolData() {
     function closeAllSchedulesModal() {
       document.getElementById("allSchedulesModal").style.display = "none";
     }
+    // 🌟(15a)本人だけの予約「🌱 ASIN集め」(加入者には出さない。サーバー側でも本人以外は動かない)
+    const OWNER_SCHEDULE_TASKS = [
+      { key: "asin_finder-1", task_type: "asin_finder", slot_no: 1, label: "🌱 ASIN集め(Keepaから新しい商品)", defaultHour: 12, defaultEnabled: false },
+    ];
+    function schedTasks() { return window.__shIsOwner ? ALL_SCHEDULE_TASKS.concat(OWNER_SCHEDULE_TASKS) : ALL_SCHEDULE_TASKS; }
     function renderAllSchedulesList(savedMap) {
       savedMap = savedMap || {};
       const container = document.getElementById("allSchedulesList");
@@ -8721,7 +8726,7 @@ async function syncPatrolData() {
         "watcher_patrol-1": "SearchHub Watcher",
         "manager_price_revision-1": "SearchHub Manager",
       };
-      container.innerHTML = ALL_SCHEDULE_TASKS.map((t) => {
+      container.innerHTML = schedTasks().map((t) => {
         const saved = savedMap[t.key] || {};
         const hour = saved.hour !== undefined ? saved.hour : t.defaultHour;
         const enabled = saved.enabled !== undefined ? saved.enabled === true : !!t.defaultEnabled;
@@ -8749,7 +8754,11 @@ async function syncPatrolData() {
       const settingsUrl = getSettingsApiUrl();
       if (!apiKey || !settingsUrl) { alert("先に⚙️設定でライセンスキーを入力してください！"); return; }
       try {
-        const res = await fetchWithAuth(settingsUrl + "/schedules", { method: "GET" });
+        const [res, sres] = await Promise.all([
+          fetchWithAuth(settingsUrl + "/schedules", { method: "GET" }),
+          fetchWithAuth(settingsUrl, { method: "GET" }).catch(() => null),
+        ]);
+        try { const sj = sres ? await sres.json() : null; window.__shIsOwner = !!(sj && sj.success && sj.data && sj.data.ai_review === true); } catch (e) {}
         const result = await res.json();
         if (!result.success) return;
         const savedMap = {};
@@ -8768,7 +8777,7 @@ async function syncPatrolData() {
       const enabledInputs = document.querySelectorAll(".allsched-enabled");
       const enabledMap = {};
       enabledInputs.forEach((el) => { enabledMap[el.dataset.key] = el.checked; });
-      const schedules = ALL_SCHEDULE_TASKS.map((t) => {
+      const schedules = schedTasks().map((t) => {
         const hourEl = Array.from(hourInputs).find((el) => el.dataset.key === t.key);
         return {
           task_type: t.task_type,
@@ -9224,6 +9233,16 @@ async function syncPatrolData() {
             } catch (e) { alert("⚠️ 殿堂入りの設定を保存できませんでした(通信エラー)"); return; }
           }
           alert("✅ リサーチャー設定を保存しました！");
+          // 🌟(15a)最初の1回だけ、リサーチの設定の条件でKeepaから商品(ASIN)を集めてリサーチを始める。
+          //   2回目以降・もう商品がある人は、サーバー側で何もせずに返ってくる。
+          try {
+            const mgr = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
+            if (mgr) {
+              const sr = await fetchWithAuth(mgr, { method: "POST", body: JSON.stringify({ command: "keepaFinderSeed" }) });
+              const sj = await sr.json();
+              if (sj && sj.message && !sj.skipped) alert((sj.success ? "🌱 " : "⚠️ ") + sj.message);
+            }
+          } catch (e) {}
         } else {
           alert("保存に失敗しました: " + (result.message || "不明なエラー"));
         }
@@ -9236,6 +9255,7 @@ async function syncPatrolData() {
     // =========================================================
     const JOB_TYPE_LABELS = {
       research: "🔍 リサーチャー",
+      asin_finder: "🌱 ASIN集め",
       spapi_orders: "🛒 売れた通知",
       research_keepa: "🔍 Keepa取得",
       research_market_check: "🔍 ヤフオク巡回",
@@ -9674,7 +9694,7 @@ async function syncPatrolData() {
         ['rs1', '<b>目標利益率・仕入値の出し方</b>:目標利益率は、売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。仕入値の出し方は、その上限を何の値段から出すかで、迷ったら<b>buybox平均(実際に売れた値段)</b>がおすすめです。'],
         ['rs2', '<b>探さない言葉・ブランド</b>:検索から外したい言葉をスペース区切りで入れます(例「-ジャンク -部品取り」)。ブランドは1行に1つ書くと、そのブランドの商品はリサーチの候補に出ません。'],
         ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、相場が下がり続けている商品を自動リサーチの候補に入れません。おすすめのままで大丈夫です。'],
-        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。'],
+        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。<br>🌱 <b>はじめて保存した時</b>は、ここのカテゴリーと「探す商品の値段」の条件で、Keepaから最初の商品を自動で集めてリサーチを始めます(CSVを作る必要はありません)。'],
         ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。期間か仕入れ回数のどちらかを満たすと👑が付きます。出品の規制がかかった商品は、殿堂入りでも自動で消えます。'],
         ['rs6', '<b>詳しい設定</b>:ふだんは初期値のままで大丈夫です。候補が多すぎる・少なすぎる時に「探す商品の値段」や「残すランク」を変える程度で十分です。'],
       ],

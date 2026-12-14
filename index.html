@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15i">
+  <meta name="sh-build" content="2026-12-15j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2212,7 +2212,7 @@
       if (badge) { badge.textContent = n > 99 ? '99+' : String(n); badge.classList.toggle('active', n > 0); }
       if (note) {
         // 🌟(15h)枠の中(一番上)に移したので、1行に収まるよう左右に並べる(長い時は左の文を…で切る)
-        note.innerHTML = n > 0 ? `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⚠️ カートを取られている商品が${n}件あります</span><span style="flex-shrink:0; font-weight:normal; white-space:nowrap;">価格改定へ ›</span>` : '';
+        note.innerHTML = n > 0 ? `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⚠️ カートを取られている商品 ${n}件</span><span style="flex-shrink:0; font-weight:normal; white-space:nowrap;">価格改定へ ›</span>` : '';
         note.style.display = n > 0 ? 'flex' : 'none';
         note.style.gap = '8px'; note.style.alignItems = 'center'; note.style.fontSize = '12px';
       }

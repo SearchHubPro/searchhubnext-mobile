@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14a">
+  <meta name="sh-build" content="2026-12-14b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -935,6 +935,7 @@
           <label style="font-size:12px; font-weight:bold; color:#4a5568;">ステータス</label>
           <select id="csv_exportStatus" style="width:100%; padding:8px; margin-bottom:16px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
             <option value="ALL">すべて</option>
+            <option value="未検品">未検品</option>
             <option value="納品待ち">納品待ち</option>
             <option value="出品中">出品中</option>
             <option value="販売済">販売済</option>
@@ -954,6 +955,7 @@
         </select>
         <select id="ledger-status-filter" onchange="ledgerDropTempUnsold(); ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="ALL">すべて表示</option>
+          <option value="未検品">🔍 未検品</option>
           <option value="納品待ち">🚚 納品待ち</option>
           <option value="納品中">🚚 納品中</option>
           <option value="出品中">📦 出品中</option>
@@ -5403,7 +5405,7 @@ async function syncPatrolData() {
         const matchStatus = (statusFilter === 'ALL')
           ? true
           : (statusFilter === '未販売')
-            ? (item.status === '納品待ち' || item.status === '出品中')
+            ? (item.status === '未検品' || item.status === '納品待ち' || item.status === '出品中')
             // 🌟「納品中」=出品済みだがAmazonではまだ在庫切れ。「出品中」はAmazonで買える状態のものだけ(納品中は外す)
             // 🌟 フリマ出品=Amazonに出品が無いもの。納品中・出品中からは外す
             : (statusFilter === 'フリマ出品')
@@ -5430,6 +5432,7 @@ async function syncPatrolData() {
       pageItems.forEach((item) => {
         let statusTag = '<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品待ち</span>';
         let borderColor = '#ecc94b';
+        if (item.status === '未検品') { statusTag = '<span style="background:#edf2f7; color:#4a5568; border:1px solid #cbd5e0; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🔍 未検品</span>'; borderColor = '#a0aec0'; } // 🌟(90回目)コンディション未入力
         if (item.status === '出品中') { statusTag = '<span style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">📦 出品中</span>'; borderColor = '#3182ce'; }
         // 🌟 Amazonではまだ在庫切れ(倉庫に向かっている途中)の行は「納品中」と出す。倉庫に入れば自動で出品中に戻る
         if (item.status === '出品中' && item.amazonBuyable === false) { statusTag = '<span style="background:#fffaf0; color:#c05621; border:1px solid #fbd38d; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">🚚 納品中</span>'; borderColor = '#dd6b20'; }
@@ -5447,8 +5450,8 @@ async function syncPatrolData() {
         const estProfitColor = (expectedProfit >= 0) ? "#07A27B" : "#e53e3e";
         const actualProfitColor = (Number(item.profit || 0) >= 0) ? "#07A27B" : "#e53e3e";
         let listToggleBtn = '';
-        if (item.status === '納品待ち' || item.status === '出品中') {
-           listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:${item.status === '納品待ち' ? '#f0fff4' : '#fff5f5'}; color:${item.status === '納品待ち' ? '#2f855a' : '#c53030'}; border:1px solid ${item.status === '納品待ち' ? '#c6f6d5' : '#feb2b2'}; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas ${item.status === '納品待ち' ? 'fa-arrow-up' : 'fa-arrow-down'}"></i> ${item.status === '納品待ち' ? '出品する' : '出品取消'}</button>`;
+        if (item.status === '未検品' || item.status === '納品待ち' || item.status === '出品中') {
+           listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:${(item.status === '納品待ち' || item.status === '未検品') ? '#f0fff4' : '#fff5f5'}; color:${(item.status === '納品待ち' || item.status === '未検品') ? '#2f855a' : '#c53030'}; border:1px solid ${(item.status === '納品待ち' || item.status === '未検品') ? '#c6f6d5' : '#feb2b2'}; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas ${(item.status === '納品待ち' || item.status === '未検品') ? 'fa-arrow-up' : 'fa-arrow-down'}"></i> ${(item.status === '納品待ち' || item.status === '未検品') ? '出品する' : '出品取消'}</button>`;
         } else if (item.status === '返金済み' || item.status === '補填済み') {
            listToggleBtn = `<button onclick="relistLedgerItem('${item.no}', this)" style="flex:1; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-redo"></i> 再出品</button>`;
         } else {
@@ -5815,7 +5818,7 @@ async function syncPatrolData() {
       }
     }
     async function toggleListing(no, currentStatus, btnElement) {
-      const nextState = (currentStatus === '納品待ち') ? true : false;
+      const nextState = (currentStatus === '納品待ち' || currentStatus === '未検品') ? true : false; // 🌟(90回目)未検品も同じ
       const originalText = btnElement.innerHTML;
       btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
       btnElement.disabled = true;

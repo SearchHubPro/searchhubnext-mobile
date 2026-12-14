@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14i">
+  <meta name="sh-build" content="2026-12-14j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -616,6 +616,7 @@
   </div> 
   <div id="view-manager-menu" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'mg')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 このメニューの使い方を見る</button><div id="shGuide_mg" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <div class="dashboard-grid">
         <button class="dash-btn" onclick="openView('view-ledger')"><i class="fas fa-book" style="color:#2b6cb0;"></i>販売管理</button>
         <button class="dash-btn" onclick="openView('view-monthly-purchase')"><i class="fas fa-box-open" style="color:#2f855a;"></i>月別仕入情報</button>
@@ -655,6 +656,7 @@
   </div>
   <div id="view-researcher-menu" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'rc')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 このメニューの使い方を見る</button><div id="shGuide_rc" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       
       <div class="dashboard-grid">
         <button class="dash-btn" onclick="openView('view-researcher'); loadResearcherData();"><i class="fas fa-search" style="color:#a855f7;"></i>リサーチリスト<span class="dash-dot" id="dash-dot-researcher-inner"></span></button>
@@ -687,6 +689,7 @@
   </div>
   <div id="view-researcher-settings" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'rs')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 この画面の説明を見る</button><div id="shGuide_rs" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <!-- 🌟(14i)よく使う設定だけ表に出し、ほとんど触らない数字は「詳しい設定」にたたんだ(id・保存の仕組みは今まで通り) -->
       <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:12px;">
         <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">💰 目標利益率 (%)</label>
@@ -768,6 +771,7 @@
   </div>
   <div id="view-manager-settings" class="view">
     <div class="content">
+      <button type="button" onclick="shGuideToggle(this, 'lg')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">📘 この画面の説明を見る</button><div id="shGuide_lg" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <div id="panel-setting-info" class="setting-panel" style="display:block;">
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <label style="font-size:12px; font-weight:bold; color:#4a5568; display:block; margin-bottom:6px;">仕入先リスト（1行に1つ）</label>
@@ -1435,6 +1439,13 @@
   <div id="configModal" class="modal">
     <div class="modal-content">
       <h3 style="margin-bottom:12px;">⚙️ 設定</h3>
+      <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
+        <b>🔰 はじめての方へ</b>(この順に設定すると迷いません)<br>
+        <span style="white-space:nowrap;">① 下のキーを入れて「設定を保存」</span> →
+        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② 🔍 リサーチ</a> →
+        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">③ 📒 帳簿</a> →
+        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">④ ⏰ 予約</a>
+      </div>
       <!-- 🌟(14i)設定の入口はここ1つ。リサーチャー設定・情報設定もここから開く。進捗は実行ログの画面から -->
       <div style="display:flex; gap:2px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
         <button type="button" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid #1a365d; background:transparent; font-weight:bold; color:#1a365d; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">⚙️</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">基本</span></button>
@@ -9653,6 +9664,47 @@ async function syncPatrolData() {
         } catch (e) {}
         return r;
       };
+    }
+
+    // =========================================================
+    // 🌟(14j)画面ごとの使い方ガイド(画像付き)。画像はダミーの値で撮ったもの(images/guide/)
+    // =========================================================
+    const SH_GUIDES = {
+      rs: [
+        ['rs1', '<b>目標利益率・仕入値の出し方</b>:目標利益率は、売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。仕入値の出し方は、その上限を何の値段から出すかで、迷ったら<b>buybox平均(実際に売れた値段)</b>がおすすめです。'],
+        ['rs2', '<b>探さない言葉・ブランド</b>:検索から外したい言葉をスペース区切りで入れます(例「-ジャンク -部品取り」)。ブランドは1行に1つ書くと、そのブランドの商品はリサーチの候補に出ません。'],
+        ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、相場が下がり続けている商品を自動リサーチの候補に入れません。おすすめのままで大丈夫です。'],
+        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。'],
+        ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。期間か仕入れ回数のどちらかを満たすと👑が付きます。出品の規制がかかった商品は、殿堂入りでも自動で消えます。'],
+        ['rs6', '<b>詳しい設定</b>:ふだんは初期値のままで大丈夫です。候補が多すぎる・少なすぎる時に「探す商品の値段」や「残すランク」を変える程度で十分です。'],
+      ],
+      lg: [
+        ['lg1', '<b>仕入先リスト</b>:1行に1つ書きます。商品を登録するときの「仕入先」の選択肢になります。'],
+        ['lg2', '<b>コンディション別の説明テンプレ</b>:販売管理でコンディションを選ぶと、ここの文が商品説明に自動で入ります。出品のたびに打たなくて済みます。'],
+        ['lg3', '<b>自己発送の送料目安</b>:自己発送の商品の利益を計算するときに、FBA手数料の代わりにこの送料を引きます(価格改定・Amazonリサーチ)。空欄なら「別途送料」と出します。'],
+        ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
+        ['lg5', '<b>低トークンモード</b>:Keepaの29€プランなど、トークンが少ない人向けです。ふだんは「使わない」のままで大丈夫です。'],
+      ],
+      mg: [
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。<br><b>②月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>③月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>④一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。'],
+      ],
+      rc: [
+        ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「🔒 規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。<br><b>⑤セラーグループ進捗</b>:セラーをどこまで回ったかの進み具合です。'],
+      ],
+    };
+    const SH_GUIDE_TAIL = { rs: '最後に一番下の「この内容で保存」を押してください。', lg: '最後に一番下の保存ボタンを押してください。' };
+    function shGuideToggle(btn, key) {
+      const box = document.getElementById('shGuide_' + key); if (!box) return;
+      if (!box.dataset.built) {
+        box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
+            <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
+            <img src="images/guide/${img}.png" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
+          </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '');
+        box.dataset.built = '1';
+      }
+      const open = box.style.display === 'none';
+      box.style.display = open ? '' : 'none';
+      btn.innerText = open ? '📘 説明を閉じる' : (key === 'mg' || key === 'rc' ? '📘 このメニューの使い方を見る' : '📘 この画面の説明を見る');
     }
 </script>
 </body>

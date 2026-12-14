@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15o">
+  <meta name="sh-build" content="2026-12-15p">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -657,7 +657,7 @@
       </div>
       
       <div id="homeGraphContent">
-        <div style="text-align:center; padding:30px; color:#a0aec0; font-size:12px;">⌛ データを同期中...</div>
+        <div style="text-align:center; padding:30px; color:#a0aec0; font-size:12px;">データを同期中...</div>
       </div>
       
       <div id="homeMonthTabsArea" style="display:none;"></div>
@@ -670,7 +670,7 @@
           <i class="fas fa-credit-card" style="color:#3182ce;"></i> 次回カード支払予測
         </div>
         <div id="forecast-container" style="padding: 16px; display:flex; flex-direction:column; gap:12px; max-height: 250px; overflow-y: auto;">
-          <div style="text-align:center; color:#a0aec0; font-size:12px; padding:20px;">⌛ 同期中...</div>
+          <div style="text-align:center; color:#a0aec0; font-size:12px; padding:20px;">同期中...</div>
         </div>
       </div>
      <div class="pc-only-inventory-panel" style="margin:0 !important; border:none; box-shadow:none; display: flex; flex-direction: column; height: 100%;">
@@ -1118,7 +1118,7 @@
         }
       </style>
       <div id="ledgerResult">
-        <div class="loading-spinner" style="padding:20px; text-align:center;">⌛ 帳簿データを同期中...</div>
+        <div class="loading-spinner" style="padding:20px; text-align:center;">帳簿データを同期中...</div>
       </div>
       
       <div id="ledger-pagination" class="pagination" style="display:none;">
@@ -1137,7 +1137,7 @@
         <button id="bulkSpapiAllBtn" onclick="bulkSpapiListAll(this)" style="display:none; background:#2b6cb0; color:white; border:none; padding:8px 12px; border-radius:8px; font-weight:bold; font-size:12px; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer;">まとめて出品</button>
 
       </div>
-      <div id="bulkLoading" style="display:none; text-align:center; padding:20px; color:#2b6cb0; font-weight:bold; font-size:13px;">⌛ データを読み込み中...</div>
+      <div id="bulkLoading" style="display:none; text-align:center; padding:20px; color:#2b6cb0; font-weight:bold; font-size:13px;">データを読み込み中...</div>
       <div id="bulkRegisterBody"></div>
     </div>
   </div>
@@ -1333,7 +1333,7 @@
         <span style="font-size:12px; font-weight:bold; color:#4a5568;">すべて選択</span>
       </div>
       <div id="researcherResult">
-        <div class="loading-spinner" style="padding:20px; text-align:center;">⌛ リサーチsheetから候補を取得中...</div>
+        <div class="loading-spinner" style="padding:20px; text-align:center;">リサーチsheetから候補を取得中...</div>
       </div>
       
       <button onclick="sendEliteItems(this)" style="width:100%; background:#07A27B; color:white; padding:14px; border:none; border-radius:8px; font-weight:bold; font-size:15px; margin-top:20px; box-shadow:0 4px 6px rgba(0,0,0,0.2);">残った商品を「仕入れsheet」へ登録！</button>
@@ -1376,7 +1376,7 @@
         }
       </style>
       <div id="priceResult">
-        <div class="loading-spinner" style="padding:20px; text-align:center;">⌛ 現役の在庫リストを抽出中...</div>
+        <div class="loading-spinner" style="padding:20px; text-align:center;">現役の在庫リストを抽出中...</div>
       </div>
       
       <div id="price-pagination" class="pagination" style="display:none;">
@@ -1461,7 +1461,7 @@
       <!-- 🌟 年で絞っていることを必ず画面に出す。黙って切らない。 -->
       <div id="expense-year-note" style="display:none; font-size:11px; color:#718096; margin:0 0 14px 4px; line-height:1.7;"></div>
       <div id="expenseResultBody">
-        <div class="loading-spinner" style="padding:20px; text-align:center;">⌛ 経費データを同期中...</div>
+        <div class="loading-spinner" style="padding:20px; text-align:center;">経費データを同期中...</div>
       </div>
     </div>
   </div>
@@ -1497,7 +1497,7 @@
       <div class="no-swipe" style="overflow:auto; max-height:65vh; background:white; border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
         <table style="width:100%; border-collapse:separate; border-spacing:0; font-size:11px; white-space:nowrap; min-width:1100px;">
           <thead id="pl-head"></thead>
-          <tbody id="pl-body"><tr><td style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</td></tr></tbody>
+          <tbody id="pl-body"><tr><td style="padding:30px; text-align:center; color:#a0aec0;">読み込み中...</td></tr></tbody>
         </table>
       </div>
       <div id="pl-tax" style="margin-top:14px;"></div>
@@ -1601,9 +1601,9 @@
       <div class="sh-guide-ui" style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
         <b>はじめての方へ</b>(この順に設定すると迷いません)<br>
         <span style="white-space:nowrap;">① 下のキーを入れて「設定を保存」</span> →
-        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② 🔍 リサーチ</a> →
-        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">③ 📒 帳簿</a> →
-        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">④ ⏰ 予約</a>
+        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② リサーチ</a> →
+        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">③ 帳簿</a> →
+        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">④ 予約</a>
       </div>
       <!-- 🌟(14i)設定の入口はここ1つ。リサーチャー設定・情報設定もここから開く。進捗は実行ログの画面から -->
       <div style="display:flex; gap:2px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
@@ -1640,7 +1640,7 @@
       </label>
       <!-- 🌟(15c)売れた時のお祝い表示(アプリを開いた時、前に見た後に売れていたら出す)。端末ごとに覚える -->
       <label for="cfgCelebrate" style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
-        <span style="font-size:13px; font-weight:bold; color:#4a5568;">🎉 売れた時のお祝い表示 <a href="#" onclick="event.preventDefault(); event.stopPropagation(); shCelebrateTest();" style="font-size:11px; font-weight:normal; color:#2b6cb0;">お試し</a></span>
+        <span style="font-size:13px; font-weight:bold; color:#4a5568;">売れた時のお祝い表示 <a href="#" onclick="event.preventDefault(); event.stopPropagation(); shCelebrateTest();" style="font-size:11px; font-weight:normal; color:#2b6cb0;">お試し</a></span>
         <input type="checkbox" id="cfgCelebrate" onchange="setCelebrate(this.checked)" style="width:20px; height:20px; margin:0; cursor:pointer;">
       </label>
       <button id="cfgPushBtn" onclick="enablePushNotifications(this)" style="width:100%; background:#ff9900; color:white; padding:10px; border:none; border-radius:6px; font-weight:bold; margin-top:10px; box-shadow:0 2px 4px rgba(0,0,0,0.2);">スマホに通知を送る許可をする</button>
@@ -2256,7 +2256,7 @@
     async function openAiSrv() {
       let ov = document.getElementById('aiSrvModal');
       if (!ov) { ov = document.createElement('div'); ov.id = 'aiSrvModal'; ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99998; display:flex; align-items:center; justify-content:center; padding:14px;'; document.body.appendChild(ov); }
-      ov.innerHTML = '<div style="background:#fff; color:#2d3748; border-radius:12px; padding:18px; width:100%; max-width:460px; text-align:center;">⌛ 読み込み中...</div>';
+      ov.innerHTML = '<div style="background:#fff; color:#2d3748; border-radius:12px; padding:18px; width:100%; max-width:460px; text-align:center;">読み込み中...</div>';
       let j;
       try { j = await aiSrvCall('aiSrvStatus'); } catch (e) { j = { success: false }; }
       if (!j || !j.success) { ov.innerHTML = '<div style="background:#fff; border-radius:12px; padding:18px;">読み込めませんでした <button onclick="document.getElementById(\'aiSrvModal\').remove()">閉じる</button></div>'; return; }
@@ -2462,7 +2462,7 @@
 
         // 🌟 その月をまだ取りに行っていない間はここに来る。読み込みが終われば描き直される。
         if (!monthDataObj) {
-           contentArea.innerHTML = `<div style="text-align:center; padding:30px; color:#a0aec0; font-size:12px;">⌛ ${currentHomeMonth || ''} を読み込み中...</div>`;
+           contentArea.innerHTML = `<div style="text-align:center; padding:30px; color:#a0aec0; font-size:12px;">${currentHomeMonth || ''} を読み込み中...</div>`;
            homeSizeCard();
            return;
         }
@@ -3576,7 +3576,7 @@ async function syncPatrolData() {
           if(!asin) { resDiv.innerHTML = '<div class="card" style="text-align:center; color:#e53e3e; font-weight:bold;">ASINを入力してください</div>'; return; }
           const ssUrl = AppStorage.get("sh_ssurl", ""); let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
           if (!ssUrl || !targetGasUrl) { openConfig(); return alert("⚙️設定から『販売管理シートURL』と『GAS URL』を登録してください！"); }
-          resDiv.innerHTML = '<div class="loading-spinner">⌛ 台帳からすべての実績を抽出中...</div>';
+          resDiv.innerHTML = '<div class="loading-spinner">台帳からすべての実績を抽出中...</div>';
           try {
             const res = await fetchWithAuth(targetGasUrl, { method: 'POST', body: JSON.stringify({ command: 'findPastData', ssUrl: ssUrl, asin: asin }) });
             const json = await res.json();
@@ -3877,7 +3877,7 @@ async function syncPatrolData() {
           if (!apiKey) { openConfig(); return alert("⚙️設定からKeepaAPIキーを入力してください！"); }
           
           hideDictSuggest();
-          resView.innerHTML = '<div class="loading-spinner">⌛ Keepa APIと高速通信・解析中...</div>';
+          resView.innerHTML = '<div class="loading-spinner">Keepa APIと高速通信・解析中...</div>';
           
           // 🌟 検索したら履歴は完全に隠す(店舗版と同じ挙動)
           document.getElementById('amazon-container').classList.add('search-active');
@@ -4315,7 +4315,7 @@ async function syncPatrolData() {
           const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
           if (!mgrUrl) return alert("⚙️設定でマネージャーAPI URLを入力してください");
           const original = btn ? btn.innerHTML : "";
-          if (btn) { btn.disabled = true; btn.innerHTML = "⌛ 追加中..."; }
+          if (btn) { btn.disabled = true; btn.innerHTML = "追加中..."; }
           try {
             const res = await fetchWithAuth(mgrUrl, {
               method: "POST",
@@ -4504,7 +4504,7 @@ async function syncPatrolData() {
           const researcherUrl = AppStorage.get("sh_researcher_url", "");
           // 💡 ここも本来のウォッチャー（targetGasUrl）に戻す！
           let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
-          btn.disabled = true; btn.innerHTML = "⌛ 登録中...";
+          btn.disabled = true; btn.innerHTML = "登録中...";
           
           try {
             const res = await fetchWithAuth(targetGasUrl, { // 👈 targetGasUrl に戻した！
@@ -4577,7 +4577,7 @@ async function syncPatrolData() {
           const resDiv = document.getElementById('priceResult'); const countEl = document.getElementById('inventoryCount');
           const ssUrl = AppStorage.get("sh_ssurl", ""); let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
           if (!ssUrl || !targetGasUrl) { openConfig(); resDiv.innerHTML = '<div class="card" style="text-align:center; padding:20px; color:#e53e3e; font-weight:bold;">⚙️設定を完了させてな！</div>'; return; }
-          resDiv.innerHTML = '<div class="loading-spinner">⌛ マネージャーシートから現役の在庫リストを抽出中...</div>'; countEl.innerText = "同期中...";
+          resDiv.innerHTML = '<div class="loading-spinner">マネージャーシートから現役の在庫リストを抽出中...</div>'; countEl.innerText = "同期中...";
           try {
             const res = await fetchWithAuth(targetGasUrl, { method: 'POST', body: JSON.stringify({ command: 'getInventoryPrice', ssUrl: ssUrl }) });
             const json = await res.json();
@@ -4748,7 +4748,7 @@ async function syncPatrolData() {
           
           const isPurchase = (currentActiveView === 'view-monthly-purchase');
           const prefix = isPurchase ? 'monthly-purchase' : 'monthly-sales';
-          document.getElementById(prefix + '-summary').innerHTML = '<div class="loading-spinner">⌛ 最新の月別データを集計中...</div>';
+          document.getElementById(prefix + '-summary').innerHTML = '<div class="loading-spinner">最新の月別データを集計中...</div>';
           
           try {
             // 🌟【年で絞る】サーバーには1年ぶんだけ返してもらう。
@@ -5044,7 +5044,7 @@ async function syncPatrolData() {
         // 1️⃣ GASから未精査データを取得
         async function loadResearcherData() {
           const resDiv = document.getElementById('researcherResult');
-          resDiv.innerHTML = '<div class="loading-spinner">⌛ リサーチsheetから候補を取得中...</div>';
+          resDiv.innerHTML = '<div class="loading-spinner">リサーチsheetから候補を取得中...</div>';
           document.getElementById('resCount').innerText = "同期中...";
           const researcherUrl = AppStorage.get("sh_researcher_url", "");
           // 💡 宛先を本来のウォッチャー（targetGasUrl）に戻す！
@@ -5086,8 +5086,8 @@ async function syncPatrolData() {
             }
             if (json.success && json.processing) {
               globalResearcherData = [];
-              document.getElementById('resCount').innerText = `⌛ 処理中（残り${json.remaining}件）`;
-              resDiv.innerHTML = `<div class="card" style="text-align:center; padding:30px 10px; color:#805ad5; font-size:13px; font-weight:bold;">⌛ リサーチ処理中です（残り${json.remaining}件）<br><span style="font-size:11px; color:#a0aec0; font-weight:normal;">すべて終わると候補が一覧表示されます</span></div>`;
+              document.getElementById('resCount').innerText = `処理中（残り${json.remaining}件）`;
+              resDiv.innerHTML = `<div class="card" style="text-align:center; padding:30px 10px; color:#805ad5; font-size:13px; font-weight:bold;">リサーチ処理中です（残り${json.remaining}件）<br><span style="font-size:11px; color:#a0aec0; font-weight:normal;">すべて終わると候補が一覧表示されます</span></div>`;
               return;
             }
             if (json.success) {
@@ -5224,7 +5224,7 @@ async function syncPatrolData() {
           if(idsToDelete.length === 0) return alert("削除する項目にチェックを入れてください！");
           const btn = document.querySelector('button[onclick="removeCheckedItems()"]');
           const originalText = btn.innerHTML;
-          btn.innerHTML = "⌛ 削除中...";
+          btn.innerHTML = "削除中...";
           btn.disabled = true;
           const researcherUrl = AppStorage.get("sh_researcher_url", "");
           let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
@@ -5301,7 +5301,7 @@ async function syncPatrolData() {
             if(kwInput) item.model = kwInput.value.trim();
           });
           const originalText = btn.innerText;
-          btn.innerText = "⌛ 移動＆シート整理中...";
+          btn.innerText = "移動＆シート整理中...";
           btn.disabled = true;
           const researcherUrl = AppStorage.get("sh_researcher_url", "");
           let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
@@ -5364,7 +5364,7 @@ async function syncPatrolData() {
           const ptrEl = document.getElementById('ptr-indicator');
           if (diff > 60 && window.scrollY <= 0) {
             ptrEl.style.top = '60px'; 
-            ptrEl.innerText = "⌛ 更新中...";
+            ptrEl.innerText = "更新中...";
             syncPatrolData(); 
             fetchDashboardData();
             checkYahooStatus();
@@ -5400,7 +5400,7 @@ async function syncPatrolData() {
           const sel = document.getElementById('csv_exportMonth');
           const cntEl = document.getElementById('csv_exportCount');
           sel.innerHTML = '<option value="ALL">すべての月</option>';
-          cntEl.innerText = '⌛ 帳簿の全期間を読み込み中...';
+          cntEl.innerText = '帳簿の全期間を読み込み中...';
           document.getElementById('csvExportModal').style.display = 'flex';
           try {
             const res = await fetchWithAuth(targetGasUrl, {
@@ -5532,7 +5532,7 @@ async function syncPatrolData() {
             return;
           }
           if (!silent) {
-            resDiv.innerHTML = '<div class="loading-spinner" style="grid-column: 1 / -1;">⌛ Managerシートから帳簿データを同期中...</div>';
+            resDiv.innerHTML = '<div class="loading-spinner" style="grid-column: 1 / -1;">Managerシートから帳簿データを同期中...</div>';
             countEl.innerText = "同期中...";
           }
           try {
@@ -5948,7 +5948,7 @@ async function syncPatrolData() {
       const errors = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        dropLabel.innerHTML = `⌛ 解析中... (${i + 1}/${files.length}) ${file.name}`;
+        dropLabel.innerHTML = `解析中... (${i + 1}/${files.length}) ${file.name}`;
         try {
           const { reportData, expenseData } = await parseFileToReportData(file);
           if (reportData.length === 0 && expenseData.length === 0) {
@@ -5961,7 +5961,7 @@ async function syncPatrolData() {
           errors.push(`${file.name}: ${err.message}`);
         }
       }
-      dropLabel.innerHTML = `⌛ ${files.length}件のファイルをまとめて反映中...`;
+      dropLabel.innerHTML = `${files.length}件のファイルをまとめて反映中...`;
       let totalUpdate = 0, totalExp = 0;
       try {
         const result = await applyAmazonReportData(combinedReportData, combinedExpenseData);
@@ -6169,7 +6169,7 @@ async function syncPatrolData() {
       const file = e.target.files[0];
       if (!file) return;
       const statusEl = document.getElementById(prefix + '_uploadStatus');
-      if (statusEl) statusEl.innerText = '⌛ アップロード中...';
+      if (statusEl) statusEl.innerText = 'アップロード中...';
       try {
         const base64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -6212,7 +6212,7 @@ async function syncPatrolData() {
       const no = document.getElementById('original_no').value || document.getElementById('edit_no').value;
       const btn = document.getElementById('deleteLedgerBtn');
       const originalText = btn.innerHTML;
-      btn.innerHTML = "⌛ 削除中...";
+      btn.innerHTML = "削除中...";
       btn.disabled = true;
       const ssUrl = AppStorage.get("sh_ssurl", "");
       let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
@@ -6351,7 +6351,7 @@ async function syncPatrolData() {
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
       let ok = 0, ng = 0;
       for (let k = 0; k < take.length; k++) {
-        st.innerText = `⌛ ${k + 1}/${take.length} アップロード中...`;
+        st.innerText = `${k + 1}/${take.length} アップロード中...`;
         try {
           const base64 = await offerImgShrink(take[k]);
           const r = await (await fetchWithAuth(mgrUrl, { method: "POST", body: JSON.stringify({ command: "uploadLedgerPhoto", base64, fileExt: "jpg" }) })).json();
@@ -6382,7 +6382,7 @@ async function syncPatrolData() {
       // 🌟(13n)即時出品は、状態が無いとAmazonに出せないので先に止める
       if (window.QUICK_LIST && !document.getElementById('edit_condition').value) { alert('商品の状態を選んでください(Amazonに出品するのに必要です)'); return; }
       const originalText = btn.innerText;
-      btn.innerText = "⌛ 保存中...";
+      btn.innerText = "保存中...";
       btn.disabled = true;
       
       const ssUrl = AppStorage.get("sh_ssurl", "");
@@ -6426,7 +6426,7 @@ async function syncPatrolData() {
         if (json.success) {
           // 🌟(13n)即時出品: 保存できたら、そのままAmazonに出品する
           if (window.QUICK_LIST) {
-            btn.innerText = "⌛ 出品中...";
+            btn.innerText = "出品中...";
             const ok = await quickListSubmit();
             btn.innerText = ok ? '保存する' : originalText; btn.disabled = false;
             try { loadLedgerData(true); } catch (e) {}
@@ -6847,7 +6847,7 @@ async function syncPatrolData() {
       
       const btn = document.getElementById('bulkCompleteBtn');
       const originalText = btn.innerHTML;
-      btn.innerHTML = '⌛ 処理中...';
+      btn.innerHTML = '処理中...';
       btn.disabled = true;
       
       const ssUrl = AppStorage.get("sh_ssurl", "");
@@ -6894,7 +6894,7 @@ async function syncPatrolData() {
       if (!researcherUrl || !targetGasUrl) {
         return alert("⚙️設定から『SearchHub : ResearcherのURL』と『GAS URL』を登録してください！");
       }
-      resDiv.innerHTML = '<tr><td colspan="6" class="loading-spinner" style="padding:20px; text-align:center;">⌛ 仕入れsheetからデータを同期中...</td></tr>';
+      resDiv.innerHTML = '<tr><td colspan="6" class="loading-spinner" style="padding:20px; text-align:center;">仕入れsheetからデータを同期中...</td></tr>';
       countEl.innerText = "同期中...";
       try {
         const res = await fetchWithAuth(targetGasUrl, {
@@ -7092,7 +7092,7 @@ async function syncPatrolData() {
       if (!researcherUrl || !targetGasUrl) return alert("⚙️URL設定が不足しています！");
       const btn = document.querySelector('button[onclick="savePurchaseEdit()"]');
       const originalText = btn.innerHTML;
-      btn.innerHTML = "⌛ 保存中...";
+      btn.innerHTML = "保存中...";
       btn.disabled = true;
       try {
         const res = await fetchWithAuth(targetGasUrl, {
@@ -7121,7 +7121,7 @@ async function syncPatrolData() {
       if (!researcherUrl || !targetGasUrl) return alert("⚙️URL設定が不足しています！");
       const btn = document.querySelector('button[onclick="deletePurchaseItem()"]');
       const originalText = btn.innerHTML;
-      btn.innerHTML = "⌛ 削除中...";
+      btn.innerHTML = "削除中...";
       btn.disabled = true;
       try {
         const res = await fetchWithAuth(targetGasUrl, {
@@ -7284,7 +7284,7 @@ async function syncPatrolData() {
       const ssUrl = AppStorage.get("sh_ssurl", "");
       let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       if (!ssUrl || !targetGasUrl) return;
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#2b6cb0;">⌛ 鏡写しデータを生成中...</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px; color:#2b6cb0;">鏡写しデータを生成中...</td></tr>';
       
       try {
         // 🌟【年で絞る】画面に出すのは1年ぶん。選ばれていなければサーバーが最新の年を返す。
@@ -7615,7 +7615,7 @@ async function syncPatrolData() {
     }
     async function loadInventoryAnalysis(year) {
       const box = document.getElementById('inv-body');
-      box.innerHTML = '<div class="card" style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</div>';
+      box.innerHTML = '<div class="card" style="padding:30px; text-align:center; color:#a0aec0;">読み込み中...</div>';
       try {
         const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getInventoryAnalysis', year: year || '' }) });
         const json = await res.json();
@@ -7706,7 +7706,7 @@ async function syncPatrolData() {
     }
     async function loadProfitLoss(year) {
       const body = document.getElementById('pl-body');
-      body.innerHTML = '<tr><td style="padding:30px; text-align:center; color:#a0aec0;">⌛ 読み込み中...</td></tr>';
+      body.innerHTML = '<tr><td style="padding:30px; text-align:center; color:#a0aec0;">読み込み中...</td></tr>';
       try {
         const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getProfitLoss', year: year || '' }) });
         const json = await res.json();
@@ -7830,7 +7830,7 @@ async function syncPatrolData() {
     }
     async function loadFixedCosts() {
       const list = document.getElementById('fixedCostList');
-      list.innerHTML = '<div style="font-size:12px; color:#a0aec0;">⌛ 読み込み中...</div>';
+      list.innerHTML = '<div style="font-size:12px; color:#a0aec0;">読み込み中...</div>';
       try {
         const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'getFixedCosts' }) });
         const json = await res.json();
@@ -7875,7 +7875,7 @@ async function syncPatrolData() {
       if (!data.name) return showToast('名前を入れてください');
       if (!(data.amount > 0)) return showToast('金額を入れてください');
       const btn = document.getElementById('fcSaveBtn');
-      btn.disabled = true; btn.innerText = '⌛ 保存中...';
+      btn.disabled = true; btn.innerText = '保存中...';
       try {
         const res = await fetchWithAuth(plGasUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFixedCost', data }) });
         const json = await res.json();
@@ -7888,7 +7888,7 @@ async function syncPatrolData() {
         showToast('通信に失敗しました');
       } finally {
         btn.disabled = false;
-        if (btn.innerText.indexOf('⌛') === 0) btn.innerText = '保存';
+        if (btn.innerText.indexOf('') === 0) btn.innerText = '保存';
       }
     }
     async function deleteFixedCost(id) {
@@ -7966,7 +7966,7 @@ async function syncPatrolData() {
       const date = document.getElementById('expDate').value.trim();
       const memo = document.getElementById('expMemo').value.trim();
       const btn = document.getElementById('expSubmitBtn');
-      btn.innerText = "⌛ 登録中...";
+      btn.innerText = "登録中...";
       btn.disabled = true;
       const ssUrl = AppStorage.get("sh_ssurl", "");
       let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
@@ -8045,8 +8045,8 @@ async function syncPatrolData() {
       }
       // 🌟 その月をまだ取っていなければ、ここで取りに行く。
       if (!homeData.monthly || !homeData.monthly[m]) {
-        document.getElementById('val-kishu').innerHTML = '<span style="font-size:14px; color:#a0aec0;">⌛</span>';
-        document.getElementById('val-kimatsu').innerHTML = '<span style="font-size:14px; color:#a0aec0;">⌛</span>';
+        document.getElementById('val-kishu').innerHTML = '<span style="font-size:14px; color:#a0aec0;"></span>';
+        document.getElementById('val-kimatsu').innerHTML = '<span style="font-size:14px; color:#a0aec0;"></span>';
         await ensureHomeMonth(m);
         // 待っている間に別の月が選ばれていたら、そちらの描画に任せる
         if (document.getElementById('monthly-inv-selector').value !== m) return;
@@ -8122,7 +8122,7 @@ async function syncPatrolData() {
       const ssUrl = AppStorage.get("sh_ssurl", "");
       let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       if (!ssUrl || !targetGasUrl) return alert("設定から販売管理シートのURLを登録してください！");
-      document.getElementById('info-suppliers').value = "⏳ シートから最新設定を同期中...";
+      document.getElementById('info-suppliers').value = "シートから最新設定を同期中...";
       try {
         const res = await fetchWithAuth(targetGasUrl, {
           method: 'POST',
@@ -8359,7 +8359,7 @@ async function syncPatrolData() {
           }
           if (json.busy) {
             // 🌟 自動リサーチが動いている間は取り込まない(1件も登録されていない)
-            alert("⏳ " + (json.message || "いま自動リサーチが動いています。終わってから、もう一度CSVを落としてください。"));
+            alert("" + (json.message || "いま自動リサーチが動いています。終わってから、もう一度CSVを落としてください。"));
             dropLabel.innerHTML = originalText;
             return;
           }
@@ -8385,7 +8385,7 @@ async function syncPatrolData() {
   </script>
   <div id="allSchedulesModal" class="modal">
     <div class="modal-content" style="max-width: 480px; max-height: 90vh; display:flex; flex-direction:column;">
-      <h3>⏰ 実行予約（全機能）</h3>
+      <h3>実行予約（全機能）</h3>
       <div id="allSchedulesList" style="max-height: 78vh; overflow-y: auto;"></div>
       <div class="modal-actions">
         <button style="background:#e2e8f0; color:#4a5568;" onclick="closeAllSchedulesModal()">閉じる</button>
@@ -8643,7 +8643,7 @@ async function syncPatrolData() {
       let done = 0;
       for (const t of toOpen) {
         done++;
-        setBulkGraphBtn(`<span class="btn3">⏳</span><span class="btn3">読み込み中</span><span class="btn3">${done}/${toOpen.length}</span>`, true);
+        setBulkGraphBtn(`<span class="btn3"></span><span class="btn3">読み込み中</span><span class="btn3">${done}/${toOpen.length}</span>`, true);
         if (t.box.dataset.open === '1') continue;
         await toggleKeepaGraph(t.asin, t.boxId);
       }
@@ -8664,7 +8664,7 @@ async function syncPatrolData() {
       if (asins.length === 0) { alert('ASINがありません'); return; }
       const btn = document.getElementById('bbRefreshBtn');
       const original = btn ? btn.innerHTML : '';
-      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="btn3">⏳</span><span class="btn3">取得中…</span><span class="btn3">' + asins.length + '件</span>'; }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<span class="btn3"></span><span class="btn3">取得中…</span><span class="btn3">' + asins.length + '件</span>'; }
       try {
         const res = await fetchWithAuth(getManagerApiUrl(), {
           method: 'POST',
@@ -8903,7 +8903,7 @@ async function syncPatrolData() {
       const left = (j && typeof j.tokensLeft === "number") ? j.tokensLeft : null;
       const err = (j && j.error && (j.error.message || j.error)) ? String(j.error.message || j.error) : "";
       if (left !== null && left < 3) {
-        return "⏳ Keepaのトークンが足りません（残り " + left + "）\n数分待つと戻ります。そのあともう一度押してください";
+        return "Keepaのトークンが足りません（残り " + left + "）\n数分待つと戻ります。そのあともう一度押してください";
       }
       if (err) {
         return "Keepaからの返事: " + err;
@@ -9175,7 +9175,7 @@ async function syncPatrolData() {
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
       const btn = document.getElementById('fleaRegisterBtn');
       const originalText = btn.innerText;
-      btn.innerText = "⌛ 登録中..."; btn.disabled = true;
+      btn.innerText = "登録中..."; btn.disabled = true;
       try {
         const res = await fetchWithAuth(mgrUrl, {
           method: 'POST',
@@ -9533,7 +9533,7 @@ async function syncPatrolData() {
         if (result.success) {
           const remain = Number(result.urlRemaining) || 0;
           if (remain > 0) {
-            showToast("⏳ 途中まで進みました(追加 " + (result.created || 0) + "件 / 更新 " + (result.urlUpdated || 0) + "件 / 残り " + remain + "件)。もう一度押すと続きから進みます");
+            showToast("途中まで進みました(追加 " + (result.created || 0) + "件 / 更新 " + (result.urlUpdated || 0) + "件 / 残り " + remain + "件)。もう一度押すと続きから進みます");
           } else {
             showToast("" + label + "のURL同期が終わりました(追加 " + (result.created || 0) + "件 / 更新 " + (result.urlUpdated || 0) + "件 / 削除 " + (result.deactivated || 0) + "件)");
           }
@@ -9736,7 +9736,7 @@ async function syncPatrolData() {
     const app = initializeApp(firebaseConfig); const messaging = getMessaging(app);
     window.enablePushNotifications = async function(btn) {
       try {
-        btn.innerText = "⌛ 通知設定を生成中や…"; btn.disabled = true;
+        btn.innerText = "通知設定を生成中や…"; btn.disabled = true;
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
           const registration = await navigator.serviceWorker.register('./firebase-messaging-sw.js'); await navigator.serviceWorker.ready;
@@ -9899,7 +9899,7 @@ async function syncPatrolData() {
         if (document.visibilityState !== 'visible') return;
         if (typeof currentActiveView === 'undefined' || currentActiveView !== 'view-researcher') return;
         const rc = document.getElementById('resCount');
-        if (!rc || !String(rc.innerText || '').startsWith('⌛')) return;
+        if (!rc || !String(rc.innerText || '').startsWith('')) return;
         if (typeof loadResearcherData === 'function') loadResearcherData();
       } catch (e) {}
     }, 60000);
@@ -10089,6 +10089,41 @@ async function syncPatrolData() {
       window.shCelebrateCheck = check;
       setTimeout(() => { const cb = document.getElementById('cfgCelebrate'); if (cb) cb.checked = celebOn(); check(true); }, 2500);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => check(false), 800); });
+    })();
+
+    // =========================================================
+    // 🌟(15p)ボタンの色を3つに絞る(後から書き込まれる色にも効くよう、表示のたびに置き換える)
+    //   青緑(主な操作)・白に灰の枠(その他)・白に赤の枠(消す・注意)
+    // =========================================================
+    (function () {
+      const hex2rgb = (h) => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map((c) => c + c).join(''); const n = parseInt(h, 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`; };
+      const KIND = {};
+      const put = (list, k) => list.forEach((h) => { KIND[hex2rgb(h)] = k; });
+      put(['#1a365d', '#2b6cb0', '#3182ce', '#4285f4', '#07a27b', '#38a169', '#2f855a', '#319795', '#805ad5', '#a855f7', '#48bb78', '#2c5282', '#553c9a', '#6b46c1', '#9f7aea', '#0bc5ea', '#00b5d8', '#6d9eeb'], 'prim');
+      put(['#e53e3e', '#c53030', '#f56565', '#9b2c2c'], 'dang');
+      put(['#d69e2e', '#dd6b20', '#f7941d', '#b7791f', '#ff9900', '#f6c000', '#4a5568', '#2d3748', '#718096', '#ed8936', '#ecc94b', '#f6ad55', '#fbd38d'], 'warm');
+      put(['#e2e8f0', '#edf2f7', '#cbd5e0'], 'neut');
+      put(['#ebf8ff', '#bee3f8', '#e6fffa', '#faf5ff'], 'tint');
+      const STY = {
+        prim: [['background', '#007A8A'], ['color', '#FFFFFF'], ['border-color', 'transparent'], ['box-shadow', 'none']],
+        dang: [['background', '#FFFFFF'], ['color', '#B91C1C'], ['border', '1px solid #FCA5A5'], ['box-shadow', 'none']],
+        warm: [['background', '#FFFFFF'], ['color', '#374151'], ['border', '1px solid #D1D5DB'], ['box-shadow', 'none']],
+        neut: [['background', '#F3F4F6'], ['color', '#374151'], ['border-color', 'transparent'], ['box-shadow', 'none']],
+        tint: [['background', '#E6F4F5'], ['color', '#007A8A'], ['border', '1px solid #B2DADF'], ['box-shadow', 'none']],
+      };
+      function paint(el) {
+        if (el.closest('.sh-tabbar')) return;
+        const bg = el.style.backgroundColor;
+        if (!bg) return;
+        const k = KIND[bg];
+        if (!k) return;
+        for (const [p, v] of STY[k]) el.style.setProperty(p, v, 'important');
+      }
+      let queued = false;
+      function scan() { queued = false; try { document.querySelectorAll('button[style], a[style], label[style*="cursor"]').forEach(paint); } catch (e) {} }
+      function soon() { if (!queued) { queued = true; requestAnimationFrame(scan); } }
+      try { new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+      soon();
     })();
 </script>
 </body>

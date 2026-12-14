@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14l">
+  <meta name="sh-build" content="2026-12-14m">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -8717,7 +8717,14 @@ async function syncPatrolData() {
     const OWNER_SCHEDULE_TASKS = [
       { key: "asin_finder-1", task_type: "asin_finder", slot_no: 1, label: "🌱 ASIN集め", defaultHour: 12, defaultEnabled: false },
     ];
-    function schedTasks() { return window.__shIsOwner ? ALL_SCHEDULE_TASKS.concat(OWNER_SCHEDULE_TASKS) : ALL_SCHEDULE_TASKS; }
+    function schedTasks() {
+      if (!window.__shIsOwner) return ALL_SCHEDULE_TASKS;
+      // リサーチャーの枠の並び(在庫データ更新のすぐ下)に入れる
+      const i = ALL_SCHEDULE_TASKS.findIndex((t) => t.key === "update-1");
+      const list = ALL_SCHEDULE_TASKS.slice();
+      list.splice(i >= 0 ? i + 1 : list.length, 0, ...OWNER_SCHEDULE_TASKS);
+      return list;
+    }
     function renderAllSchedulesList(savedMap) {
       savedMap = savedMap || {};
       const container = document.getElementById("allSchedulesList");

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15e">
+  <meta name="sh-build" content="2026-12-15f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -98,7 +98,7 @@
     .home-top-tabs { display: flex; justify-content: flex-start; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid #d5d9d9; }
     .home-tab-btn { padding: 8px 12px; border: none; font-size: 13px; font-weight: bold; background: transparent; color: #565959; cursor: pointer; border-bottom: 3px solid transparent; flex: 1; text-align: center; }
     .home-tab-btn.active { color: #008296; border-bottom: 3px solid #008296; }
-    .summary-header { margin-bottom: 16px; height: 50px; }
+    .summary-header { margin-bottom: 8px; }
     .summary-date { font-size: 11px; color: #565959; margin-bottom: 4px; font-weight:bold; }
     .summary-values { display: flex; gap: 20px; align-items: flex-end; }
     .summary-box .summary-label { font-size: 10px; color: #565959; margin-bottom: 2px; }
@@ -2291,8 +2291,10 @@
           </div>
         `;
         setTimeout(() => { drawTurnoverChart(homeData.turnover.value); }, 50);
+        setTimeout(homeSizeCard, 120);
       } else {
-        monthArea.style.display = 'flex';
+        // 🌟(15f)月のボタンの列はやめて、「〇日 時点」の行の右に▼の月選択を置く(枠を概要と同じ高さにするため)
+        monthArea.style.display = 'none';
         const config = chartConfig[currentHomeMode];
         const monthDataObj = homeData.monthly[currentHomeMonth] ? homeData.monthly[currentHomeMonth][currentHomeMode] : null;
 
@@ -2322,7 +2324,7 @@
         }
         contentArea.innerHTML = `
           <div class="summary-header">
-            <div class="summary-date">${currentHomeMonth.split('/')[1]}月${lastDataDay}日 時点</div>
+            <div class="summary-date" style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span>${currentHomeMonth.split('/')[1]}月${lastDataDay}日 時点</span><select onchange="homeMonthSelect(this.value)" style="font-size:11px; font-weight:bold; padding:3px 6px; border:1px solid #d5d9d9; border-radius:12px; background:#fff; color:#008296;">${(homeData.availableMonths || []).map(m => `<option value="${m}" ${m === currentHomeMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
             <div class="summary-values">
               <div class="summary-box">
                 <div class="summary-label">合計 ${currentHomeMode==='purchase'?'仕入':'販売'}</div>
@@ -2377,7 +2379,37 @@
             }
           }
         });
+        setTimeout(homeSizeCard, 60);
       }
+    }
+    // 🌟(15f)仕入・販売・資金の枠を、概要の枠と同じ高さにそろえる(スマホ幅だけ)。
+    //   概要を描いた時にその端末での高さを測って覚え、仕入・販売はグラフの高さで、資金は最低の高さで合わせる。
+    function homeSizeCard() {
+      try {
+        const card = document.querySelector('#view-home .graph-card');
+        if (!card || homeFolded || window.innerWidth >= 768) return;
+        if (currentHomeMode === 'turnover') {
+          card.style.minHeight = '';
+          if (card.offsetHeight > 0) window.__homeOvH = card.offsetHeight;
+          return;
+        }
+        const H = window.__homeOvH;
+        if (!H) return;
+        if (currentHomeMode === 'purchase' || currentHomeMode === 'sales') {
+          card.style.minHeight = '';
+          const cw = card.querySelector('.chart-wrapper');
+          if (!cw) return;
+          const nh = Math.max(90, cw.offsetHeight + (H - card.offsetHeight));
+          cw.style.height = nh + 'px';
+          if (homeChartInstance) homeChartInstance.resize();
+        } else {
+          card.style.minHeight = H + 'px';
+        }
+      } catch (e) {}
+    }
+    function homeMonthSelect(m) {
+      const btn = [...document.querySelectorAll('#homeMonthTabsArea .home-month-btn')].find((b) => b.innerText === m);
+      if (btn) switchHomeMonth(m, btn);
     }
 
     // =========================================================
@@ -2493,6 +2525,7 @@
       if (homeFolded) { toggleHomeFold(false); return; }
       applyHomeTabPanels(mode);
       if (mode !== 'fund' && mode !== 'stock') updateHomeView();
+      else setTimeout(homeSizeCard, 30);
     }
     // 🌟 タブの中身を折りたたむ/開く。
     //   囲いの箱は使わず、中身を1つずつ閉じる(入れ子の位置ズレに影響されないため)。

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15l">
+  <meta name="sh-build" content="2026-12-15m">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -449,6 +449,49 @@
     }
   </style>
 <style>.btn3{display:block; white-space:nowrap;}</style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       🌟(15m)見た目の作り直し(ホーム)。絵文字をやめて線のアイコン1種類・色は青緑1色(+注意の赤)・箱を減らす
+       ========================================================= */
+    .num { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; font-feature-settings: "tnum"; }
+    body { background-color: #F5F6F8 !important; }
+    .header { border-bottom: 1px solid #E5E7EB !important; }
+    #view-home .graph-card { background: transparent; border: none; box-shadow: none; padding: 0; margin: 12px 16px; }
+    #view-home #cartLostNotice { background: #FEF2F2 !important; border: none !important; color: #B91C1C !important; border-radius: 10px !important; min-height: 44px; box-sizing: border-box; padding: 0 14px !important; margin: 0 0 12px !important; font-size: 13px !important; }
+    #todaySalesBand, #amazonBalanceBand { margin: 0 !important; }
+    .shs-block { background: #FFFFFF; border-radius: 14px; padding: 16px; cursor: pointer; }
+    .shs-block.top { border-radius: 14px 14px 0 0; padding-bottom: 12px; }
+    .shs-block.bottom { border-radius: 0 0 14px 14px; padding-top: 12px; position: relative; }
+    .shs-block.bottom::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: #F0F1F3; }
+    .shs-label { font-size: 12px; color: #6B7280; font-weight: 500; }
+    .shs-sub { font-size: 11px; color: #6B7280; }
+    #view-home .home-top-tabs { background: #FFFFFF; border-radius: 14px 14px 0 0; margin: 12px 0 0 !important; padding: 4px 16px 0; border-bottom: none; position: relative; gap: 0; }
+    #view-home .home-top-tabs::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: #F0F1F3; }
+    #view-home .home-tab-btn { height: 44px; font-size: 13px; font-weight: 500; color: #6B7280; border-bottom: 2px solid transparent; position: relative; z-index: 1; }
+    #view-home .home-tab-btn.active { color: #111827; font-weight: 700; border-bottom-color: #007A8A; }
+    #view-home #homeGraphContent { background: #FFFFFF; padding: 14px 16px 16px; border-radius: 0 0 14px 14px; }
+    #view-home .pc-dashboard-top-wrapper { background: #FFFFFF; padding: 14px 16px 16px; border-radius: 0 0 14px 14px; margin: 0 !important; }
+    .shs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .shs-grid .v { font-family: Inter, -apple-system, sans-serif; font-feature-settings: "tnum"; font-size: 16px; font-weight: 600; color: #111827; }
+    #view-home .circle-bg { stroke: #EEF0F2; stroke-width: 3; }
+    #view-home .circle-base { stroke: #007A8A; stroke-width: 3; }
+    #view-home .circle-over { stroke: #C2410C; stroke-width: 3; }
+    #view-home .percentage { font-family: Inter, sans-serif; color: #111827; font-weight: 700; }
+    #view-home .summary-box .summary-value { font-family: Inter, -apple-system, sans-serif; font-feature-settings: "tnum"; color: #111827; font-weight: 700; }
+    #view-home .summary-box .summary-value.highlight { color: #007A8A; }
+    #view-home .summary-box .summary-label, #view-home .summary-date { color: #6B7280; }
+    #view-home .dashboard-grid { padding: 0 16px 20px; }
+    #view-home .dash-btn { align-items: flex-start; justify-content: flex-start; text-align: left; border: none; box-shadow: none; border-radius: 14px; padding: 14px; gap: 6px; color: #111827; font-size: 14px; font-weight: 700; }
+    #view-home .dash-btn svg { color: #007A8A; margin-bottom: 2px; }
+    #view-home .dash-btn .dsub { font-size: 11px; color: #6B7280; font-weight: 400; line-height: 1.5; }
+    #view-home .dash-badge { top: 12px; right: 12px; border: none; box-shadow: none; background: #B91C1C; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; font-size: 11px; font-family: Inter, sans-serif; }
+    .sh-tabbar { border-top: 1px solid #E5E7EB !important; }
+    .sh-tab { color: #6B7280 !important; font-weight: 500 !important; }
+    .sh-tab.active { color: #007A8A !important; font-weight: 700 !important; }
+    .sh-tab svg { width: 22px; height: 22px; }
+    .sh-tab .sh-tab-dot { background: #B91C1C; }
+  </style>
 </head>
 <body>
   <div id="ptr-indicator">⬇️ 引っ張って更新...</div>
@@ -591,12 +634,12 @@
     
     <div class="dashboard-grid">
       <button class="dash-btn" onclick="openView('view-amazon')">
-        <i class="fab fa-amazon" style="color:#ff9900;"></i>Amazon リサーチ
-        <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">単体深掘り・利益シミュレーション</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Amazonリサーチ
+        <span class="dsub">1商品を深掘り・利益の試算</span>
       </button>
       <button class="dash-btn" onclick="openView('view-price')">
-        <i class="fas fa-yen-sign" style="color:#1a365d;"></i>価格改定<span class="dash-badge" id="dash-badge-price"></span>
-        <span style="font-size:10px; color:#718096; font-weight:normal; margin-top:4px;">出品価格の確認・Amazonへ反映</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg>価格改定<span class="dash-badge" id="dash-badge-price"></span>
+        <span class="dsub">出品価格の確認・反映</span>
       </button>
       <button class="dash-btn in-tabbar" onclick="openView('view-manager-menu')">
         <i class="fas fa-chart-bar" style="color:#1a365d;"></i>SearchHub Manager
@@ -2212,9 +2255,9 @@
       if (badge) { badge.textContent = n > 99 ? '99+' : String(n); badge.classList.toggle('active', n > 0); }
       if (note) {
         // 🌟(15h)枠の中(一番上)に移したので、1行に収まるよう左右に並べる(長い時は左の文を…で切る)
-        note.innerHTML = n > 0 ? `<span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⚠️ カートを取られている商品 ${n}件</span><span style="flex-shrink:0; font-weight:normal; white-space:nowrap;">価格改定へ ›</span>` : '';
+        note.innerHTML = n > 0 ? `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700;">カートを取られている商品 <span class="num">${n}</span>件</span><span style="flex-shrink:0; font-weight:500; font-size:12px; white-space:nowrap;">価格改定へ</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>` : '';
         note.style.display = n > 0 ? 'flex' : 'none';
-        note.style.gap = '8px'; note.style.alignItems = 'center'; note.style.fontSize = '12px';
+        note.style.gap = '10px'; note.style.alignItems = 'center';
       }
     }
 
@@ -2223,13 +2266,14 @@
       if (!el) return;
       const t = (homeData && homeData.todaySales) || null;
       if (!t) { el.style.display = 'none'; return; }
-      const pc = t.profit >= 0 ? '#07A27B' : '#e53e3e';
-      el.innerHTML = `<div onclick="openView('view-monthly-sales')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#f0fff4; border:1px solid #9ae6b4; border-radius:10px; padding:8px 12px; font-weight:bold; flex-wrap:wrap;">
-        <span style="font-size:12px; color:#276749; white-space:nowrap;">🛒 本日の販売</span>
-        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">${t.count}個</span>
-        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(t.sales).toLocaleString()}</span>
-        <span style="font-size:12px; color:#4a5568; white-space:nowrap;">利益 <span style="font-size:15px; color:${pc};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:9px; color:#b7791f; margin-left:2px;">(見込含む)</span>' : ''}${t.selfShipEstCount ? '<span style="font-size:9px; color:#c05621; margin-left:2px;">＋別途送料</span>' : ''}</span>
-        <span style="font-size:12px; color:#276749;">›</span>
+      const nowD = new Date();
+      el.innerHTML = `<div class="shs-block" onclick="openView('view-monthly-sales')">
+        <div style="display:flex; align-items:baseline; justify-content:space-between;"><span class="shs-label">本日の販売</span><span class="shs-sub">${nowD.getMonth() + 1}月${nowD.getDate()}日</span></div>
+        <div style="display:flex; align-items:baseline; gap:16px; margin-top:6px; flex-wrap:wrap;">
+          <span class="num" style="font-size:28px; font-weight:700; letter-spacing:-0.5px; color:#111827;">¥${Number(t.sales).toLocaleString()}</span>
+          <span style="font-size:13px; color:#374151;"><span class="num" style="font-weight:600;">${t.count}</span> 個</span>
+          <span style="font-size:13px; color:#374151;">利益 <span class="num" style="font-weight:600; color:${t.profit >= 0 ? '#007A8A' : '#B91C1C'};">¥${Number(t.profit).toLocaleString()}</span>${t.estimatedCount ? '<span style="font-size:10px; color:#6B7280; margin-left:3px;">(見込含む)</span>' : ''}${t.selfShipEstCount ? '<span style="font-size:10px; color:#6B7280; margin-left:3px;">＋別途送料</span>' : ''}</span>
+        </div>
       </div>`;
       el.style.display = 'block';
       renderAmazonBalanceBand();
@@ -2239,16 +2283,16 @@
       const el = document.getElementById('amazonBalanceBand');
       if (!el) return;
       const b = (homeData && homeData.amazonBalance) || null;
-      if (!b || typeof b.total !== 'number') { el.style.display = 'none'; return; }
+      if (!b || typeof b.total !== 'number') { el.style.display = 'none'; const tb0 = document.querySelector('#todaySalesBand .shs-block'); if (tb0) tb0.classList.remove('top'); return; }
       let at = '';
-      if (b.at) { const d = new Date(b.at); at = `${d.getHours()}時${String(d.getMinutes()).padStart(2, '0')}分更新`; }
-      el.innerHTML = `<div onclick="window.open('https://sellercentral.amazon.co.jp/payments/dashboard/index.html', '_blank')" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px; background:#ebf8ff; border:1px solid #90cdf4; border-radius:10px; padding:7px 12px; font-weight:bold; flex-wrap:wrap;">
-        <span style="font-size:12px; color:#2b6cb0; white-space:nowrap;">💴 Amazonの残高</span>
-        <span style="font-size:15px; color:#1a365d; white-space:nowrap;">¥${Number(b.total).toLocaleString()}</span>
-        <span style="font-size:11px; color:#4a5568; white-space:nowrap;">うち保留中 ¥${Number(b.deferred || 0).toLocaleString()}</span>
-        <span style="font-size:9px; color:#718096; white-space:nowrap;">${at} ›</span>
+      if (b.at) { const d = new Date(b.at); at = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}更新`; }
+      el.innerHTML = `<div class="shs-block bottom" onclick="window.open('https://sellercentral.amazon.co.jp/payments/dashboard/index.html', '_blank')" style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div><div class="shs-label">Amazonの残高</div><div class="shs-sub" style="margin-top:2px;">うち保留中 <span class="num">¥${Number(b.deferred || 0).toLocaleString()}</span>${at ? '・' + at : ''}</div></div>
+        <div class="num" style="font-size:20px; font-weight:700; color:#111827;">¥${Number(b.total).toLocaleString()}</div>
       </div>`;
       el.style.display = 'block';
+      // 本日の販売とつないで1つの白い枠に見せる
+      const tb = document.querySelector('#todaySalesBand .shs-block'); if (tb) tb.classList.add('top');
     }
     function updateHomeView() {
       // 🌟【重要】この関数は fetchDashboardData など、あちこちから呼ばれる。
@@ -2269,14 +2313,16 @@
           <div class="turnover-container">
             <div class="turnover-row-1">
               <!-- 🌟 スマホではKeepaトークンの表示を出さない(PC版には残す)。開くたびに1トークン使っていたので、自動の確認もやめた -->
-              <div class="metrics-list">
-                <div style="font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #008296;">本日(${homeData.today.dateStr})の仕入れ</div>
-                <div class="metric-item"><span>仕入れ額</span><span class="metric-value">¥${homeData.today.buyAmount.toLocaleString()}</span></div>
-                <div class="metric-item"><span>想定販売額</span><span class="metric-value">¥${homeData.today.estSales.toLocaleString()}</span></div>
-                <div class="metric-item"><span>仕入れ個数</span><span class="metric-value">${homeData.today.buyCount} 個</span></div>
-                <div class="metric-item"><span>想定利益額</span><span class="metric-value profit">¥${homeData.today.estProfit.toLocaleString()}</span></div>
-                <div class="metric-item"><span>利益率</span><span class="metric-value">${homeData.today.profitRate} %</span></div>
-                <div class="metric-item"><span>ROI</span><span class="metric-value">${homeData.today.roi} %</span></div>
+              <div class="metrics-list" style="flex:1 1 auto; min-width:0;">
+                <div class="shs-label" style="margin-bottom:8px;">本日の仕入れ</div>
+                <div class="shs-grid">
+                  <div><div class="shs-sub">仕入れ額</div><div class="v">¥${homeData.today.buyAmount.toLocaleString()}</div></div>
+                  <div><div class="shs-sub">想定販売額</div><div class="v">¥${homeData.today.estSales.toLocaleString()}</div></div>
+                  <div><div class="shs-sub">仕入れ個数</div><div class="v">${homeData.today.buyCount}<span style="font-size:11px; font-weight:500; color:#6B7280;"> 個</span></div></div>
+                  <div><div class="shs-sub">想定利益</div><div class="v" style="color:#007A8A;">¥${homeData.today.estProfit.toLocaleString()}</div></div>
+                  <div><div class="shs-sub">利益率</div><div class="v">${homeData.today.profitRate}%</div></div>
+                  <div><div class="shs-sub">ROI</div><div class="v">${homeData.today.roi}%</div></div>
+                </div>
               </div>
               <div class="chart-box">
                 <svg viewBox="0 0 36 36" class="circular-chart">
@@ -2396,6 +2442,7 @@
         if (!card || homeFolded || window.innerWidth >= 768) return;
         if (currentHomeMode === 'turnover') {
           card.style.minHeight = '';
+          const gc1 = document.getElementById('homeGraphContent'); if (gc1) gc1.style.minHeight = '';
           if (card.offsetHeight > 0) window.__homeOvH = card.offsetHeight;
           return;
         }
@@ -2403,6 +2450,7 @@
         if (!H) return;
         if (currentHomeMode === 'purchase' || currentHomeMode === 'sales') {
           card.style.minHeight = '';
+          const gc0 = document.getElementById('homeGraphContent'); if (gc0 && card.querySelector('.chart-wrapper')) gc0.style.minHeight = '';
           const cw = card.querySelector('.chart-wrapper');
           if (!cw) { homeSizeMin(card, H); return; } // 読み込み中も枠の高さを保つ
           const nh = Math.max(90, cw.offsetHeight + (H - card.offsetHeight));
@@ -2417,10 +2465,15 @@
       } catch (e) {}
     }
     // 枠の内側の余白・線の分を引いて、外から見た高さを概要とそろえる
+    // 🌟(15m)枠の外側は透明になったので、白い中身(資金の欄・読み込み中の欄)を伸ばして概要の高さにそろえる
     function homeSizeMin(card, H) {
-      const cs = getComputedStyle(card);
-      const extra = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((a, k) => a + (parseFloat(cs[k]) || 0), 0);
-      card.style.minHeight = Math.max(0, H - extra) + 'px';
+      const el = (currentHomeMode === 'fund' || currentHomeMode === 'stock') ? card.querySelector('.pc-dashboard-top-wrapper') : document.getElementById('homeGraphContent');
+      card.style.minHeight = '';
+      if (!el) return;
+      el.style.boxSizing = 'border-box';
+      el.style.minHeight = '';
+      const diff = H - card.offsetHeight;
+      if (diff > 0) el.style.minHeight = (el.offsetHeight + diff) + 'px';
     }
     function homeMonthSelect(m) {
       const btn = [...document.querySelectorAll('#homeMonthTabsArea .home-month-btn')].find((b) => b.innerText === m);
@@ -9602,11 +9655,11 @@ async function syncPatrolData() {
   </style>
   <!-- 🌟【下タブ】 -->
   <nav class="sh-tabbar" id="shTabbar">
-    <button class="sh-tab active" data-view="view-home" onclick="shTabGo('view-home')"><i class="fas fa-home"></i>ホーム</button>
-    <button class="sh-tab" data-view="view-manager-menu" onclick="shTabGo('view-manager-menu')"><i class="fas fa-chart-bar"></i>マネージャー</button>
-    <button class="sh-tab" data-view="view-researcher-menu" onclick="shTabGo('view-researcher-menu')"><i class="fas fa-clipboard-check"></i>リサーチャー<span class="sh-tab-dot" data-src="dash-dot-researcher"></span></button>
-    <button class="sh-tab" data-view="view-watcher" onclick="shTabGo('view-watcher')"><i class="fas fa-eye"></i>ウォッチャー<span class="sh-tab-dot" data-src="dash-dot-watcher"></span></button>
-    <button class="sh-tab" data-view="view-sniper" onclick="shTabGo('view-sniper')"><i class="fas fa-crosshairs"></i>スナイパー<span class="sh-tab-dot" data-src="dash-dot-sniper"></span></button>
+    <button class="sh-tab active" data-view="view-home" onclick="shTabGo('view-home')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>ホーム</button>
+    <button class="sh-tab" data-view="view-manager-menu" onclick="shTabGo('view-manager-menu')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>マネージャー</button>
+    <button class="sh-tab" data-view="view-researcher-menu" onclick="shTabGo('view-researcher-menu')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1"></path><path d="m9 13 2 2 4-4"></path></svg>リサーチャー<span class="sh-tab-dot" data-src="dash-dot-researcher"></span></button>
+    <button class="sh-tab" data-view="view-watcher" onclick="shTabGo('view-watcher')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>ウォッチャー<span class="sh-tab-dot" data-src="dash-dot-watcher"></span></button>
+    <button class="sh-tab" data-view="view-sniper" onclick="shTabGo('view-sniper')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>スナイパー<span class="sh-tab-dot" data-src="dash-dot-sniper"></span></button>
   </nav>
   <script>
     // 🌟 下タブを押した時:そのツールの最初の画面へ。戻る(＜)を押したらホームに戻るよう、履歴はホームだけにする

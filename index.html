@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15c">
+  <meta name="sh-build" content="2026-12-15d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -155,6 +155,8 @@
     .sh-tab .sh-tab-dot { display: none; position: absolute; top: 2px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: #e53e3e; border: 2px solid #fff; }
     .sh-tab .sh-tab-dot.active { display: block; }
     body { padding-bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+    /* 🌟(15d)下タブの余白も含めて画面の高さぴったりにする(中身が短い画面が途中までずれて止まっていた) */
+    body { box-sizing: border-box; }
     /* 下タブに入れた4つは、ホームのカードからは外す(赤い点の元として裏に残す) */
     .dash-btn.in-tabbar { display: none !important; }
     .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
@@ -177,7 +179,7 @@
     body.show-ai-out .ai-out-toggle { background:#718096; color:#fff; }
     @keyframes pop { 0% { transform: scale(0); } 100% { transform: scale(1); } }
     
-    .content { padding: 16px 12px 12px 12px; min-height: 80vh; transform: translate3d(0,0,0); }   
+    .content { padding: 16px 12px 12px 12px; transform: translate3d(0,0,0); }   
     .tab-content { display: none; }
     .tab-content.active { display: block; }
     

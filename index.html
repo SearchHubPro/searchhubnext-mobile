@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15q">
+  <meta name="sh-build" content="2026-12-15r">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -605,6 +605,7 @@
     input[type="text"], input[type="number"], select, textarea { border-color: #D1D5DB; }
     input:focus, select:focus, textarea:focus { outline: 2px solid #B2DADF; outline-offset: 0; border-color: #007A8A; }
     .modal-content { border-radius: 16px; }
+    .sh-toggle input:checked + .sh-slider { background-color: #007A8A !important; }
   </style>
 </head>
 <body>
@@ -8965,7 +8966,7 @@ async function syncPatrolData() {
         const hour = saved.hour !== undefined ? saved.hour : t.defaultHour;
         const enabled = saved.enabled !== undefined ? saved.enabled === true : !!t.defaultEnabled;
         const headerHtml = groupHeaderBefore[t.key]
-          ? `<div style="font-size:11px; font-weight:bold; color:#805ad5; margin-top:14px; margin-bottom:4px; letter-spacing:0.5px;">${groupHeaderBefore[t.key]}</div>`
+          ? `<div style="font-size:11px; font-weight:bold; color:#6B7280; margin-top:14px; margin-bottom:4px; letter-spacing:0.5px;">${groupHeaderBefore[t.key]}</div>`
           : "";
         return `
           ${headerHtml}
@@ -9802,7 +9803,7 @@ async function syncPatrolData() {
     // =========================================================
     // 🌟(92回目)【規制確認】SP-APIで出品できるかを確かめる(SP-APIの人だけ。他の人は今まで通りセラセンを開く)
     //   Amazonリサーチ … 赤い「規制確認」を押すと、その場で 中古/新品 の可否を出す
-    //   リサーチャー   … 「🔒 規制確認」で一覧を全部確かめ、中古に規制がある行はグレーにしてチェックを入れる
+    //   リサーチャー   … 「規制確認」で一覧を全部確かめ、中古に規制がある行はグレーにしてチェックを入れる
     // =========================================================
     async function spapiOn() {
       if (window.RS_SPAPI === undefined) {
@@ -9943,7 +9944,7 @@ async function syncPatrolData() {
         ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。<br><b>②月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>③月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>④一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。'],
       ],
       rc: [
-        ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「🔒 規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。<br><b>⑤セラーグループ進捗</b>:セラーをどこまで回ったかの進み具合です。'],
+        ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。<br><b>⑤セラーグループ進捗</b>:セラーをどこまで回ったかの進み具合です。'],
       ],
     };
     const SH_GUIDE_TAIL = { rs: '最後に一番下の「この内容で保存」を押してください。', lg: '最後に一番下の保存ボタンを押してください。' };
@@ -10101,7 +10102,7 @@ async function syncPatrolData() {
       const put = (list, k) => list.forEach((h) => { KIND[hex2rgb(h)] = k; });
       put(['#1a365d', '#2b6cb0', '#3182ce', '#4285f4', '#07a27b', '#38a169', '#2f855a', '#319795', '#805ad5', '#a855f7', '#48bb78', '#2c5282', '#553c9a', '#6b46c1', '#9f7aea', '#0bc5ea', '#00b5d8', '#6d9eeb'], 'prim');
       put(['#e53e3e', '#c53030', '#f56565', '#9b2c2c'], 'dang');
-      put(['#d69e2e', '#dd6b20', '#f7941d', '#b7791f', '#ff9900', '#f6c000', '#4a5568', '#2d3748', '#718096', '#ed8936', '#ecc94b', '#f6ad55', '#fbd38d'], 'warm');
+      put(['#d69e2e', '#dd6b20', '#f7941d', '#b7791f', '#ff9900', '#f6c000', '#4a5568', '#2d3748', '#718096', '#ed8936', '#ecc94b', '#f6ad55', '#fbd38d', '#55a676'], 'warm');
       put(['#e2e8f0', '#edf2f7', '#cbd5e0'], 'neut');
       put(['#ebf8ff', '#bee3f8', '#e6fffa', '#faf5ff'], 'tint');
       const STY = {

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15d">
+  <meta name="sh-build" content="2026-12-15e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -62,7 +62,7 @@
       background-color: #ffffff;
       color: #333; 
       padding-bottom: env(safe-area-inset-bottom); 
-      min-height: 100vh;
+      /* 🌟(15e)最低の高さを付けない。iPhoneのホーム画面アプリは100vhが見えている高さより大きく、中身が短くても少し動いていた。背景の灰色はbodyの色が画面全体に広がるので要らない */
       overflow-x: hidden;
     }
     /* 🌟 Amazonリサーチ結果カード:PC用の横並び(160px画像+120px固定列)は

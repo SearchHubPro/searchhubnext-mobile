@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14m">
+  <meta name="sh-build" content="2026-12-15a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1439,7 +1439,7 @@
   <div id="configModal" class="modal">
     <div class="modal-content">
       <h3 style="margin-bottom:12px;">⚙️ 設定</h3>
-      <div style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
+      <div class="sh-guide-ui" style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
         <b>🔰 はじめての方へ</b>(この順に設定すると迷いません)<br>
         <span style="white-space:nowrap;">① 下のキーを入れて「設定を保存」</span> →
         <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② 🔍 リサーチ</a> →
@@ -1473,6 +1473,11 @@
       <label for="cfgDarkMode" style="display:flex; align-items:center; justify-content:space-between; margin-top:14px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
         <span style="font-size:13px; font-weight:bold; color:#4a5568;">🌙 ダークモード</span>
         <input type="checkbox" id="cfgDarkMode" onchange="setDarkMode(this.checked)" style="width:20px; height:20px; margin:0; cursor:pointer;">
+      </label>
+      <!-- 🌟(15b)使い方の説明(📘ボタン・はじめての方へ)をまとめて出す/消す。端末ごとに覚える -->
+      <label for="cfgShowGuides" style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+        <span style="font-size:13px; font-weight:bold; color:#4a5568;">📘 使い方の説明を表示する</span>
+        <input type="checkbox" id="cfgShowGuides" onchange="setShowGuides(this.checked)" style="width:20px; height:20px; margin:0; cursor:pointer;">
       </label>
       <button id="cfgPushBtn" onclick="enablePushNotifications(this)" style="width:100%; background:#ff9900; color:white; padding:10px; border:none; border-radius:6px; font-weight:bold; margin-top:10px; box-shadow:0 2px 4px rgba(0,0,0,0.2);">🔔 スマホに通知を送る許可をする</button>
       <div style="text-align:center; margin-top:14px;">
@@ -9726,13 +9731,36 @@ async function syncPatrolData() {
         box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
             <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
             <img src="images/guide/${img}.png" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
-          </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '');
+          </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '')
+          + `<a href="guide.html#${key === 'rs' || key === 'rc' ? 'researcher' : 'manager'}" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; padding:9px; border-radius:8px; background:#2b6cb0; color:#fff; font-weight:bold; font-size:12px; text-decoration:none;">📖 詳しい使い方を見る(${key === 'rs' || key === 'rc' ? 'リサーチャー' : 'マネージャー'}編)</a>`;
         box.dataset.built = '1';
       }
       const open = box.style.display === 'none';
       box.style.display = open ? '' : 'none';
       btn.innerText = open ? '📘 説明を閉じる' : (key === 'mg' || key === 'rc' ? '📘 このメニューの使い方を見る' : '📘 この画面の説明を見る');
     }
+
+    // =========================================================
+    // 🌟(15b)使い方の説明をまとめて出す/消す
+    // =========================================================
+    function applyShowGuides() {
+      const on = AppStorage.get('sh_show_guides', '1') !== '0';
+      document.querySelectorAll('button[onclick^="shGuideToggle"]').forEach((b) => {
+        b.classList.add('sh-guide-ui');
+        if (b.nextElementSibling && /^shGuide_/.test(b.nextElementSibling.id || '')) b.nextElementSibling.classList.add('sh-guide-ui');
+      });
+      document.documentElement.classList.toggle('sh-no-guides', !on);
+      const cb = document.getElementById('cfgShowGuides'); if (cb) cb.checked = on;
+    }
+    function setShowGuides(on) { AppStorage.set('sh_show_guides', on ? '1' : '0'); applyShowGuides(); }
+    window.setShowGuides = setShowGuides;
+    (function () {
+      const st = document.createElement('style');
+      st.textContent = 'html.sh-no-guides .sh-guide-ui{display:none !important;}';
+      document.head.appendChild(st);
+      try { applyShowGuides(); } catch (e) {}
+      setTimeout(() => { try { applyShowGuides(); } catch (e) {} }, 1500);
+    })();
 </script>
 </body>
 </html>

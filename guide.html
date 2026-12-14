@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchHub NEXT 使い方ガイド</title>
+<style>
+  body { margin:0; font-family:-apple-system, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; background:#f0f2f5; color:#2d3748; line-height:1.8; }
+  header { position:sticky; top:0; background:#1a365d; color:#fff; padding:10px 14px; z-index:5; box-shadow:0 2px 6px rgba(0,0,0,.15); }
+  header h1 { margin:0; font-size:16px; }
+  nav { display:flex; gap:6px; margin-top:8px; }
+  nav a { flex:1; text-align:center; background:rgba(255,255,255,.15); color:#fff; text-decoration:none; padding:7px 4px; border-radius:8px; font-size:13px; font-weight:bold; }
+  nav a.on { background:#fff; color:#1a365d; }
+  main { max-width:640px; margin:0 auto; padding:14px; }
+  section.part { display:none; }
+  section.part.on { display:block; }
+  h2 { font-size:18px; color:#1a365d; margin:6px 0 10px; }
+  .lead { background:#fff; border-radius:12px; padding:12px 14px; font-size:13px; margin-bottom:14px; }
+  .step { background:#fff; border-radius:12px; padding:14px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .step h3 { margin:0 0 6px; font-size:15px; color:#2b6cb0; }
+  .step h3 .n { display:inline-block; min-width:24px; height:24px; line-height:24px; border-radius:12px; background:#2b6cb0; color:#fff; text-align:center; font-size:13px; margin-right:6px; }
+  .step p, .step li { font-size:13px; margin:4px 0; }
+  .step ul { padding-left:18px; margin:4px 0; }
+  .step img { width:100%; max-width:420px; display:block; margin:10px auto 2px; border-radius:10px; border:1px solid #e2e8f0; }
+  .tip { background:#f0fff4; border:1px solid #9ae6b4; color:#276749; border-radius:8px; padding:8px 10px; font-size:12px; margin-top:8px; }
+  .warn { background:#fffaf0; border:1px solid #fbd38d; color:#975a16; border-radius:8px; padding:8px 10px; font-size:12px; margin-top:8px; }
+  .back { display:block; text-align:center; margin:18px 0 30px; padding:12px; border-radius:10px; background:#1a365d; color:#fff; text-decoration:none; font-weight:bold; }
+  b { color:#1a202c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 SearchHub NEXT 使い方ガイド</h1>
+  <nav><a href="#researcher" id="tab-researcher">🔍 リサーチャー編</a><a href="#manager" id="tab-manager">📒 マネージャー編</a></nav>
+</header>
+<main>
+
+<!-- ===================================================== -->
+<section class="part" id="researcher">
+  <h2>🔍 リサーチャー編</h2>
+  <div class="lead">仕入れる商品の候補を、自動で探してくる機能です。最初に設定を1回するだけで、あとは毎晩自動で候補が増えていきます。</div>
+
+  <div class="step">
+    <h3><span class="n">1</span>キーを入れる</h3>
+    <p>ホーム左上の ⚙️ → 「⚙️ 基本」で、<b>ライセンスキー・Keepa APIキー・AmazonセラーID</b> を入れて「設定を保存」を押します。</p>
+    <div class="tip">⚙️設定の一番上の「🔰 はじめての方へ」の順に進めると迷いません。</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">2</span>リサーチの設定をして保存する</h3>
+    <p>⚙️設定 → 「🔍 リサーチ」を開き、<b>目標利益率</b>と<b>探すカテゴリー</b>を選んで、一番下の「この内容で保存」を押します。</p>
+    <img src="images/guide/rs4.png" alt="">
+    <p>🌱 <b>はじめて保存した時</b>は、この条件でKeepaから最初の商品(ASIN)を自動で集めて、リサーチを始めます。「🌱 Keepaから最初の商品を〇件集めました」と出れば成功です。CSVを作る必要はありません。</p>
+    <div class="tip">ほかの項目は、ふだんは初期値のままで大丈夫です。各画面の「📘 この画面の説明を見る」でも確認できます。</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>実行予約を確認する</h3>
+    <p>⚙️設定 → 「⏰ 予約」で、<b>🔍 自動リサーチ開始(0時)</b> と <b>🔄 在庫データ更新(22時)</b> がオンになっているか確認します。</p>
+    <img src="images/guide/howto/r_sched.jpg" alt="">
+    <ul>
+      <li><b>自動リサーチ開始</b>:セラーをたどって新しい候補を探します。</li>
+      <li><b>在庫データ更新</b>:仕入れリストの相場を新しくし、期限切れの商品を消します。</li>
+      <li><b>自動巡回</b>:仕入れリストの商品を、フリマなどで探しに行きます(ウォッチャー)。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">4</span>リサーチリストで候補を選ぶ</h3>
+    <p>リサーチャーのメニュー →「リサーチリスト」に、見つかった候補が並びます。「⌛ 処理中」と出ている間は、まだ調べている途中です(1分ごとに自動で更新されます)。</p>
+    <img src="images/guide/howto/r_list.jpg" alt="">
+    <ul>
+      <li><b>🔒 規制確認</b>:出品できない商品(規制あり)を灰色にしてチェックを付けます。そのまま「チェック削除」で外せます。</li>
+      <li>要らない候補はチェックを付けて「チェック削除」。</li>
+      <li>残った候補は、一番下の「🚀 残った商品を…登録」で仕入れリストに入ります。</li>
+    </ul>
+    <!-- API審査後に直す:規制確認(全員API必須になったら、ASINコピー・セラセン確認の話は消す) -->
+  </div>
+
+  <div class="step">
+    <h3><span class="n">5</span>仕入れリスト(狙う商品の一覧)</h3>
+    <p>仕入れリストに入った商品を、ウォッチャー・スナイパーが巡回して、安く出ている物を探します。サイト名のボタンを押すと、その場で手で探すこともできます。</p>
+    <img src="images/guide/howto/r_purchase.jpg" alt="">
+    <ul>
+      <li>毎晩の在庫データ更新で相場が新しくなります。</li>
+      <li>期限切れの商品・出品の規制がかかった商品は、自動で消えます(👑殿堂入りは期限切れで消えません)。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">6</span>セラーのこと(自動で回ります)</h3>
+    <p>候補の商品を売っているセラーは「セラー一時保管所」に入り、毎晩0時の自動リサーチの時に自動で「セラーリスト」へ移ります。入れたくないセラーは、一時保管所で「除外」を押してください。</p>
+    <img src="images/guide/howto/r_seller.jpg" alt="">
+    <p>「セラーグループ進捗」で、セラーリストをどこまで回ったかが分かります。最後まで回ると1人目に戻ります。</p>
+    <img src="images/guide/howto/r_group.jpg" alt="">
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section class="part" id="manager">
+  <h2>📒 マネージャー編</h2>
+  <div class="lead">仕入れた商品の帳簿です。仕入れ → 検品 → 出品 → 販売 の流れと、売上・利益をまとめて管理します。</div>
+
+  <div class="step">
+    <h3><span class="n">1</span>最初に帳簿の設定をする</h3>
+    <p>⚙️設定 → 「📒 帳簿」で、<b>仕入先リスト</b>・<b>コンディション別の説明テンプレ</b>・<b>カード支払い</b>を入れて保存します。</p>
+    <img src="images/guide/lg1.png" alt="">
+  </div>
+
+  <div class="step">
+    <h3><span class="n">2</span>販売管理の流れ</h3>
+    <p>マネージャーのメニュー →「販売管理」に、仕入れた商品が並びます。札は次の順に変わっていきます。</p>
+    <p style="text-align:center; font-weight:bold;">🔍 未検品 → 🚚 納品待ち → 📦 出品中 → 💰 販売完了</p>
+    <img src="images/guide/howto/m_ledger.jpg" alt="">
+    <ul>
+      <li>仕入れて登録した直後は <b>未検品</b> です。</li>
+      <li>上の絞り込みで、札ごとに表示できます。</li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>検品したらコンディションと写真を入れる</h3>
+    <p>商品の ✏️ を押して、<b>コンデ(コンディション)</b>を選びます。選ぶと、帳簿の設定で作ったテンプレが商品説明に入ります。写真は 📷 で撮って追加できます。保存すると札が <b>納品待ち</b> になります。</p>
+    <img src="images/guide/howto/m_edit.jpg" alt="">
+  </div>
+
+  <div class="step">
+    <h3><span class="n">4</span>出品する</h3>
+    <p>1件ずつなら、商品の「↑ 出品する」を押します。まとめて出す時は、メニューの「一括商品登録」から、納品待ちの商品をまとめてAmazonに出品できます。出品すると札が <b>出品中</b> になります。</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">5</span>売れたら</h3>
+    <p>売れると、自動で <b>販売完了</b> になり、売上・手数料・利益が入ります。Amazonのお金が確定するまでは「見込み」で計算し、確定すると自動で置き換わります。</p>
+    <!-- API審査後に直す:売れた時の流れ(注文レポート・支払レポートのドロップの話は消す) -->
+    <div class="warn">自分で使った商品は、販路で「🏠 家事消費(自分で使った)」を選んでください。売上には入らず、仕入れの金額のまま記録されます。</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">6</span>価格改定</h3>
+    <p>ホームの「価格改定」で、出品中の商品の値段を見直せます。値段を入れると<b>手残り利益</b>がその場で出るので、よければ「この値段でAmazonに反映」を押します。カートを取られている商品は「🛒 カート取られのみ」で絞り込めます。</p>
+    <img src="images/guide/howto/m_price.jpg" alt="">
+  </div>
+
+  <div class="step">
+    <h3><span class="n">7</span>売上・利益を見る</h3>
+    <p>「月別販売情報」「月別仕入情報」で、月ごとの合計と1件ずつの明細が見られます。上の「📊 損益表」「📦 在庫分析」もここから開きます。</p>
+    <img src="images/guide/howto/m_monthly.jpg" alt="">
+    <ul>
+      <li>仕入れ以外の経費(資材・月額料金など)は「経費一覧」に入れると、損益に入ります。</li>
+      <li>カードの支払い予定は、ホームの「資金」に出ます。</li>
+    </ul>
+  </div>
+</section>
+
+<a class="back" href="./">← アプリに戻る</a>
+</main>
+<script>
+  function show() {
+    const k = (location.hash || '#researcher').slice(1) === 'manager' ? 'manager' : 'researcher';
+    document.querySelectorAll('section.part').forEach(s => s.classList.toggle('on', s.id === k));
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.id === 'tab-' + k));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show); show();
+</script>
+</body>
+</html>

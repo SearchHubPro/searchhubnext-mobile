@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15k">
+  <meta name="sh-build" content="2026-12-15l">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1806,7 +1806,7 @@
     const monthlyOrder = ['monthly-purchase', 'monthly-sales']; 
     
     // 🚀 ステップ②: グラフタブの左右スワイプ対応のための配列
-    const homeOrder = ['turnover', 'purchase', 'sales']; 
+    const homeOrder = ['turnover', 'purchase', 'sales', 'fund']; // 🌟(15l)資金も払って行き来できるように 
     let currentActiveView = 'view-home';
     let viewHistoryStack = ['view-home']; // 💡 追加：画面の履歴を記憶する配列
     // 🌟 画面ごとのスクロール位置。「戻る」で戻った時に、見ていた位置へ戻すために覚えておく

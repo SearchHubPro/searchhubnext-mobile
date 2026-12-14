@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15j">
+  <meta name="sh-build" content="2026-12-15k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2343,10 +2343,13 @@
               </div>
             </div>
           </div>
-          <div class="chart-wrapper" style="${window.innerWidth < 768 ? `height:${window.__homeChartH || 120}px;` : ''}">
+          <div class="chart-wrapper" style="${window.innerWidth < 768 ? `height:${window.__homeChartH || Number(AppStorage.get('sh_home_chart_h', '')) || 120}px;` : ''}">
             <canvas id="mainChart"></canvas>
           </div>
         `;
+        // 🌟(15k)グラフを描く前に、その場で枠の高さを測って合わせる(画面に出る前に済むので、開き直した最初の1回も伸び縮みしない)
+        if (homeChartInstance) { homeChartInstance.destroy(); homeChartInstance = null; }
+        homeSizeCard();
         const ctx = document.getElementById('mainChart').getContext('2d');
         const days = Array.from({length: monthDataObj.bars.length}, (_, i) => i + 1);
         if (homeChartInstance) { homeChartInstance.destroy(); }
@@ -2404,6 +2407,7 @@
           if (!cw) { homeSizeMin(card, H); return; } // 読み込み中も枠の高さを保つ
           const nh = Math.max(90, cw.offsetHeight + (H - card.offsetHeight));
           window.__homeChartH = nh;
+          try { AppStorage.set('sh_home_chart_h', String(nh)); } catch (e) {}
           if (cw.offsetHeight !== nh) { cw.style.height = nh + 'px'; if (homeChartInstance) homeChartInstance.resize(); }
           // グラフを縮めた後に数pxずれることがあるので、もう1回だけ合わせ直す
           if (!homeSizeCard._again) { homeSizeCard._again = true; setTimeout(() => { homeSizeCard(); homeSizeCard._again = false; }, 250); }

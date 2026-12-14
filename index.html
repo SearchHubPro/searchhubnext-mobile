@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-14g">
+  <meta name="sh-build" content="2026-12-14h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1472,12 +1472,12 @@
       <h3 style="margin-bottom:12px;">⚙️ 設定</h3>
       <!-- 🌟(2026-12-13)設定のタブ。実行予約・進捗・実行ログはホームからここへ移した(押すと今までの画面を開く) -->
       <div style="display:flex; gap:4px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
-        <button type="button" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid #1a365d; background:transparent; font-size:12px; font-weight:bold; color:#1a365d; cursor:pointer;">⚙️ 基本</button>
-        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">⏰ 実行予約</button>
-        <button type="button" onclick="closeConfig(); openView('view-progress'); loadPatrolProgress();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📈 進捗</button>
-        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">📋 実行ログ</button>
+        <button type="button" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid #1a365d; background:transparent; font-weight:bold; color:#1a365d; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">⚙️</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">基本</span></button>
+        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">⏰</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">実行予約</span></button>
+        <button type="button" onclick="closeConfig(); openView('view-progress'); loadPatrolProgress();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">📈</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">進捗</span></button>
+        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">📋</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">実行ログ</span></button>
         <!-- 🌟(AI精査)NEXT・極の人と本人だけ出す -->
-        <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1; padding:8px 2px; border:none; border-bottom:3px solid transparent; background:transparent; font-size:12px; font-weight:bold; color:#718096; cursor:pointer;">🤖 AI精査</button>
+        <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:block; font-size:18px; line-height:1.2;">🤖</span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">AI精査</span></button>
       </div>
       <label style="color:#d9534f;">ライセンスキー(必須)</label>
       <input type="text" id="cfgSupabaseKey" placeholder="発行されたライセンスキーを貼り付け">
@@ -8191,10 +8191,10 @@ async function syncPatrolData() {
   </div>
   <script>
     const ALL_SCHEDULE_TASKS = [
-      { key: "research-1",        task_type: "research",               slot_no: 1, label: "🔍 自動リサーチ開始（セラーリスト挿入＋Keepa取得＋ヤフオク巡回）", defaultHour: 0,  defaultEnabled: true },
+      { key: "research-1",        task_type: "research",               slot_no: 1, label: "🔍 自動リサーチ開始", defaultHour: 0,  defaultEnabled: true },
       // 🌟(14g)セラーリスト挿入は自動リサーチ開始にまとめたので、予約の枠から外した
       // 🌟(14f)期限切れチェックは在庫データ更新にまとめたので、予約の枠から外した
-      { key: "update-1",         task_type: "update",                 slot_no: 1, label: "🔄 在庫データ更新(期限切れ・規制チェック込み)",                               defaultHour: 22, defaultEnabled: false },
+      { key: "update-1",         task_type: "update",                 slot_no: 1, label: "🔄 在庫データ更新",                               defaultHour: 22, defaultEnabled: false },
       // 🌟 検索URL同期(ウォッチャー/スナイパー)は毎日2時、巡回結果クリアは毎日4時で
       //    サーバー側に固定したので、画面からは消しました。
       //    「📊 仕入れ・販売同期」はSupabase化でデータが統合済みのため廃止しました。

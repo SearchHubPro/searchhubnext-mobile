@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15f">
+  <meta name="sh-build" content="2026-12-15g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2402,8 +2402,13 @@
           const nh = Math.max(90, cw.offsetHeight + (H - card.offsetHeight));
           cw.style.height = nh + 'px';
           if (homeChartInstance) homeChartInstance.resize();
+          // グラフを縮めた後に数pxずれることがあるので、もう1回だけ合わせ直す
+          if (!homeSizeCard._again) { homeSizeCard._again = true; setTimeout(() => { homeSizeCard(); homeSizeCard._again = false; }, 250); }
         } else {
-          card.style.minHeight = H + 'px';
+          // 枠の内側の余白・線の分を引いて、外から見た高さを概要とそろえる
+          const cs = getComputedStyle(card);
+          const extra = ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((a, k) => a + (parseFloat(cs[k]) || 0), 0);
+          card.style.minHeight = Math.max(0, H - extra) + 'px';
         }
       } catch (e) {}
     }

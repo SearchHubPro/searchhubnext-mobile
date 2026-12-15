@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z19">
+  <meta name="sh-build" content="2026-12-15z20">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -787,9 +787,10 @@
       <button type="button" onclick="shGuideToggle(this, 'mg')" style="width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #90cdf4; padding:9px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer; margin-bottom:6px;">このメニューの使い方を見る</button><div id="shGuide_mg" style="display:none; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;"></div>
       <div class="dashboard-grid">
         <button class="dash-btn" onclick="openView('view-ledger')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"></path><path d="M19 17v4H6.5"></path></svg>販売管理</button>
+        <!-- (15z20) 一括商品登録は販売管理の右(2番目)へ -->
+        <button class="dash-btn" onclick="openView('view-bulk-register')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 20h16"></path></svg>一括商品登録</button>
         <button class="dash-btn" onclick="openView('view-monthly-purchase')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>月別仕入情報</button>
         <button class="dash-btn" onclick="openView('view-monthly-sales')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5"></path><path d="M12 6.5V8"></path><path d="M12 16v1.5"></path></svg>月別販売情報</button>
-        <button class="dash-btn" onclick="openView('view-bulk-register')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 20h16"></path></svg>一括商品登録</button>
         
                 <button class="dash-btn" onclick="openView('view-expense'); loadExpenseListData();"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path></svg>経費一覧</button>
         <!-- 🌟(14i)情報設定は⚙️設定の「📒 帳簿」から開く -->
@@ -10137,7 +10138,7 @@ async function syncPatrolData() {
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>③月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>④一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには100円安く。最低価格より下げません)。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには100円安く。最低価格より下げません)。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],
@@ -10149,7 +10150,7 @@ async function syncPatrolData() {
       if (!box.dataset.built) {
         box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
             <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
-            <img src="images/guide/${img}.png?v=15z18" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
+            <img src="images/guide/${img}.png?v=15z20" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
           </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '')
           + `<a href="guide.html#${key === 'rs' || key === 'rc' ? 'researcher' : 'manager'}" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; padding:9px; border-radius:8px; background:#2b6cb0; color:#fff; font-weight:bold; font-size:12px; text-decoration:none;">詳しい使い方を見る(${key === 'rs' || key === 'rc' ? 'リサーチャー' : 'マネージャー'}編)</a>`;
         box.dataset.built = '1';

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z11">
+  <meta name="sh-build" content="2026-12-15z12">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4252,7 +4252,7 @@ async function syncPatrolData() {
             // 🌟(15z11)今のランキング(Keepaありは stats.current[3] と大カテゴリー、なしはAmazonの表示グループ)
             const curRankNum = noKeepa ? Number((p.__salesRank && p.__salesRank.rank) || 0) : ((p.stats && p.stats.current && p.stats.current[3] > 0) ? p.stats.current[3] : 0);
             const curRankCat = noKeepa ? String((p.__salesRank && p.__salesRank.title) || '') : String((p.categoryTree && p.categoryTree[0] && p.categoryTree[0].name) || '');
-            const rankLineHtml = `<div style="font-size:${'11px'}; color:#4a5568; font-weight:bold; margin:${'0 0 6px'};">ランキング ${curRankNum > 0 ? Number(curRankNum).toLocaleString() + '位' : '-'}${curRankNum > 0 && curRankCat ? '<span style="font-weight:normal; color:#718096;">(' + escapeHtml(curRankCat) + ')</span>' : ''}</div>`;
+            const rankLineHtml = `<div style="display:flex; flex-wrap:wrap; align-items:baseline; min-width:0; margin:0 0 6px; column-gap:4px; row-gap:1px;"><span style="font-size:11px; font-weight:bold; color:#666; white-space:nowrap;">ランキング:</span><span style="font-size:12px; font-weight:900; color:#000; white-space:nowrap;">${curRankNum > 0 ? Number(curRankNum).toLocaleString() + '位' : '-'}</span>${curRankNum > 0 && curRankCat ? '<span style="font-size:10px; color:#718096; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; min-width:0;">(' + escapeHtml(curRankCat) + ')</span>' : ''}</div>`;
             window.__dictNoticeKw = cameFromDict ? kw : "";
             resView.innerHTML = `
               <div class="card" style="display:flex; gap:12px; align-items:flex-start; margin-bottom:4px; padding-bottom:8px;">

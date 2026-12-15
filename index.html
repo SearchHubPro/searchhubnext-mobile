@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z6">
+  <meta name="sh-build" content="2026-12-15z7">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -631,6 +631,8 @@
       </div>
     </div>
     <div class="header-right">
+      <!-- 🌟(15z7)ウォッチャー・スナイパーのグラフのON/OFF(その画面の時だけ出す。ONの時は色が付く) -->
+      <button class="header-btn" id="hdrGraphBtn" style="display:none; border-radius:8px; width:36px; height:36px;" title="各商品にランキング付きのグラフを出します。新しく読む分は1枚1トークン" onclick="hdrGraphToggle()"><i class="fas fa-chart-line"></i></button>
       <!-- 🌟 巡回リストの一発解析から来た時だけ出る。押すとその出品ページが開く -->
       <a id="patrolLinkBtn" href="#" target="_blank" rel="noopener" style="display:none; align-items:center; justify-content:center; width:36px; height:36px; border-radius:8px; background:#e53e3e; color:#fff; text-decoration:none; font-size:16px;"><i class="fas fa-arrow-up-right-from-square"></i></a>
     </div>
@@ -1231,7 +1233,6 @@
         <button class="tab-btn" onclick="switchTab('sniper-paypay', this, 'view-sniper')">ヤフフリ<span class="tab-dot"></span></button>
         <button class="tab-btn" onclick="switchTab('sniper-offmall', this, 'view-sniper')">オフモ<span class="tab-dot"></span></button>
       </div>
-      <button id="sniperGraphBtn" onclick="toggleSniperGraphs()" title="各商品にランキング付きのグラフを出します。新しく読む分は1枚1トークン" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap;">📈 OFF</button>
       <button class="ai-out-toggle" data-scope="sniper" onclick="toggleAiOut()" style="display:none;">対象外</button>
       <button onclick="syncPatrolData()" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:13px; cursor:pointer;"><i class="fas fa-sync-alt"></i></button>
     </div>
@@ -1256,8 +1257,6 @@
         <button class="tab-btn" onclick="switchTab('watcher-aupay', this, 'view-watcher')">au PAY<span class="tab-dot"></span></button>
         <button class="tab-btn" onclick="switchTab('watcher-trefac', this, 'view-watcher')">トレファク<span class="tab-dot"></span></button>
       </div>
-      <!-- 🌟(15z6)ウォッチャーにもグラフのON/OFF(スナイパーとは別) -->
-      <button id="watcherGraphBtn" onclick="toggleWatcherGraphs()" title="各商品にランキング付きのグラフを出します。新しく読む分は1枚1トークン" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:12px; font-weight:bold; cursor:pointer; white-space:nowrap; flex-shrink:0;">📈 OFF</button>
       <button class="ai-out-toggle" data-scope="watcher" onclick="toggleAiOut()" style="display:none;">対象外</button>
       <button onclick="syncPatrolData()" style="background:#edf2f7; color:#4a5568; border:none; border-radius:6px; padding:8px 10px; font-size:13px; cursor:pointer; flex-shrink:0;"><i class="fas fa-sync-alt"></i></button>
     </div>
@@ -2898,6 +2897,7 @@
       
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
+      { const hg = document.getElementById('hdrGraphBtn'); if (hg) hg.style.display = (viewId === 'view-sniper' || viewId === 'view-watcher') ? 'flex' : 'none'; } // 🌟(15z7)グラフのボタンはこの2画面だけ
       if ((viewId === 'view-sniper' || viewId === 'view-watcher') && typeof loadSniperGraphs === 'function') setTimeout(() => loadSniperGraphs(viewId === 'view-watcher' ? 'watcher' : 'sniper'), 0);
       // 🌟(15y)リサーチの設定を開いた時、29€プランならおすすめ値の説明を出す
       if (viewId === 'view-researcher-settings') {
@@ -8676,14 +8676,19 @@ async function syncPatrolData() {
       loadSniperGraphs('watcher');
     }
     window.toggleWatcherGraphs = toggleWatcherGraphs;
+    function hdrGraphToggle() {
+      const w = document.getElementById('view-watcher');
+      if (w && w.classList.contains('active')) toggleWatcherGraphs(); else toggleSniperGraphs();
+    }
+    window.hdrGraphToggle = hdrGraphToggle;
     async function loadSniperGraphs(k) {
       k = (k === 'watcher') ? 'watcher' : 'sniper';
       const on = sniperGraphOn(k);
-      const btn = document.getElementById(k + 'GraphBtn');
-      if (btn) {
-        btn.textContent = on ? '📈 ON' : '📈 OFF';
-        btn.style.background = on ? '#319795' : '#edf2f7';
-        btn.style.color = on ? '#fff' : '#4a5568';
+      // 🌟(15z7)ボタンはヘッダーの右端。今開いている画面の分だけ色を変える
+      const hb = document.getElementById('hdrGraphBtn');
+      if (hb && document.getElementById('view-' + k) && document.getElementById('view-' + k).classList.contains('active')) {
+        hb.style.background = on ? '#319795' : 'transparent';
+        hb.style.color = on ? '#fff' : '';
       }
       const slots = document.querySelectorAll('#view-' + k + ' .sniper-graph');
       if (!on) { slots.forEach(el => { el.style.display = 'none'; }); return; }

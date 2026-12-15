@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z13">
+  <meta name="sh-build" content="2026-12-15z14">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4287,9 +4287,7 @@ async function syncPatrolData() {
                   </div>
                 </div>
               </div>
-              <div style="font-size: 10px; color: #718096; text-align: right; margin-bottom: 6px; padding-right: 4px;">
-                ${noKeepa ? '※Amazonの今の情報だけを出しています。Keepaに入ると、相場・鉄板値・売れ行きも出ます' : '※Keepaの情報を元に表示しています'}
-              </div>
+              ${noKeepa ? '<div style="font-size: 10px; color: #718096; text-align: right; margin-bottom: 6px; padding-right: 4px;">※Amazonの今の情報だけを出しています。Keepaに入ると、相場・鉄板値・売れ行きも出ます</div>' : '<div style="height:6px;"></div>'}
               <div class="market-price-container" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
                 ${noKeepa ? `<div class="market-price-card" style="background:#f7fafc; border:1px solid #e2e8f0; padding:8px 4px; border-radius:8px; text-align:center;">
                   <div style="font-size:10px; color:#4a5568; font-weight:bold; margin-bottom:2px;">ランキング</div>

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z14">
+  <meta name="sh-build" content="2026-12-15z15">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2988,6 +2988,7 @@
       }
       // 👇 追加：仕入れリスト画面を開いた時に自動ロードする
       if (viewId === 'view-purchase-list') {
+        try { window.shNextNudge && window.shNextNudge(); } catch(e) {}
         if (globalPurchaseListData.length === 0) loadPurchaseListData(); else renderPurchaseList();
       }
       // 👇 追加：どっちの月別画面を開いてもデータをロードする
@@ -10314,6 +10315,49 @@ async function syncPatrolData() {
 <script>
 // (15z13) 折りたたみの見出しに、入力済みの値を小さく出す
 window.rsMoreSumUpd = function(){ const g=id=>Math.max(0, Number((document.getElementById(id)||{}).value)||0); const out=[]; const e=g('ePrice'), u=g('rsUsedP'), d=g('rsDisc'), p=g('ptPct'); if(e) out.push('送料'+e.toLocaleString()); if(u) out.push('使用P'+u.toLocaleString()); if(d) out.push('値引'+d.toLocaleString()); if(p) out.push('P'+p+'%'); const el=document.getElementById('rsMoreSum'); if(el) el.textContent=out.join('・'); };
+</script>
+<script>
+// (15z15) ライトの人だけ:仕入れリストを20回開くごと、かつ前回から7日以上空いた時に、NEXTの案内を出す
+(function(){
+  const LP_URL = 'https://searchhubpro.github.io/searchhubnext-lp/#price';
+  const KN = 'sh_pl_open_n', KA = 'sh_pl_nudge_at', EVERY = 20, GAP = 7 * 24 * 60 * 60 * 1000;
+  const ls = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k, v); } catch(e) {} } };
+  async function planNow(){
+    if (window.__shPlanOverride) return window.__shPlanOverride; // テスト用
+    try { const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) })).json(); return (j && j.plan) || ''; } catch(e) { return ''; }
+  }
+  window.closeNextNudge = function(){ const el = document.getElementById('next-nudge-modal'); if (el) el.style.display = 'none'; };
+  window.openNextNudgeLp = function(){ window.closeNextNudge(); window.open(LP_URL, '_blank', 'noopener'); };
+  window.showNextNudge = function(){
+    let el = document.getElementById('next-nudge-modal');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'next-nudge-modal';
+      el.style.cssText = 'display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:10000; justify-content:center; align-items:center;';
+      el.addEventListener('click', e => { if (e.target === el) window.closeNextNudge(); });
+      el.innerHTML =
+        '<div style="background:#fff; border-radius:14px; padding:24px 20px 18px; width:88%; max-width:340px; box-shadow:0 8px 24px rgba(0,0,0,0.25); text-align:center;">' +
+          '<div style="font-size:34px; margin-bottom:8px;">\u{1F440}</div>' +
+          '<div style="font-size:16px; font-weight:bold; color:#1a365d; margin-bottom:10px;">10サイト、毎回開くの大変じゃないですか？</div>' +
+          '<div style="font-size:12px; color:#4a5568; line-height:1.8; margin-bottom:14px; text-align:left;">NEXTプランなら、仕入れリストの商品を<b>10サイトで自動で見張って</b>、狙いの値段で出たら<b>すぐ通知</b>します。<br>ボタンを押して探す手間がなくなります。</div>' +
+          '<div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:8px; font-size:11px; color:#0369a1; margin-bottom:16px; line-height:1.6;">メルカリ・PayPayフリマ・ヤフオク・ラクマ・セカスト ほか<br>24時間 自動で巡回</div>' +
+          '<button onclick="openNextNudgeLp()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#0e7490; color:#fff; font-weight:bold; font-size:14px; margin-bottom:8px; cursor:pointer;">NEXTについて詳しく見る</button>' +
+          '<button onclick="closeNextNudge()" style="width:100%; padding:10px; border:1px solid #cbd5e0; border-radius:8px; background:#fff; color:#4a5568; font-size:13px; cursor:pointer;">閉じる</button>' +
+        '</div>';
+      document.body.appendChild(el);
+    }
+    el.style.display = 'flex';
+  };
+  window.shNextNudge = async function(){
+    const n = (parseInt(ls.get(KN)) || 0) + 1; ls.set(KN, String(n));
+    if (n % EVERY !== 0) return;
+    const last = Number(ls.get(KA)) || 0;
+    if (Date.now() - last < GAP) return;
+    if (await planNow() !== 'lite') return;
+    ls.set(KA, String(Date.now()));
+    window.showNextNudge();
+  };
+})();
 </script>
 </body>
 </html>

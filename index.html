@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z12">
+  <meta name="sh-build" content="2026-12-15z13">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -247,6 +247,10 @@
     .calc-box { background: #333333; color: #fff; padding: 16px; border-radius: 12px; font-size: 14px; font-weight: bold; margin-bottom: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
     .calc-row { margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
     .calc-row input { width: 120px; text-align: right; font-size: 14px; font-weight: bold; border-radius: 4px; border: none; padding: 4px 8px; color: #000; background: white; outline: none; }
+
+    /* (15z13) Amazonリサーチの 送料・ポイント・値引き 折りたたみ */
+    #rsMore > summary::-webkit-details-marker { display:none; }
+    #rsMore[open] .rsMoreArrow { transform: rotate(90deg); }
     
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .btn-link { display: flex; justify-content: center; align-items: center; color: #fff; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 14px; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -4318,11 +4322,16 @@ async function syncPatrolData() {
                   <button id="rsShipMFN" onclick="rsSetShip('MFN')" style="${rsShipBtnStyle(window.RS_SHIP === 'MFN')}">自己発送</button>
                 </div>
                 <div class="calc-row"><span>仕入れ値</span><input type="number" id="bPrice" value="${patrolOrigin && patrolOrigin.price > 0 ? patrolOrigin.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
-                <div class="calc-row"><span>経費/送料</span><input type="number" id="ePrice" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
+                <details id="rsMore" style="margin:0 0 12px;">
+                  <summary style="cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; padding:6px 8px; border:1px solid #555; border-radius:6px; font-size:12px; font-weight:bold; color:#ddd;"><span class="rsMoreArrow" style="display:inline-block; transition:transform .15s;">▶</span><span>送料・ポイント・値引き</span><span id="rsMoreSum" style="margin-left:auto; font-size:11px; font-weight:normal; color:#fbbf24; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;"></span></summary>
+                  <div style="padding-top:10px;">
+                  <div class="calc-row"><span>経費/送料</span><input type="number" id="ePrice" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <!-- 🌟(15v)仕入れで使ったポイント・値引き(UMシートの 使用Ｐ・値引き)。原価から引く -->
                 <div class="calc-row"><span>使用ポイント</span><input type="number" id="rsUsedP" min="0" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>値引き</span><input type="number" id="rsDisc" min="0" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>販売ポイント(%)</span><input type="number" id="ptPct" min="0" max="50" value="${Math.max(0, Math.min(50, Number(AppStorage.get('sh_rs_pts', '0')) || 0))}"></div>
+                  </div>
+                </details>
                 <div class="calc-row"><span>販売価格</span><input type="number" id="sPrice" value="${noKeepa ? (bbUsedPrice > 0 ? bbUsedPrice : minUsed) : (realUsed > 0 ? realUsed : (minUsed > 0 ? minUsed : avgUsed))}"></div>
                 <div style="border-top:1px solid #555; margin:12px 0 8px 0; padding-top:8px; font-size:12px; color:#aaa;">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>販売手数料 (${referralFeePercent}%)</span><span id="resComm">--</span></div>
@@ -4343,6 +4352,7 @@ async function syncPatrolData() {
               </div>`;
               
             const updateCalc = function() {
+              try { window.rsMoreSumUpd && window.rsMoreSumUpd(); } catch(e) {}
               const sPrice = parseInt(document.getElementById('sPrice').value) || 0;
               const bPrice = parseInt(document.getElementById('bPrice').value) || 0;
               const ePrice = parseInt(document.getElementById('ePrice').value) || 0;
@@ -4376,6 +4386,7 @@ async function syncPatrolData() {
               document.getElementById('resProfit').style.color = profit >= 0 ? '#48bb78' : '#e53e3e';
             };
             ['sPrice', 'bPrice', 'ePrice', 'ptPct', 'rsUsedP', 'rsDisc'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('input', updateCalc); });
+            try { window.rsMoreSumUpd && window.rsMoreSumUpd(); } catch(e) {}
             window.__rsUpdateCalc = updateCalc;
             loadSelfShipFeeOnce();
             updateCalc();
@@ -10301,6 +10312,10 @@ async function syncPatrolData() {
       try { new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style'] }); } catch (e) {}
       soon();
     })();
+</script>
+<script>
+// (15z13) 折りたたみの見出しに、入力済みの値を小さく出す
+window.rsMoreSumUpd = function(){ const g=id=>Math.max(0, Number((document.getElementById(id)||{}).value)||0); const out=[]; const e=g('ePrice'), u=g('rsUsedP'), d=g('rsDisc'), p=g('ptPct'); if(e) out.push('送料'+e.toLocaleString()); if(u) out.push('使用P'+u.toLocaleString()); if(d) out.push('値引'+d.toLocaleString()); if(p) out.push('P'+p+'%'); const el=document.getElementById('rsMoreSum'); if(el) el.textContent=out.join('・'); };
 </script>
 </body>
 </html>

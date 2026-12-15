@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z16">
+  <meta name="sh-build" content="2026-12-15z17">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10085,7 +10085,7 @@ async function syncPatrolData() {
         if (document.visibilityState !== 'visible') return;
         if (typeof currentActiveView === 'undefined' || currentActiveView !== 'view-researcher') return;
         const rc = document.getElementById('resCount');
-        if (!rc || !String(rc.innerText || '').startsWith('')) return;
+        if (!rc || !String(rc.innerText || '').trim().startsWith('処理中')) return; // (15z17)⌛を外した時に条件が空になり、精査中も読み直していた
         if (typeof loadResearcherData === 'function') loadResearcherData();
       } catch (e) {}
     }, 60000);

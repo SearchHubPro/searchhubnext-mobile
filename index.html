@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z9">
+  <meta name="sh-build" content="2026-12-15z10">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -8968,6 +8968,7 @@ async function syncPatrolData() {
     //   ここで選べばKeepaの検索(10トークン)は要らず、商品データの3トークンだけで済む。
     //   この中に無ければ、Keepaで検索し直す道も残してある。
     function dictPickerHtml(cands, kw) {
+      const noKeepaP = !AppStorage.get("sh_keepa", ""); // 🌟(15z9)Keepaなしの人にはトークンの話とKeepa検索を出さない
       let rows = "";
       for (const c of cands) {
         const name = c.title || c.model || c.asin;
@@ -8982,11 +8983,11 @@ async function syncPatrolData() {
       }
       return '<div class="card" style="text-align:left;">'
         + '<div style="font-size:14px; font-weight:bold; color:#2d3748; margin-bottom:4px;">この型番は商品が1つに決まりませんでした</div>'
-        + '<div style="font-size:12px; color:#718096; margin-bottom:12px;">色ちがい・個数ちがいでASINが分かれています。選べば<b>3トークン</b>で解析します。</div>'
+        + '<div style="font-size:12px; color:#718096; margin-bottom:12px;">色ちがい・個数ちがいでASINが分かれています。' + (noKeepaP ? '選ぶと解析します。' : '選べば<b>3トークン</b>で解析します。') + '</div>'
         + rows
-        + '<div style="margin-top:10px; text-align:center;">'
+        + (noKeepaP ? '' : '<div style="margin-top:10px; text-align:center;">'
           + '<button onclick="forceKeepaSearch()" style="background:#4a5568; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">この中に無い（Keepaで検索・10トークン）</button>'
-        + '</div>'
+        + '</div>')
       + '</div>';
     }
 

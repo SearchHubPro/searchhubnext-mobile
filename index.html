@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15t">
+  <meta name="sh-build" content="2026-12-15u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -959,23 +959,7 @@
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">カード支払い設定（最大5枠）</div>
           <div id="info-cards-container" style="display:flex; flex-direction:column; gap:12px;"></div>
         </div>
-        <details style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
-          <summary style="cursor:pointer; font-size:13px; font-weight:bold; color:#4a5568;">詳しい設定(ふだんは初期値のままでOK)</summary>
-        <div style="margin-top:12px;">
-          <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:6px;">低トークンモード</div>
-          <select id="info-low-token-scope" style="width:100%; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;">
-            <option value="off">使わない（どちらも普通に取りにいく）</option>
-            <option value="price">価格改定だけ軽くする</option>
-            <option value="research">Amazonリサーチだけ軽くする</option>
-            <option value="both">両方軽くする</option>
-          </select>
-          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">
-            <b>価格改定だけ</b>…出品中の一覧だけを作り、値段とライバル情報は取りに行きません。値段を確かめたい商品は、価格改定の画面で1件ずつ「詳細確認」を押してください。<br>
-            <b>Amazonリサーチだけ</b>…1商品あたり<b>3トークン→1トークン</b>になります。ランク・SR/SSR・値動き・鉄板値はそのまま出ます。出なくなるのは<b>buybox平均とカート価格</b>の2つだけです。<br>
-            <span style="color:#975a16;">Keepaの29€プランは1時間に60トークンまでです。3のままだと1時間に20商品で打ち止めになります。</span>
-          </div>
-        </div>
-        </details>
+        <!-- 🌟(15u)低トークンモードは⚙️設定の「Keepaのプラン」へ移した -->
         <button onclick="saveInfoSettingsView()" style="width:100%; padding:14px; border:none; border-radius:8px; background:#1a365d; color:#fff; font-weight:bold; font-size:14px; cursor:pointer;">この内容で保存</button>
       </div>
     </div>
@@ -988,15 +972,16 @@
         <!-- 🌟【修正】1回の操作で2つのタブを開くと、スマホでは2つ目が
              ブロックされて開かない(ポップアップ扱いになるため)。
              ボタンを2つに分けて、押した数だけ開くようにした。 -->
+        <!-- 🌟(15u)API前提:注文・支払はAmazon連携で自動で入るので、レポートの取り込みは隠す(戻す時は下の3つの display:none を外す) -->
         <a href="https://sellercentral.amazon.co.jp/order-reports-and-feeds/reports/allOrders#" target="_blank" rel="noopener"
-           style="background:#4a5568; color:white; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center;">
+           style="display:none; background:#4a5568; color:white; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center;">
           <i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> 注文レポート(TXT)
         </a>
         <a href="https://sellercentral.amazon.co.jp/payments/reports-repository/ref=xx_rrepo_dnav_xx" target="_blank" rel="noopener"
-           style="background:#4a5568; color:white; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center;">
+           style="display:none; background:#4a5568; color:white; text-decoration:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center;">
           <i class="fas fa-external-link-alt" style="margin-right: 4px;"></i> 支払レポート(CSV)
         </a>
-        <label id="mini-drop-zone" style="background:#f8fafc; border: 2px dashed #cbd5e0; color:#4a5568; padding:4px 10px; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer; display:flex; align-items:center; transition: all 0.2s;" 
+        <label id="mini-drop-zone" style="display:none; background:#f8fafc; border: 2px dashed #cbd5e0; color:#4a5568; padding:4px 10px; border-radius:6px; font-size:10px; font-weight:bold; cursor:pointer; display:flex; align-items:center; transition: all 0.2s;" 
                ondragover="handleDragOverMini(event)" 
                ondragleave="handleDragLeaveMini(event)" 
                ondrop="handleDropMini(event)">
@@ -1598,15 +1583,25 @@
       </div>
     </div>
   </div>
+  <!-- 🌟(15u)API前提:Amazon連携していない人には、これを出して設定以外を使えなくする(設定のモーダルはこの上に出る) -->
+  <div id="shAmazonGate" style="display:none; position:fixed; inset:0; z-index:950; background:#E6E9ED; align-items:center; justify-content:center; padding:20px; box-sizing:border-box;">
+    <div style="background:#fff; border-radius:14px; padding:22px 18px; max-width:340px; width:100%; text-align:center;">
+      <div style="font-size:16px; font-weight:bold; color:#1F2937; margin-bottom:10px;">Amazonとの連携が必要です</div>
+      <div style="font-size:12px; color:#4B5563; line-height:1.8; text-align:left; margin-bottom:16px;">SearchHub NEXTは、Amazonのセラーアカウントと連携して使います。連携すると、出品中の商品・注文・お金の動きをAmazonから直接読み込み、価格改定や出品もアプリからできるようになります。</div>
+      <button type="button" onclick="shAmazonConnect()" style="width:100%; background:#007A8A; color:#fff; border:none; padding:12px; border-radius:10px; font-size:14px; font-weight:bold; cursor:pointer;">Amazonと連携する</button>
+      <button type="button" onclick="openConfig()" style="width:100%; margin-top:8px; background:#fff; color:#374151; border:1px solid #D1D5DB; padding:11px; border-radius:10px; font-size:13px; font-weight:bold; cursor:pointer;">設定を開く</button>
+    </div>
+  </div>
   <div id="configModal" class="modal">
     <div class="modal-content">
       <h3 style="margin-bottom:12px;">設定</h3>
       <div class="sh-guide-ui" style="background:#f0fff4; border:1px solid #9ae6b4; border-radius:8px; padding:8px 10px; margin-bottom:10px; font-size:11px; color:#276749; line-height:1.8;">
         <b>はじめての方へ</b>(この順に設定すると迷いません)<br>
-        <span style="white-space:nowrap;">① 下のキーを入れて「設定を保存」</span> →
-        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">② リサーチ</a> →
-        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">③ 帳簿</a> →
-        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">④ 予約</a>
+        <a href="#" onclick="shAmazonConnect(); return false;" style="color:#2b6cb0; font-weight:bold;">① Amazonと連携</a> →
+        <span style="white-space:nowrap;">② 下のキーとプランを入れて「設定を保存」</span> →
+        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">③ リサーチ</a> →
+        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">④ 帳簿</a> →
+        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">⑤ 予約</a>
       </div>
       <!-- 🌟(14i)設定の入口はここ1つ。リサーチャー設定・情報設定もここから開く。進捗は実行ログの画面から -->
       <div style="display:flex; gap:2px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
@@ -1618,12 +1613,30 @@
         <!-- 🌟(AI精査)NEXT・極の人と本人だけ出す -->
         <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><path d="M9 14h.01"></path><path d="M15 14h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">AI精査</span></button>
       </div>
+      <!-- 🌟(15u)API前提:Amazonと連携して使う。審査が通るまでは押しても案内だけ(SPAPI_CONNECT_URL が空の間) -->
+      <div id="cfgAmazonBox" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:10px;">
+        <div style="min-width:0;">
+          <div style="font-size:13px; font-weight:bold; color:#2d3748;">Amazon連携</div>
+          <div id="cfgAmazonState" style="font-size:11px; color:#718096;">確認中…</div>
+        </div>
+        <button type="button" id="cfgAmazonBtn" onclick="shAmazonConnect()" style="flex-shrink:0; background:#007A8A; color:#fff; border:none; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:bold; cursor:pointer;">Amazonと連携する</button>
+      </div>
       <label style="color:#d9534f;">ライセンスキー(必須)</label>
       <input type="text" id="cfgSupabaseKey" placeholder="発行されたライセンスキーを貼り付け">
       <label style="color:#d9534f;">Keepa APIキー(必須)</label>
       <input type="text" id="cfgKeepa" placeholder="あなたのKeepaAPIキー">
-      <label id="cfgSellerLabel" style="color:#d9534f;">AmazonセラーID(必須)</label>
-      <input type="text" id="cfgSellerId" placeholder="A1234567890XYZなど">
+      <!-- 🌟(15u)Keepaのプラン。49€=今まで通り / 29€=リサーチを軽くする(1商品1トークン・自動リサーチ1回500件まで) -->
+      <label for="cfgKeepaPlan">Keepaのプラン</label>
+      <select id="cfgKeepaPlan" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box;">
+        <option value="49">49€プラン(1時間に1200トークン)</option>
+        <option value="29">29€プラン(1時間に60トークン)</option>
+      </select>
+      <div style="font-size:11px; color:#718096; margin-top:4px; line-height:1.6;">
+        Keepaで契約しているプランを選んでください。<b>29€プラン</b>にすると、Amazonリサーチは1商品1トークンになり、buybox平均だけ出なくなります(鉄板値・ドロップ回数・SR/SSR・カート価格は出ます)。自動リサーチは1回500件までで、残りは調べずに外します。在庫データ更新が22時のままなら17時に変わります。
+      </div>
+      <!-- 🌟(15u)セラーIDはAmazon連携で自動で入るので、表示だけ -->
+      <label id="cfgSellerLabel" style="color:#4a5568;">AmazonセラーID(Amazon連携で自動で入ります)</label>
+      <input type="text" id="cfgSellerId" placeholder="連携すると自動で入ります" readonly style="background:#edf2f7; color:#4a5568;">
       <label>検索ボタンの行き先</label>
       <select id="cfgSearchEngine" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box;">
         <option value="google">Google</option>
@@ -3054,7 +3067,7 @@
       document.getElementById('headerTitle').innerText = 'SearchHub NEXT';
       const urlSniper = AppStorage.get("sh_sniper_url", ""); const url10 = AppStorage.get("sh_tensite_url", "");
       
-      if(urlSniper || url10) { fetchDashboardData(); }
+      if(urlSniper || url10) { fetchDashboardData(); shAmazonGateCheck(); }
       // 🌟 お知らせは起動時にも必ず取る(下の定期取得は5分後が1回目のため)
       loadOwnInventoryBackground(); // 👈 💡 これを追加！起動時に裏で在庫を取得！
       loadNotices(); // 🌟 お知らせ枠(システムの判定＋運営からのお知らせ)
@@ -3377,23 +3390,17 @@ async function syncPatrolData() {
               }
             }
           } catch (e) {}
-          // 🌟 SP-APIの人はセラーIDを自動で取っているので、入力欄ではなく表示だけにする(Keepaの人は今まで通り必須)
+          // 🌟(15u)API前提:セラーIDはAmazon連携で自動で入るので表示だけ。プランとAmazon連携の状態もここで出す
+          window.__cfgPlanLoaded = false;
           try {
-            const lab = document.getElementById("cfgSellerLabel");
             const inp = document.getElementById("cfgSellerId");
             const r2 = await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "getSettings" }) });
             const j2 = await r2.json();
             const st2 = (j2 && j2.success && j2.settings) || {};
-            if (st2.spapiEnabled) {
-              if (st2.sellerId) inp.value = st2.sellerId;
-              inp.readOnly = true;
-              inp.style.background = "#edf2f7"; inp.style.color = "#4a5568";
-              lab.style.color = "#4a5568";
-              lab.innerText = "AmazonセラーID(SP-APIで自動取得済み)";
-            } else {
-              inp.readOnly = false; inp.style.background = ""; inp.style.color = "";
-              lab.style.color = "#d9534f"; lab.innerText = "AmazonセラーID(必須)";
-            }
+            if (st2.sellerId) inp.value = st2.sellerId;
+            shAmazonStateShow(j2 && j2.success ? !!st2.spapiEnabled : null);
+            const pl = document.getElementById("cfgKeepaPlan");
+            if (pl && (st2.keepaPlan === "29" || st2.keepaPlan === "49")) { pl.value = st2.keepaPlan; window.__cfgPlanLoaded = st2.keepaPlan; }
           } catch (e) {}
         }
         // 🌟【古い版が出たら自動で読み込み直す】
@@ -3442,6 +3449,40 @@ async function syncPatrolData() {
           if (cb) cb.checked = on;
         })();
         function closeConfig() { document.getElementById("configModal").style.display = "none"; }
+
+        // =========================================================
+        // 🌟(15u)API前提:Amazon連携
+        //   SPAPI_CONNECT_URL … 審査が通ったら、Amazonの連携ページ(承認の入口)のURLをここに入れる。
+        //                        空の間は、押しても「審査が終わり次第」の案内だけ出す。
+        //   shAmazonGateCheck … 連携していない人には、設定以外を使えない案内画面を出す。
+        //                        通信に失敗した時やライセンスが無い時は出さない(閉じ込めないため)。
+        //   戻す時:shAmazonGateCheck の中身を return; だけにする。
+        // =========================================================
+        const SPAPI_CONNECT_URL = "";
+        function shAmazonConnect() {
+          if (window.SH_SPAPI_ON === true) { alert("Amazonとはもう連携しています。"); return; }
+          if (SPAPI_CONNECT_URL) { location.href = SPAPI_CONNECT_URL; return; }
+          alert("Amazonとの連携は、Amazonの審査が終わり次第、ここからできるようになります。\nもうしばらくお待ちください。");
+        }
+        function shAmazonStateShow(on) {
+          const st = document.getElementById("cfgAmazonState"), bt = document.getElementById("cfgAmazonBtn");
+          if (!st) return;
+          if (on === true) { st.innerText = "連携しています"; st.style.color = "#007A8A"; if (bt) bt.style.display = "none"; }
+          else if (on === false) { st.innerText = "まだ連携していません"; st.style.color = "#B91C1C"; if (bt) bt.style.display = ""; }
+          else { st.innerText = "確かめられませんでした"; st.style.color = "#718096"; if (bt) bt.style.display = ""; }
+        }
+        async function shAmazonGateCheck() {
+          try {
+            const r = await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "getSettings" }) });
+            const j = await r.json();
+            if (!j || !j.success) return;
+            const on = !!(j.settings && j.settings.spapiEnabled);
+            window.SH_SPAPI_ON = on;
+            const g = document.getElementById("shAmazonGate");
+            if (g) g.style.display = on ? "none" : "flex";
+          } catch (e) {}
+        }
+        window.shAmazonConnect = shAmazonConnect; window.shAmazonGateCheck = shAmazonGateCheck;
         
         // 🌟 全ユーザー共通のマネージャーAPI URL(コードに固定埋め込み、購入者は入力不要)
         const MANAGER_API_URL = "https://ihsjwsdwjuapfdhtocmq.supabase.co/functions/v1/manager";
@@ -3467,14 +3508,20 @@ async function syncPatrolData() {
               //   黙っていると「保存したのに古いKeepaキーで動く」ことになる。
               const putRes = await fetchWithAuth(settingsUrl, {
                 method: "PUT",
-                body: JSON.stringify({ keepa_api_key: keepaKey, seller_id: sellerId })
+                body: JSON.stringify({ keepa_api_key: keepaKey }) // 🌟(15u)セラーIDはAmazon連携で自動で入るので送らない
               });
               let putOk = putRes && putRes.ok;
               try { const pj = await putRes.json(); if (pj && pj.success === false) putOk = false; } catch (e2) {}
               if (!putOk) alert("この端末には保存しましたが、サーバーへの保存に失敗しました。\nライセンスキーが正しいか確かめて、もう一度保存してください。\n（夜の自動処理は、前のKeepaキーのまま動きます）");
             }
+            // 🌟(15u)Keepaのプラン。読み込めた時だけ送る(読めずに初期表示のまま送って上書きしないため)
+            const plSel = document.getElementById("cfgKeepaPlan");
+            if (plSel && window.__cfgPlanLoaded && plSel.value !== window.__cfgPlanLoaded) {
+              await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "saveSettings", settings: { keepaPlan: plSel.value } }) });
+              window.__cfgPlanLoaded = plSel.value;
+            }
           } catch (e) { alert("この端末には保存しましたが、サーバーに届きませんでした。\n電波の良い所で、もう一度保存してください。"); }
-          closeConfig(); syncPatrolData(); fetchDashboardData();
+          closeConfig(); syncPatrolData(); fetchDashboardData(); shAmazonGateCheck();
         }
         
         // 🚀 ステップ②: グラフの左右スワイプ対応版 setupSwipe & swipeToTab
@@ -8139,8 +8186,6 @@ async function syncPatrolData() {
           document.getElementById('info-cond-d').value = data.conditions.d || "";
           document.getElementById('info-cond-e').value = data.conditions.e || "";
           document.getElementById('info-cond-f').value = data.conditions.f || "";
-          const ltEl = document.getElementById('info-low-token-scope');
-          if (ltEl) ltEl.value = data.lowTokenScope || (data.lowTokenMode === true ? 'price' : 'off');
           const ssEl = document.getElementById('info-self-ship-fee');
           if (ssEl) ssEl.value = (data.selfShipFee === null || data.selfShipFee === undefined) ? '' : data.selfShipFee;
           if (data.cards && data.cards.length > 0) {
@@ -8201,7 +8246,6 @@ async function syncPatrolData() {
           body: JSON.stringify({ 
             command: 'saveInfoSettings',
             ssUrl: ssUrl,
-            lowTokenScope: (document.getElementById('info-low-token-scope') || {}).value || 'off',
             selfShipFee: ((v) => { window.SELF_SHIP_FEE = Number(v) || 0; return v; })((document.getElementById('info-self-ship-fee') || {}).value ?? ''),
             suppliers: document.getElementById('info-suppliers').value,
             condC: document.getElementById('info-cond-c').value,
@@ -9940,7 +9984,6 @@ async function syncPatrolData() {
         ['lg2', '<b>コンディション別の説明テンプレ</b>:販売管理でコンディションを選ぶと、ここの文が商品説明に自動で入ります。出品のたびに打たなくて済みます。'],
         ['lg3', '<b>自己発送の送料目安</b>:自己発送の商品の利益を計算するときに、FBA手数料の代わりにこの送料を引きます(価格改定・Amazonリサーチ)。空欄なら「別途送料」と出します。'],
         ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
-        ['lg5', '<b>低トークンモード</b>:Keepaの29€プランなど、トークンが少ない人向けです。ふだんは「使わない」のままで大丈夫です。'],
       ],
       mg: [
         ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。<br><b>②月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>③月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>④一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。'],

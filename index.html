@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z21">
+  <meta name="sh-build" content="2026-12-15z23">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1941,18 +1941,19 @@
       const on = !!(document.getElementById('fl_on_' + uid) || {}).checked;
       const minV = (document.getElementById('fl_min_' + uid) || {}).value || '';
       const maxV = (document.getElementById('fl_max_' + uid) || {}).value || '';
+      const gapV = (document.getElementById('fl_gap_' + uid) || {}).value || ''; // (15z22)上のコンディションとの差
       try {
-        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV }) })).json();
+        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV, betterGap: gapV }) })).json();
         if (!j || !j.success) {
           // 🌟(15z3)保存できなかった時は、触った欄を前の値に戻す
           if (el && el.tagName === 'INPUT' && el.type === 'number') el.value = el.dataset.prev || '';
           if (el && el.type === 'checkbox') el.checked = !el.checked;
           alert((j && j.message) || '保存できませんでした'); return;
         }
-        ['fl_min_', 'fl_max_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
+        ['fl_min_', 'fl_max_', 'fl_gap_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
         { const m = document.getElementById('fl_msg_' + uid); if (m) { m.innerText = el && el.type === 'checkbox' ? (on ? '自動追従をオンにしました' : '自動追従をオフにしました') : '保存しました'; setTimeout(() => { m.innerText = ''; }, 2000); } }
         const it = (globalInventoryData || []).find(x => String(x.id) === String(id));
-        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; }
+        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; it.followGap = Number(gapV) > 0 ? Math.round(Number(gapV)) : null; }
         const countEl = document.getElementById('inventoryCount');
         if (countEl) countEl.innerText = countEl.innerText.replace(/ ・自動追従中 \d+件$/, '') + (() => { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; return fc > 0 ? ` ・自動追従中 ${fc}件` : ''; })();
 
@@ -2301,11 +2302,12 @@
       const mine = yen(self) || Number(item.price || 0);
       const myRank = shCondRank(item.condition);
       if (!(mine > 0) || !myRank) return false;
+      const gapOf = Number(item.followGap) > 0 ? Number(item.followGap) : CART_SUSPECT_GAP; // (15z22)商品ごとの差より近ければ怪しい
       return rv.some(t => {
         const s = String(t);
         if (s.includes('★自分★') || !s.includes('(FBA)')) return false;
         const p = yen(s);
-        return p > 0 && p <= mine + CART_SUSPECT_GAP && shCondRank(s.split(/[(:]/)[0]) > myRank;
+        return p > 0 && p < mine + gapOf && shCondRank(s.split(/[(:]/)[0]) > myRank;
       });
     }
     function isCartLostItem(item) {
@@ -4786,7 +4788,7 @@ async function syncPatrolData() {
           const st = 'color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px; cursor:pointer;';
           let h = '';
           if (a.cartLost) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#c53030; ${st}">カート取られ</span>`;
-          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが+500円以内にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
+          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが近い値段(差の設定より近い)にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
           if (a.cheaper) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#dd6b20; ${st}">最安負け(${a.cheaper}人)</span>`;
           return h;
         }
@@ -4902,6 +4904,7 @@ async function syncPatrolData() {
                   <div><div style="font-size:10px; color:#718096;">最低価格(空欄=自動)</div><input type="number" id="fl_min_${uniqueId}" value="${item.followMin || ''}" data-prev="${item.followMin || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="自動 ¥${Number(item.followMinAuto || 0).toLocaleString()}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                   <div><div style="font-size:10px; color:#718096;">上限(空欄=販売予定)</div><input type="number" id="fl_max_${uniqueId}" value="${item.followMax || ''}" data-prev="${item.followMax || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="${item.followMaxAuto ? '販売予定 ¥' + Number(item.followMaxAuto).toLocaleString() : '販売予定なし'}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 </div>
+                <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">上のコンディションとの差(円・空欄=全体 500円)</div><input type="number" id="fl_gap_${uniqueId}" value="${item.followGap || ''}" data-prev="${item.followGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="全体 500円" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}
               </div>` : ''}
@@ -10166,7 +10169,7 @@ async function syncPatrolData() {
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。最低価格より下げません)。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。この差は商品ごとに変えられます。最低価格より下げません)。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],
@@ -10397,6 +10400,56 @@ window.rsMoreSumUpd = function(){ const g=id=>Math.max(0, Number((document.getEl
     ls.set(KA, String(Date.now()));
     window.showNextNudge();
   };
+})();
+</script>
+<script>
+// (15z23)【お知らせ帯】Supabaseが止まっていても出せるよう、お知らせは GitHub Pages の notice.json に置く(スマホ・PC共通)。
+//   id・level(info/warn)・text・from/until(ISO・空なら期限なし)。閉じたidは覚えて出さない。開いた時と10分ごとに読む。
+//   もう1つ:サーバー(Edge Functions)への呼び出しが200以外・通信失敗なら赤帯で知らせ、次に通れば消す。
+(function(){
+  const NOTICE_URL = '/searchhubnext-mobile/notice.json';
+  const ls = { get(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }, set(k,v){ try { localStorage.setItem(k, v); } catch(e) {} } };
+  function bandHost(){
+    let h = document.getElementById('shBandHost');
+    if (!h) { const w = document.querySelector('.header-wrapper'); h = document.createElement('div'); h.id = 'shBandHost'; (w || document.body).appendChild(h); }
+    return h;
+  }
+  function setBand(key, html, bg, fg, closable, onClose){
+    const host = bandHost(); let el = document.getElementById('shBand_' + key);
+    if (!html) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'shBand_' + key; host.appendChild(el); }
+    el.style.cssText = 'display:flex; align-items:flex-start; gap:8px; padding:8px 12px; font-size:12px; font-weight:bold; line-height:1.5; background:' + bg + '; color:' + fg + '; border-bottom:1px solid rgba(0,0,0,0.08);';
+    el.innerHTML = '<div style="flex:1; min-width:0;">' + html + '</div>' + (closable ? '<button type="button" aria-label="閉じる" style="border:none; background:transparent; color:' + fg + '; font-size:16px; line-height:1; cursor:pointer; padding:0 2px;">✕</button>' : '');
+    if (closable) el.querySelector('button').onclick = function(){ try { onClose && onClose(); } catch(e) {} el.remove(); };
+  }
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function loadNotice(){
+    try {
+      const r = await fetch(NOTICE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const n = await r.json();
+      const now = Date.now();
+      const from = n.from ? Date.parse(n.from) : 0, until = n.until ? Date.parse(n.until) : 0;
+      const show = n && n.text && n.id && (!from || now >= from) && (!until || now <= until) && ls.get('sh_notice_closed') !== String(n.id);
+      if (!show) { setBand('notice', ''); return; }
+      const warn = n.level === 'warn';
+      setBand('notice', (warn ? '⚠️ ' : '📢 ') + esc(n.text).replace(/\n/g, '<br>'), warn ? '#fff4e5' : '#fffbea', warn ? '#9c4221' : '#744210', true, () => ls.set('sh_notice_closed', String(n.id)));
+    } catch(e) {}
+  }
+  window.shNoticeReload = loadNotice;
+  window.shConnState = function(ok){
+    setBand('conn', ok ? '' : '⛔ サーバーに接続できません。メンテナンスまたは障害の可能性があります。しばらくしてからお試しください', '#fff5f5', '#c53030', false);
+  };
+  if (typeof fetchWithAuth === 'function') {
+    const _fwa = fetchWithAuth;
+    fetchWithAuth = function(url, options){
+      const isSrv = /\/functions\/v1\//.test(String(url || ''));
+      return _fwa(url, options).then(function(res){ if (isSrv) window.shConnState(res && res.status === 200); return res; },
+        function(err){ if (isSrv) window.shConnState(false); throw err; });
+    };
+  }
+  loadNotice();
+  setInterval(loadNotice, 10 * 60 * 1000);
 })();
 </script>
 </body>

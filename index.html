@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z10">
+  <meta name="sh-build" content="2026-12-15z11">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4249,6 +4249,10 @@ async function syncPatrolData() {
             }
             // 💡 店舗モバイル版と同じ、コンパクトな1行レイアウト
             window.tmpSizeTier = sizeTier;
+            // 🌟(15z11)今のランキング(Keepaありは stats.current[3] と大カテゴリー、なしはAmazonの表示グループ)
+            const curRankNum = noKeepa ? Number((p.__salesRank && p.__salesRank.rank) || 0) : ((p.stats && p.stats.current && p.stats.current[3] > 0) ? p.stats.current[3] : 0);
+            const curRankCat = noKeepa ? String((p.__salesRank && p.__salesRank.title) || '') : String((p.categoryTree && p.categoryTree[0] && p.categoryTree[0].name) || '');
+            const rankLineHtml = `<div style="font-size:${'11px'}; color:#4a5568; font-weight:bold; margin:${'0 0 6px'};">ランキング ${curRankNum > 0 ? Number(curRankNum).toLocaleString() + '位' : '-'}${curRankNum > 0 && curRankCat ? '<span style="font-weight:normal; color:#718096;">(' + escapeHtml(curRankCat) + ')</span>' : ''}</div>`;
             window.__dictNoticeKw = cameFromDict ? kw : "";
             resView.innerHTML = `
               <div class="card" style="display:flex; gap:12px; align-items:flex-start; margin-bottom:4px; padding-bottom:8px;">
@@ -4260,8 +4264,9 @@ async function syncPatrolData() {
                     <span style="background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:bold;">${asin}</span>
                     <i class="far fa-copy text-gray-400 text-[12px] ml-1" id="copyIcon"></i>
                   </div>
+                  ${rankLineHtml}
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-                    ${noKeepa ? (p.__salesRank && p.__salesRank.rank ? `<span class="badge" style="border:1px solid #6B7280; color:#374151; padding:3px 8px;">ランキング ${Number(p.__salesRank.rank).toLocaleString()}位</span>` : '') : `<span class="badge" style="border:1px solid ${rColor}; color:${rColor}; padding:3px 8px;">${rankLabel}ランク</span>`}
+                    ${noKeepa ? '' : `<span class="badge" style="border:1px solid ${rColor}; color:${rColor}; padding:3px 8px;">${rankLabel}ランク</span>`}
                     <span class="badge" style="background:${sizeTier==='大型'?'#e53e3e':'#07A27B'}; color:white; padding:3px 8px;">${sizeTier}</span>
                     <a href="https://sellercentral.amazon.co.jp/product-search/search?q=${asin}" target="_blank" onclick="return rsRestrict('${asin}', this)" style="background:#e53e3e; color:#fff; text-decoration:none; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.15);">規制確認</a><span id="rsRestrictRes" style="font-size:11px; font-weight:bold;"></span>
                     <button onclick="openView('view-history'); document.getElementById('historyAsin').value='${asin}'; searchHistory();" style="background:#4285f4; color:white; border:none; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:10px; margin-left:4px; cursor:pointer;"><i class="fas fa-history"></i> 販売履歴リサーチ</button>

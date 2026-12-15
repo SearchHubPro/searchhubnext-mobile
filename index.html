@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z25">
+  <meta name="sh-build" content="2026-12-16a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1351,12 +1351,9 @@
         
         <div style="display:flex; gap:8px;">
           <button id="keepaBtn" onclick="updateKeepaInventory()" style="background:#07A27B; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer; transition:0.2s;">
-            <i class="fas fa-cloud-download-alt"></i> 在庫更新
+            在庫更新
           </button>
-          
-          <button onclick="loadInventoryPrice()" style="background:#1a365d; color:white; border:none; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:bold;">
-            <i class="fas fa-sync-alt"></i> 更新
-          </button>
+          <!-- (16a) 「更新」は消した(在庫更新と重なるため) -->
         </div>
       </div>
       <input type="text" id="price-search-kw" class="search-bar-only" placeholder="ASINや商品名で一発検索..." oninput="invCurrentPage=1; renderInventoryList();">
@@ -4900,8 +4897,8 @@ async function syncPatrolData() {
                 </div>
               </div>
               <!-- 🌟(15z2)反映ボタンと自動追従はたためる。カート取られのみの時は開いたまま -->
-              ${window.INV_SPAPI ? `<details ${window.PRICE_CART_ONLY ? 'open' : ''} style="margin-top:8px;"><summary style="cursor:pointer; font-size:12px; font-weight:bold; color:#4a5568; padding:6px 2px;">操作を開く${item.autoFollow ? ' <span style="background:#e6f4f1; color:#007A8A; border:1px solid #9fd5cc; padding:1px 6px; border-radius:4px; font-size:10px; margin-left:6px;">自動追従中</span>' : ''}</summary>` : ''}
               ${window.INV_SPAPI ? `<button onclick="spapiSetPriceFromCard('${item.id}','${uniqueId}',this)" style="width:100%; margin-top:8px; padding:8px; border:none; border-radius:6px; background:#2b6cb0; color:#fff; font-size:12px; font-weight:bold; cursor:pointer;">この値段でAmazonに反映</button>` : ''}
+              ${window.INV_SPAPI ? `<details ${window.PRICE_CART_ONLY ? 'open' : ''} style="margin-top:8px;"><summary style="cursor:pointer; font-size:12px; font-weight:bold; color:#4a5568; padding:6px 2px;">操作を開く${item.autoFollow ? ' <span style="background:#e6f4f1; color:#007A8A; border:1px solid #9fd5cc; padding:1px 6px; border-radius:4px; font-size:10px; margin-left:6px;">自動追従中</span>' : ''}</summary>` : ''}
               ${(window.INV_SPAPI && !item.selfShip) ? `<div style="margin-top:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">
                 <label style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:bold; color:#2d3748; cursor:pointer;">価格の自動追従<input type="checkbox" id="fl_on_${uniqueId}" ${item.autoFollow ? 'checked' : ''} onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" style="width:18px; height:18px; margin:0;"></label>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">

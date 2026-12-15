@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z20">
+  <meta name="sh-build" content="2026-12-15z21">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2282,9 +2282,35 @@
     // 🌟(13m)カートを取られている件数(価格改定の一覧から数えたもの)をバッジとお知らせに出す。0件なら両方消す
     // 🌟(13q)価格改定の「🛒 カート取られのみ」。カートを持っている出品があり、それが自分ではない商品(ホームのバッジと同じ決め方)
     window.PRICE_CART_ONLY = false;
+    // 🌟(15z21)【カート怪しい】APIは「カートは自分」と言っていても、自分より上のコンディションのFBAの相手が
+    //   自分の値段+500円以内にいると、実際は相手がカートを取っていることが多い。「カート取られ」と同じに数える。
+    const CART_SUSPECT_GAP = 500;
+    function shCondRank(label) {
+      const s = String(label || '');
+      if (s.includes('ほぼ新品')) return 4;
+      if (s.includes('非常に良い')) return 3;
+      if (s.includes('良い')) return 2;
+      if (s.includes('可') || s.includes('許容')) return 1;
+      return 0;
+    }
+    function isCartSuspect(item) {
+      const rv = Array.isArray(item && item.rivals) ? item.rivals : [];
+      const self = rv.find(t => String(t).includes('★自分★'));
+      if (!self || !String(self).startsWith('🛒')) return false;
+      const yen = (t) => { const m = String(t).match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; };
+      const mine = yen(self) || Number(item.price || 0);
+      const myRank = shCondRank(item.condition);
+      if (!(mine > 0) || !myRank) return false;
+      return rv.some(t => {
+        const s = String(t);
+        if (s.includes('★自分★') || !s.includes('(FBA)')) return false;
+        const p = yen(s);
+        return p > 0 && p <= mine + CART_SUSPECT_GAP && shCondRank(s.split(/[(:]/)[0]) > myRank;
+      });
+    }
     function isCartLostItem(item) {
       const rv = Array.isArray(item && item.rivals) ? item.rivals : [];
-      return rv.some(t => String(t).startsWith('🛒') && !String(t).includes('★自分★'));
+      return rv.some(t => String(t).startsWith('🛒') && !String(t).includes('★自分★')) || isCartSuspect(item);
     }
     function priceCartOnlyBtnUpdate() {
       const b = document.getElementById('priceCartOnlyBtn'); if (!b) return;
@@ -4749,16 +4775,18 @@ async function syncPatrolData() {
             const v = yen(str);
             if (mine > 0 && v > 0 && v < mine) cheaper++;
           });
-          return { cartLost, cheaper };
+          const suspect = !cartLost && isCartSuspect(item);
+          return { cartLost, cheaper, suspect };
         }
         function priceAlertBadges(item, uniqueId) {
           if (item.notFetched) return '';
           const a = priceAlertInfo(item);
-          if (!a.cartLost && !a.cheaper) return '';
+          if (!a.cartLost && !a.cheaper && !a.suspect) return '';
           PRICE_ALERT_RIVALS[uniqueId] = item;
           const st = 'color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px; cursor:pointer;';
           let h = '';
           if (a.cartLost) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#c53030; ${st}">カート取られ</span>`;
+          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが+500円以内にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
           if (a.cheaper) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#dd6b20; ${st}">最安負け(${a.cheaper}人)</span>`;
           return h;
         }
@@ -10138,7 +10166,7 @@ async function syncPatrolData() {
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには100円安く。最低価格より下げません)。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。最低価格より下げません)。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],

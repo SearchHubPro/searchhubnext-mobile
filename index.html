@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z18">
+  <meta name="sh-build" content="2026-12-15z19">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5187,6 +5187,12 @@ async function syncPatrolData() {
           };
         }
         // 夜のヤフオク確認で数えた落札の件数。まだ数えていない行は「未確認」と出す。
+        // (15z19) 30日間のドロップ数。保存前に入った商品は「-」
+        function drops30Label(item) {
+          const v = item ? item.drops30 : null;
+          if (v === null || v === undefined || v === '' || isNaN(Number(v))) return '<span style="color:#a0aec0;">-</span>';
+          return `<span style="color:#2d3748; font-weight:900;">${Number(v)}回</span>`;
+        }
         function marketCountLabel(item) {
           const raw = (item && item.marketCount !== undefined) ? item.marketCount : null;
           if (raw === null || raw === "" || isNaN(Number(raw))) {
@@ -5318,7 +5324,11 @@ async function syncPatrolData() {
                   ${imgHtml}
                   <div style="flex:1; min-width:0;">
                     <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4; margin-bottom:4px; word-break:break-all;">${escapeHtml(item.title)}</div>
-                    <span class="badge" style="background:${sizeColor}; color:white; padding:3px 8px; font-size:9px;">${escapeHtml(sizeTier)}</span>
+                    <!-- (15z19) ヤフオク落札は「標準」の札の右に -->
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <span class="badge" style="background:${sizeColor}; color:white; padding:3px 8px; font-size:9px;">${escapeHtml(sizeTier)}</span>
+                      <span style="font-size:11px; font-weight:bold; color:#4a5568;">ヤフオク落札: ${marketCountLabel(item)}</span>
+                    </div>
                   </div>
                 </div>
                 
@@ -5338,8 +5348,9 @@ async function syncPatrolData() {
                     <span>出品者(中古): ${offersLabel(item.usedOffers)}</span>
                     <span>値動き: ${trendCell(item)}</span>
                   </div>
-                  <div style="font-size:11px; font-weight:bold; color:#4a5568; margin-top:4px;">
-                    ヤフオク落札(仕入値以下): ${marketCountLabel(item)}
+                  <!-- (15z19) 30日間のドロップ数(値動きの真下・右寄せ) -->
+                  <div style="display:flex; justify-content:flex-end; font-size:11px; font-weight:bold; color:#4a5568; margin-top:4px;">
+                    <span style="white-space:nowrap;">ドロップ(30日): ${drops30Label(item)}</span>
                   </div>
                 </div>
 

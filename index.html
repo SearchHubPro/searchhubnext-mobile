@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z23">
+  <meta name="sh-build" content="2026-12-15z24">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4886,9 +4886,13 @@ async function syncPatrolData() {
                     <input type="number" id="sim_price_${uniqueId}" value="${item.price > 0 ? item.price : ''}" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'" oninput="calcSimProfit('${uniqueId}', ${item.cost}, ${item.fbaFee}, ${item.feePercent || 10}, '${item.shipFeeEst ? '送料目安' : 'FBA'}')" style="width:80px; text-align:right; padding:6px; border:1px solid #cbd5e0; border-radius:4px; font-size:15px; font-weight:900; color:#1a365d; outline:none;">${window.INV_SPAPI ? `<span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:6px;">P</span><input type="number" id="sim_pts_${uniqueId}" min="0" max="50" value="${Number(item.pointsPct) || 0}" title="ポイント率(%)" oninput="document.getElementById('sim_price_${uniqueId}').dispatchEvent(new Event('input'))" style="width:40px; text-align:right; padding:6px 4px; border:1px solid #cbd5e0; border-radius:4px; font-size:13px; font-weight:bold; color:#6b46c1; outline:none; margin-left:2px;"><span style="font-size:10px; font-weight:bold; color:#4a5568; margin-left:1px;">%</span>` : ''}
                   </div>
                 </div>
-                <div id="sim_comm_${uniqueId}" style="display:flex; justify-content:space-between; font-size:10px; color:#718096; margin-bottom:8px;">
+                <!-- (15z24) 右に、仕入れの時に登録した販売予定価格(初期値)。今の値段との乖離を見るため -->
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:8px;">
+                <div id="sim_comm_${uniqueId}" style="display:flex; justify-content:space-between; font-size:10px; color:#718096;">
                   <span>仕入: ¥${Number(item.cost).toLocaleString()}</span>
                   <span>手数料: ¥${Math.floor(Number(item.price || 0) * (Number(item.feePercent || 10) / 100)).toLocaleString()} / ${item.shipFeeEst ? '送料目安' : 'FBA'}: ¥${Number(item.fbaFee).toLocaleString()}</span>
+                </div>
+                <div style="font-size:11px; font-weight:bold; color:#4a5568; white-space:nowrap;">初期値: ${Number(item.followMaxAuto) > 0 ? '¥' + Number(item.followMaxAuto).toLocaleString() : '-'}</div>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px dashed #cbd5e0; padding-top:8px;">
                   <span style="font-size:11px; font-weight:bold; color:#4a5568;">手残り利益:</span>

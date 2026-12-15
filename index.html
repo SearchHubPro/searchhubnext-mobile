@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z2">
+  <meta name="sh-build" content="2026-12-15z3">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1939,13 +1939,19 @@
       const maxV = (document.getElementById('fl_max_' + uid) || {}).value || '';
       try {
         const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV }) })).json();
-        if (!j || !j.success) { alert((j && j.message) || '保存できませんでした'); return; }
+        if (!j || !j.success) {
+          // 🌟(15z3)保存できなかった時は、触った欄を前の値に戻す
+          if (el && el.tagName === 'INPUT' && el.type === 'number') el.value = el.dataset.prev || '';
+          if (el && el.type === 'checkbox') el.checked = !el.checked;
+          alert((j && j.message) || '保存できませんでした'); return;
+        }
+        ['fl_min_', 'fl_max_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
+        { const m = document.getElementById('fl_msg_' + uid); if (m) { m.innerText = el && el.type === 'checkbox' ? (on ? '自動追従をオンにしました' : '自動追従をオフにしました') : '保存しました'; setTimeout(() => { m.innerText = ''; }, 2000); } }
         const it = (globalInventoryData || []).find(x => String(x.id) === String(id));
         if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; }
         const countEl = document.getElementById('inventoryCount');
         if (countEl) countEl.innerText = countEl.innerText.replace(/ ・自動追従中 \d+件$/, '') + (() => { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; return fc > 0 ? ` ・自動追従中 ${fc}件` : ''; })();
-        if (el && el.tagName === 'BUTTON') { const t = el.innerText; el.innerText = '保存しました'; setTimeout(() => { el.innerText = t; }, 1500); }
-        else if (j.message) alert(j.message);
+
       } catch (e) { alert('通信エラーで保存できませんでした'); }
     }
     window.saveFollowSettings = saveFollowSettings;
@@ -4842,10 +4848,10 @@ async function syncPatrolData() {
               ${(window.INV_SPAPI && !item.selfShip) ? `<div style="margin-top:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">
                 <label style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:bold; color:#2d3748; cursor:pointer;">価格の自動追従<input type="checkbox" id="fl_on_${uniqueId}" ${item.autoFollow ? 'checked' : ''} onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" style="width:18px; height:18px; margin:0;"></label>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
-                  <div><div style="font-size:10px; color:#718096;">最低価格(空欄=自動)</div><input type="number" id="fl_min_${uniqueId}" value="${item.followMin || ''}" placeholder="自動 ¥${Number(item.followMinAuto || 0).toLocaleString()}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
-                  <div><div style="font-size:10px; color:#718096;">上限(空欄=販売予定)</div><input type="number" id="fl_max_${uniqueId}" value="${item.followMax || ''}" placeholder="${item.followMaxAuto ? '販売予定 ¥' + Number(item.followMaxAuto).toLocaleString() : '販売予定なし'}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
+                  <div><div style="font-size:10px; color:#718096;">最低価格(空欄=自動)</div><input type="number" id="fl_min_${uniqueId}" value="${item.followMin || ''}" data-prev="${item.followMin || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="自動 ¥${Number(item.followMinAuto || 0).toLocaleString()}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
+                  <div><div style="font-size:10px; color:#718096;">上限(空欄=販売予定)</div><input type="number" id="fl_max_${uniqueId}" value="${item.followMax || ''}" data-prev="${item.followMax || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="${item.followMaxAuto ? '販売予定 ¥' + Number(item.followMaxAuto).toLocaleString() : '販売予定なし'}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 </div>
-                <button onclick="saveFollowSettings('${item.id}','${uniqueId}',this)" style="width:100%; margin-top:6px; padding:6px; border:1px solid #D1D5DB; border-radius:6px; background:#fff; color:#374151; font-size:11px; font-weight:bold; cursor:pointer;">最低価格・上限を保存</button>
+                <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}
               </div>` : ''}
               ${window.INV_SPAPI ? `</details>` : ''}

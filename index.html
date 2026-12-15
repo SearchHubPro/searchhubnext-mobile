@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z8">
+  <meta name="sh-build" content="2026-12-15z9">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3981,7 +3981,8 @@ async function syncPatrolData() {
           const resView = document.getElementById("amazonResult"); 
           const apiKey = AppStorage.get("sh_keepa", "");
           if (!kw) return alert("キーワードかASINを入力してください！"); 
-          if (!apiKey) { openConfig(); return alert("⚙️設定からKeepaAPIキーを入力してください！"); }
+          // 🌟(15z9)Keepaなしでも、Amazon連携していれば今の数字だけで調べられる
+          if (!apiKey && window.SH_SPAPI_ON !== true) { openConfig(); return alert("⚙️設定からKeepaAPIキーを入力してください！"); }
           
           hideDictSuggest();
           resView.innerHTML = '<div class="loading-spinner">Keepa APIと高速通信・解析中...</div>';
@@ -4017,6 +4018,7 @@ async function syncPatrolData() {
               throw new Error(keepaEmptyMessage(prodJson));
             }
             const p = prodJson.products[0];
+            const noKeepa = prodJson.__noKeepa === true || p.__noKeepa === true; // 🌟(15z9)Keepaなし(Amazonの今の数字だけ)
             const productTitle = p.title || fallbackTitle || '不明'; const modelNum = p.model || '不明';
             window.tmpTitle = productTitle;
             window.tmpModel = modelNum;
@@ -4259,7 +4261,7 @@ async function syncPatrolData() {
                     <i class="far fa-copy text-gray-400 text-[12px] ml-1" id="copyIcon"></i>
                   </div>
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-                    <span class="badge" style="border:1px solid ${rColor}; color:${rColor}; padding:3px 8px;">${rankLabel}ランク</span>
+                    ${noKeepa ? (p.__salesRank && p.__salesRank.rank ? `<span class="badge" style="border:1px solid #6B7280; color:#374151; padding:3px 8px;">ランキング ${Number(p.__salesRank.rank).toLocaleString()}位</span>` : '') : `<span class="badge" style="border:1px solid ${rColor}; color:${rColor}; padding:3px 8px;">${rankLabel}ランク</span>`}
                     <span class="badge" style="background:${sizeTier==='大型'?'#e53e3e':'#07A27B'}; color:white; padding:3px 8px;">${sizeTier}</span>
                     <a href="https://sellercentral.amazon.co.jp/product-search/search?q=${asin}" target="_blank" onclick="return rsRestrict('${asin}', this)" style="background:#e53e3e; color:#fff; text-decoration:none; padding:3px 8px; border-radius:4px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.15);">規制確認</a><span id="rsRestrictRes" style="font-size:11px; font-weight:bold;"></span>
                     <button onclick="openView('view-history'); document.getElementById('historyAsin').value='${asin}'; searchHistory();" style="background:#4285f4; color:white; border:none; padding:3px 8px; border-radius:4px; font-weight:bold; font-size:10px; margin-left:4px; cursor:pointer;"><i class="fas fa-history"></i> 販売履歴リサーチ</button>
@@ -4277,16 +4279,20 @@ async function syncPatrolData() {
                 </div>
               </div>
               <div style="font-size: 10px; color: #718096; text-align: right; margin-bottom: 6px; padding-right: 4px;">
-                ※Keepaの情報を元に表示しています
+                ${noKeepa ? '※Amazonの今の情報だけを出しています。Keepaに入ると、相場・鉄板値・売れ行きも出ます' : '※Keepaの情報を元に表示しています'}
               </div>
               <div class="market-price-container" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
-                <div class="market-price-card" style="background:#ebf8ff; border:1px solid #bee3f8; padding:8px 4px; border-radius:8px; text-align:center;">
+                ${noKeepa ? `<div class="market-price-card" style="background:#f7fafc; border:1px solid #e2e8f0; padding:8px 4px; border-radius:8px; text-align:center;">
+                  <div style="font-size:10px; color:#4a5568; font-weight:bold; margin-bottom:2px;">ランキング</div>
+                  <div style="font-size:13px; font-weight:bold; color:#2d3748;">${p.__salesRank && p.__salesRank.rank ? Number(p.__salesRank.rank).toLocaleString() + '位' : '-'}</div>
+                  <div style="font-size:9px; color:#718096; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${p.__salesRank && p.__salesRank.title ? escapeHtml(p.__salesRank.title) : ''}</div>
+                </div>` : `<div class="market-price-card" style="background:#ebf8ff; border:1px solid #bee3f8; padding:8px 4px; border-radius:8px; text-align:center;">
                   <div style="font-size:10px; color:#2b6cb0; font-weight:bold; margin-bottom:2px;">buybox平均</div>
                   <div style="font-size:13px; font-weight:bold; color:#2c5282;">${realUsed > 0 ? '¥' + realUsed.toLocaleString() : '<span style="color:#a0aec0;">-</span>'}</div>
                   <div style="font-size:9px; color:#718096;">90日平均 ¥${avgUsed > 0 ? avgUsed.toLocaleString() : '0'}</div>
                   <!-- 🌟 30日平均と比べた値動き。↗上がり ↘下がり →横ばい(±3%) -->
                   <div style="font-size:10px; margin-top:2px;">${trendBadge(trendNow)}</div>
-                </div>
+                </div>`}
                 <div class="market-price-card" style="background:#fff5f5; border:1px solid #fed7d7; padding:8px 4px; border-radius:8px; text-align:center;">
                   <div style="font-size:10px; color:#c53030; font-weight:bold; margin-bottom:2px;">中古最安</div>
                   <div style="font-size:13px; font-weight:bold; color:#9b2c2c;">¥${minUsed > 0 ? minUsed.toLocaleString() : '0'}</div>
@@ -4298,8 +4304,8 @@ async function syncPatrolData() {
                 </div>
               </div>
 
-              ${solidBand(solidNow)}
-              ${dropsBand(drops, drops30)}
+              ${noKeepa ? '' : solidBand(solidNow)}
+              ${noKeepa ? '' : dropsBand(drops, drops30)}
 
               <div class="calc-box">
                 <div style="display:flex; gap:6px; margin-bottom:10px;">
@@ -4312,7 +4318,7 @@ async function syncPatrolData() {
                 <div class="calc-row"><span>使用ポイント</span><input type="number" id="rsUsedP" min="0" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>値引き</span><input type="number" id="rsDisc" min="0" placeholder="0" onfocus="this.placeholder=''" onblur="this.placeholder='0'"></div>
                 <div class="calc-row"><span>販売ポイント(%)</span><input type="number" id="ptPct" min="0" max="50" value="${Math.max(0, Math.min(50, Number(AppStorage.get('sh_rs_pts', '0')) || 0))}"></div>
-                <div class="calc-row"><span>販売価格</span><input type="number" id="sPrice" value="${realUsed > 0 ? realUsed : (minUsed > 0 ? minUsed : avgUsed)}"></div>
+                <div class="calc-row"><span>販売価格</span><input type="number" id="sPrice" value="${noKeepa ? (bbUsedPrice > 0 ? bbUsedPrice : minUsed) : (realUsed > 0 ? realUsed : (minUsed > 0 ? minUsed : avgUsed))}"></div>
                 <div style="border-top:1px solid #555; margin:12px 0 8px 0; padding-top:8px; font-size:12px; color:#aaa;">
                   <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>販売手数料 (${referralFeePercent}%)</span><span id="resComm">--</span></div>
                   <div style="display:flex; justify-content:space-between;"><span id="resFeeLabel">FBA手数料</span><span id="resFba">-¥${fbaFee.toLocaleString()}</span></div>
@@ -4373,7 +4379,7 @@ async function syncPatrolData() {
             if (cameFromDict) showDictNotice(kw);
             
             // 🚀 解析成功時に履歴に保存！
-    saveAmazonHistory({ kw: asin, title: productTitle, img: imageUrl, rank: rank, rColor: rColor, used: usedOffers });
+    saveAmazonHistory({ kw: asin, title: productTitle, img: imageUrl, rank: noKeepa ? '-' : rank, rColor: noKeepa ? '#808080' : rColor, used: usedOffers });
           } catch (err) {
             // 🌟 サーバーが理由を返している時は、それをそのまま出す。
             //   「型番と一致する商品がありません」のような、次にどうしたらいいかが

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-15z3">
+  <meta name="sh-build" content="2026-12-15z4">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1637,13 +1637,11 @@
       <label style="color:#d9534f;">Keepa APIキー(必須)</label>
       <input type="text" id="cfgKeepa" placeholder="あなたのKeepaAPIキー">
       <!-- 🌟(15u)Keepaのプラン。49€=今まで通り / 29€=リサーチを軽くする(1商品1トークン・自動リサーチ1回500件まで) -->
-      <label for="cfgKeepaPlan">Keepaのプラン</label>
-      <select id="cfgKeepaPlan" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:14px; background:#fff; box-sizing:border-box;">
-        <option value="49">49€プラン(1時間に1200トークン)</option>
-        <option value="29">29€プラン(1時間に60トークン)</option>
-      </select>
+      <!-- 🌟(15z4)Keepaのプランは自動で判定(Keepaに1分あたりの回復量を聞く。トークンは使わない) -->
+      <label>Keepaのプラン</label>
+      <div id="cfgKeepaPlanView" style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; font-weight:bold; color:#2d3748; background:#f7fafc;">確認中…</div>
       <div style="font-size:11px; color:#718096; margin-top:4px; line-height:1.6;">
-        Keepaで契約しているプランを選んでください。<b>29€プラン</b>にすると、Amazonリサーチは1商品1トークンになり、buybox平均だけ出なくなります(鉄板値・ドロップ回数・SR/SSR・カート価格は出ます)。自動リサーチは1回500件までで、残りは調べずに外します。在庫データ更新が22時のままなら17時に変わります。
+        Keepaのキーから、契約しているプランを自動で見分けます。<b>29€プラン</b>(1時間60トークン)の時は、Amazonリサーチは1商品1トークン(buybox平均だけ出ません)、自動リサーチは1回500件まで、在庫データ更新は17時になります。
       </div>
       <!-- 🌟(15u)セラーIDはAmazon連携で自動で入るので、表示だけ -->
       <label id="cfgSellerLabel" style="color:#4a5568;">AmazonセラーID(Amazon連携で自動で入ります)</label>
@@ -3454,8 +3452,7 @@ async function syncPatrolData() {
             const st2 = (j2 && j2.success && j2.settings) || {};
             if (st2.sellerId) inp.value = st2.sellerId;
             shAmazonStateShow(j2 && j2.success ? !!st2.spapiEnabled : null);
-            const pl = document.getElementById("cfgKeepaPlan");
-            if (pl && (st2.keepaPlan === "29" || st2.keepaPlan === "49")) { pl.value = st2.keepaPlan; window.__cfgPlanLoaded = st2.keepaPlan; }
+            shKeepaPlanShow(j2 && j2.success ? st2.keepaPlan : null);
           } catch (e) {}
         }
         // 🌟【古い版が出たら自動で読み込み直す】
@@ -3519,6 +3516,10 @@ async function syncPatrolData() {
           if (SPAPI_CONNECT_URL) { location.href = SPAPI_CONNECT_URL; return; }
           alert("Amazonとの連携は、Amazonの審査が終わり次第、ここからできるようになります。\nもうしばらくお待ちください。");
         }
+        function shKeepaPlanShow(pl) {
+          const el = document.getElementById("cfgKeepaPlanView"); if (!el) return;
+          el.innerText = pl === "29" ? "29€プラン(1時間60トークン)" : (pl === "49" ? "49€以上のプラン(1時間1200トークン以上)" : "確かめられませんでした");
+        }
         function shAmazonStateShow(on) {
           const st = document.getElementById("cfgAmazonState"), bt = document.getElementById("cfgAmazonBtn");
           if (!st) return;
@@ -3569,13 +3570,11 @@ async function syncPatrolData() {
               try { const pj = await putRes.json(); if (pj && pj.success === false) putOk = false; } catch (e2) {}
               if (!putOk) alert("この端末には保存しましたが、サーバーへの保存に失敗しました。\nライセンスキーが正しいか確かめて、もう一度保存してください。\n（夜の自動処理は、前のKeepaキーのまま動きます）");
             }
-            // 🌟(15u)Keepaのプラン。読み込めた時だけ送る(読めずに初期表示のまま送って上書きしないため)
-            const plSel = document.getElementById("cfgKeepaPlan");
-            if (plSel && window.__cfgPlanLoaded && plSel.value !== window.__cfgPlanLoaded) {
-              const pr = await (await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "saveSettings", settings: { keepaPlan: plSel.value } }) })).json().catch(() => null);
-              window.__cfgPlanLoaded = plSel.value;
-              if (pr && pr.message) alert(pr.message); // 🌟(15y)29€/49€に合わせて変えた値を知らせる
-            }
+            // 🌟(15z4)Keepaのプランを自動で判定して合わせる。変わった時だけ知らせる
+            try {
+              const dj = await (await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "detectKeepaPlan" }) })).json();
+              if (dj && dj.success && dj.changed && dj.message) alert(dj.message);
+            } catch (e3) {}
           } catch (e) { alert("この端末には保存しましたが、サーバーに届きませんでした。\n電波の良い所で、もう一度保存してください。"); }
           closeConfig(); syncPatrolData(); fetchDashboardData(); shAmazonGateCheck();
         }

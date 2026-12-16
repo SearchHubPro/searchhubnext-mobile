@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16t">
+  <meta name="sh-build" content="2026-12-16u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10557,6 +10557,7 @@ function ibModal(html) {
 function ibCloseModal() { const ov = document.getElementById('ibModal'); if (ov) ov.remove(); }
 const IB_BTN = (bg, fg) => `padding:10px 14px; border:none; border-radius:8px; background:${bg}; color:${fg}; font-weight:bold; font-size:13px; cursor:pointer;`;
 const IB_INP = 'width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; box-sizing:border-box; text-align:right;';
+const IB_PREP_OPTS = [['NONE','梱包不要'],['FRAGILE','割れ物(プチプチ)'],['LIQUID','液体(袋入れ)'],['GRANULAR','粒状・粉(袋入れ)'],['TEXTILE','布製品(袋入れ)'],['BABY','ベビー用品(袋入れ)'],['SHARP','鋭利な物(プチプチ)'],['ADULT','アダルト(黒い袋)'],['SMALL','小さい物(袋入れ)'],['SET','セット商品(シール)'],['PERFORATED','ミシン目のある包装(袋入れ)'],['HANGER','ハンガーにかける衣類']];
 function ibLastBox() { try { return JSON.parse(AppStorage.get('sh_ib_lastbox', '') || 'null') || { l: '', w: '', h: '', kg: '' }; } catch (e) { return { l: '', w: '', h: '', kg: '' }; } }
 
 // ① 選ぶ・箱を入れる
@@ -10569,7 +10570,8 @@ function ibOpen() {
     <label style="display:flex; gap:8px; align-items:center; padding:8px 4px; border-bottom:1px solid #edf2f7; cursor:pointer;">
       <input type="checkbox" class="ibChk" value="${ibEsc(x.id)}" onchange="ibRenderAssign()" style="width:18px; height:18px; flex-shrink:0;">
       ${x.imgUrl ? `<span style="width:40px; height:40px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; box-sizing:border-box;"><img src="${ibEsc(x.imgUrl)}" loading="lazy" style="width:100%; height:100%; object-fit:contain; border-radius:4px;"></span>` : `<span style="width:40px; height:40px; background:#f7fafc; border:1px solid #e2e8f0; border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; color:#a0aec0;">No Img</span>`}
-      <span style="flex:1; min-width:0; font-size:12px;"><b>No.${ibEsc(x.no)}</b> ${ibEsc(String(x.title || '').slice(0, 40))}<br><span style="color:#718096; font-size:11px;">${ibEsc(x.sku)}・${ibEsc(x.condition || '')}</span></span>
+      <span style="flex:1; min-width:0; font-size:12px;"><b>No.${ibEsc(x.no)}</b> ${ibEsc(String(x.title || '').slice(0, 40))}<br><span style="color:#718096; font-size:11px;">${ibEsc(x.sku)}・${ibEsc(x.condition || '')}</span>
+        <br><select class="ibPrep" data-sku="${ibEsc(x.sku)}" onclick="event.stopPropagation()" style="margin-top:4px; max-width:100%; padding:3px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:11px;">${IB_PREP_OPTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></span>
     </label>`).join('');
   ibModal(`
     <div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品を作る(パートナーキャリア)</div>
@@ -10585,6 +10587,11 @@ function ibOpen() {
     </div>`);
   window.__ibLb = lb;
   ibRenderBoxes();
+  // 🌟(16s)今Amazonに登録されている梱包カテゴリーを初期値に
+  ibCall({ command: 'ibPrepGet', skus: items.map(x => x.sku) }).then(j => {
+    const pm = (j && j.prep) || {};
+    document.querySelectorAll('.ibPrep').forEach(sel => { const c = pm[sel.dataset.sku]; if (c && IB_PREP_OPTS.some(o => o[0] === c)) sel.value = c; });
+  }).catch(() => {});
 }
 function ibRenderBoxes() {
   const n = Number(document.getElementById('ibBoxN').value) || 1;
@@ -10634,7 +10641,8 @@ async function ibStartQuote(btn) {
   IB.ids = ids; IB.boxCount = boxes.length;
   ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">送料を出しています</div><div id="ibProg" style="font-size:13px; color:#4a5568; line-height:1.8;">① 納品プランを作っています...(30秒ほど)</div>`);
   let j;
-  try { j = await ibCall({ command: 'ibStart', boxes }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  const prep = {}; document.querySelectorAll('.ibPrep').forEach(sel => { const chk = sel.closest('label') && sel.closest('label').querySelector('.ibChk'); if (chk && chk.checked) prep[sel.dataset.sku] = sel.value; });
+  try { j = await ibCall({ command: 'ibStart', boxes, prep }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   if (j.planId) IB.planId = j.planId;
   if (!j.success) return ibFail(j.message);
   document.getElementById('ibProg').innerHTML = '① 納品プランを作りました<br>② 納品先と送料を出しています...(30秒ほど)';

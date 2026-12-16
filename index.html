@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16x">
+  <meta name="sh-build" content="2026-12-16z">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10782,8 +10782,10 @@ async function ibShowLabels(planId, justConfirmed) {
   const L = (j && j.labels) || {};
   let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました。ラベルを印刷してください' : 'ラベル'}</div>`;
   h += `<div style="font-size:12px; font-weight:bold; margin:4px 0;">商品ラベルのサイズ <select id="ibPageType" onchange="AppStorage.set('sh_ib_pagetype', this.value); ibShowLabels('${ibEsc(planId)}')" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0; font-size:12px;">${IB_PAGE_TYPES.map(([v, t]) => `<option value="${v}" ${v === pt ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
-  if (L.item) h += `<a href="${ibEsc(L.item)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#2b6cb0', '#fff')} text-decoration:none; margin-bottom:8px;">商品ラベル(A4 24面)を開く</a>`;
-  (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(u)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(A4 上下2枚)${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
+  // 🌟(16z)サーバーが渡したPDFの中身を「PDF」として開く(無ければ今までのリンク)
+  const ibPdfUrl = (b64, u) => { if (!b64) return u; try { const bin = atob(b64); const a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return URL.createObjectURL(new Blob([a], { type: 'application/pdf' })); } catch (e) { return u; } };
+  if (L.item) h += `<a href="${ibEsc(ibPdfUrl(L.itemPdf, L.item))}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#2b6cb0', '#fff')} text-decoration:none; margin-bottom:8px;">商品ラベル(A4 24面)を開く</a>`;
+  (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(ibPdfUrl((L.boxPdfs || [])[i], u))}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(A4 上下2枚)${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
   if (j && j.message) h += `<div style="font-size:11px; color:#c53030; margin:6px 0;">${ibEsc(j.message)}</div>`;
   h += `<div style="font-size:11px; color:#718096; line-height:1.6; margin-top:6px;">ラベルのリンクはしばらくすると切れます。あとで出し直す時は、販売管理のその商品の「ラベル」ボタンから出せます。</div>
     <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:12px;">閉じる</button>`;

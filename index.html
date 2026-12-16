@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16l">
+  <meta name="sh-build" content="2026-12-16n">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -706,7 +706,7 @@
                </div>
             </div>
             <div style="text-align:center; margin-top:24px; font-size:11px; color:#a0aec0; font-weight:bold;">
-              <i class="fas fa-info-circle"></i> 出品中・納品待ちの在庫データをリアルタイム集計しています
+              <i class="fas fa-info-circle"></i> 出品中・検品済みなど未販売の在庫データをリアルタイム集計しています
             </div>
           </div>
         </div>
@@ -1070,7 +1070,7 @@
           <select id="csv_exportStatus" style="width:100%; padding:8px; margin-bottom:16px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
             <option value="ALL">すべて</option>
             <option value="未検品">未検品</option>
-            <option value="納品待ち">納品待ち</option>
+            <option value="納品待ち">検品済み</option>
             <option value="出品中">出品中</option>
             <option value="販売済">販売済</option>
             <option value="返金済み">返金済み</option>
@@ -1090,8 +1090,8 @@
         <select id="ledger-status-filter" onchange="ledgerDropTempUnsold(); ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="ALL">すべて表示</option>
           <option value="未検品">未検品</option>
+          <option value="納品待ち">検品済み</option>
           <option value="登録済み">登録済み</option>
-          <option value="納品待ち">納品待ち</option>
           <option value="納品中">納品中</option>
           <option value="出品中">出品中</option>
           <option value="フリマ出品">フリマ出品</option> <option value="販売済">販売完了</option>
@@ -4347,7 +4347,7 @@ async function syncPatrolData() {
                     <span style="font-size:10px; color:#4a72b2; font-weight:bold; margin-bottom:2px;">中古出品</span>
                     <span style="font-size:18px; font-weight:900; color:#2c4c8f; line-height:1;">${usedOffers}</span>
                   </div>
-                  <div onclick="openLedgerForAsin('${asin}')" title="販売管理の納品待ち＋出品中を見る" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; background:${ownInventoryCount > 0 ? '#fff5f5' : '#f0fff4'}; border:1px solid ${ownInventoryCount > 0 ? '#fed7d7' : '#c6f6d5'}; padding:6px 4px; border-radius:8px; box-shadow: ${ownInventoryCount > 0 ? '0 2px 4px rgba(229,62,62,0.2)' : 'none'};">
+                  <div onclick="openLedgerForAsin('${asin}')" title="販売管理の未販売(検品済み〜出品中)を見る" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; background:${ownInventoryCount > 0 ? '#fff5f5' : '#f0fff4'}; border:1px solid ${ownInventoryCount > 0 ? '#fed7d7' : '#c6f6d5'}; padding:6px 4px; border-radius:8px; box-shadow: ${ownInventoryCount > 0 ? '0 2px 4px rgba(229,62,62,0.2)' : 'none'};">
                     <span style="font-size:10px; color:${ownInventoryCount > 0 ? '#c53030' : '#2f855a'}; font-weight:bold; margin-bottom:2px;">自在庫</span>
                     <span style="font-size:18px; font-weight:900; color:${ownInventoryCount > 0 ? '#e53e3e' : '#22543d'}; line-height:1;">${ownInventoryCount}</span>
                   </div>
@@ -5755,7 +5755,7 @@ async function syncPatrolData() {
           if (note) {
             if (year && years.length > 0) {
               note.innerHTML = `いま出しているのは <b>${year}年</b> の分だけです。ほかの年は上の年で切り替えてください。`
-                + `<br>まだ売れていない在庫（納品待ち・出品中）は、仕入れた年に関係なくいつでも出ます。`
+                + `<br>まだ売れていない在庫（未検品〜出品中）は、仕入れた年に関係なくいつでも出ます。`
                 + `<br>CSV書き出しは年に関係なく全期間を出します。`;
               note.style.display = 'block';
             } else {
@@ -5888,7 +5888,7 @@ async function syncPatrolData() {
       }
       let html = '';
       pageItems.forEach((item) => {
-        let statusTag = '<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">納品待ち</span>';
+        let statusTag = '<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">検品済み</span>';
         let borderColor = '#ecc94b';
         if (item.status === '未検品') { statusTag = '<span style="background:#edf2f7; color:#4a5568; border:1px solid #cbd5e0; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">未検品</span>'; borderColor = '#a0aec0'; } // 🌟(90回目)コンディション未入力
         if (item.status === '出品中') { statusTag = '<span style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:3px 8px; border-radius:4px; font-size:11px; font-weight:bold; display:inline-block;">出品中</span>'; borderColor = '#3182ce'; }
@@ -6303,7 +6303,7 @@ async function syncPatrolData() {
       }
     }
     async function relistLedgerItem(no, btnElement) {
-      if(!confirm(`No.${no} の商品を「納品待ち」として再出品リストに追加しますか？\n（コンディションと商品説明は引き継がれます）`)) return;
+      if(!confirm(`No.${no} の商品を「検品済み」として再出品リストに追加しますか？\n（コンディションと商品説明は引き継がれます）`)) return;
       
       const originalText = btnElement.innerHTML;
       btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
@@ -6319,7 +6319,7 @@ async function syncPatrolData() {
         });
         const json = await res.json();
         if (json.success) {
-          alert("再出品データ（納品待ち）を帳簿の末尾に追加しました！");
+          alert("再出品データ（検品済み）を帳簿の末尾に追加しました！");
           loadLedgerData();
         } else {
           alert("再出品失敗: " + json.message);
@@ -6775,7 +6775,7 @@ async function syncPatrolData() {
           if (allBtn) allBtn.style.display = window.BULK_SPAPI ? '' : 'none';
           renderBulkRegisterTable();
         } else {
-          tbody.innerHTML = '<div style="text-align:center; padding:30px; color:#a0aec0;">現在、一括登録対象（納品待ち）の商品はありません。</div>';
+          tbody.innerHTML = '<div style="text-align:center; padding:30px; color:#a0aec0;">現在、一括登録対象（検品済み）の商品はありません。</div>';
           globalBulkData = [];
           updateBulkCount();
         }
@@ -7124,7 +7124,7 @@ async function syncPatrolData() {
         return alert("登録対象の商品がありません！");
       }
       
-      if(!confirm(`画面に残っている ${targetSkus.length} 件を「出品中」に変更します。よろしいですか？\n（除外した商品は納品待ちのまま残ります）`)) return;
+      if(!confirm(`画面に残っている ${targetSkus.length} 件を「出品中」に変更します。よろしいですか？\n（除外した商品は検品済みのまま残ります）`)) return;
       
       const btn = document.getElementById('bulkCompleteBtn');
       const originalText = btn.innerHTML;
@@ -7973,7 +7973,7 @@ async function syncPatrolData() {
             ${img}
             <div style="flex:1; min-width:0;">
               <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(it.title) || '(商品名なし)'}</div>
-              <div style="font-size:10px; color:#718096; margin-top:2px;">No.${it.no || '-'}　${escapeHtml(it.asin) || '-'}　仕入日 ${it.buyDate}　${it.status}</div>
+              <div style="font-size:10px; color:#718096; margin-top:2px;">No.${it.no || '-'}　${escapeHtml(it.asin) || '-'}　仕入日 ${it.buyDate}　${it.status === '納品待ち' ? '検品済み' : it.status}</div>
             </div>
             <div style="text-align:right; flex-shrink:0;">
               <span style="display:inline-block; background:${bg}; color:#fff; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">${it.days}日</span>
@@ -10240,7 +10240,7 @@ async function syncPatrolData() {
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 登録済み → 納品中 → 出品中 → 販売済</b> の順に進みます(登録済み=Amazonに登録しただけ、納品中=ラベルを出した〜倉庫に届くまで。ここはFBA在庫を見て自動で変わります)。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品を「まとめて登録」でAmazonに登録します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、ライバルの出品が変わった時にすぐ(ほかに10分ごとにも)、同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。「この値段でAmazonに反映」で手で値段を変えると、自動追従はオフになります。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 検品済み → 登録済み → 納品中 → 出品中 → 販売済</b> の順に進みます(登録済み=Amazonに登録しただけ、納品中=ラベルを出した〜倉庫に届くまで。ここはFBA在庫を見て自動で変わります)。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:検品済みの商品を「まとめて登録」でAmazonに登録します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、ライバルの出品が変わった時にすぐ(ほかに10分ごとにも)、同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。「この値段でAmazonに反映」で手で値段を変えると、自動追従はオフになります。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],

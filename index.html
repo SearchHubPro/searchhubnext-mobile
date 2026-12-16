@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16b">
+  <meta name="sh-build" content="2026-12-16c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2294,17 +2294,19 @@
     function isCartSuspect(item) {
       const rv = Array.isArray(item && item.rivals) ? item.rivals : [];
       const self = rv.find(t => String(t).includes('★自分★'));
-      if (!self || !String(self).startsWith('🛒')) return false;
+      if (!self) return false;
+      // (16c)APIのカートが自分の時だけでなく、同じ条件の相手との「分け合い」に見える時も調べる
+      if (!String(self).startsWith('🛒') && !isCartShared(item)) return false;
       const yen = (t) => { const m = String(t).match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; };
       const mine = yen(self) || Number(item.price || 0);
       const myRank = shCondRank(item.condition);
       if (!(mine > 0) || !myRank) return false;
-      const gapOf = Number(item.followGap) > 0 ? Number(item.followGap) : CART_SUSPECT_GAP; // (15z22)商品ごとの差より近ければ怪しい
+      const gapOf = CART_SUSPECT_GAP; // (16c)幅はいつも500円(商品ごとの差は自動追従の下げ幅だけに使う)
       return rv.some(t => {
         const s = String(t);
         if (s.includes('★自分★') || !s.includes('(FBA)')) return false;
         const p = yen(s);
-        return p > 0 && p < mine + gapOf && shCondRank(s.split(/[(:]/)[0]) > myRank;
+        return p > 0 && p <= mine + gapOf && shCondRank(s.split(/[(:]/)[0]) > myRank;
       });
     }
     // 🌟(16b)【カート分け合い】自分と同じコンディション・同じFBA・同じ値段の相手がカートを持っている時は、
@@ -4786,9 +4788,10 @@ async function syncPatrolData() {
             const v = yen(str);
             if (mine > 0 && v > 0 && v < mine) cheaper++;
           });
-          const shared = cartLost && isCartShared(item);
+          let shared = cartLost && isCartShared(item);
           if (shared) cartLost = false;
-          const suspect = !cartLost && !shared && isCartSuspect(item);
+          const suspect = !cartLost && isCartSuspect(item);
+          if (suspect) shared = false; // (16c)上のコンディションが近ければ「分け合い」より「怪しい」
           return { cartLost, cheaper, suspect, shared };
         }
         function priceAlertBadges(item, uniqueId) {
@@ -4799,7 +4802,7 @@ async function syncPatrolData() {
           const st = 'color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px; cursor:pointer;';
           let h = '';
           if (a.cartLost) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#c53030; ${st}">カート取られ</span>`;
-          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが近い値段(差の設定より近い)にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
+          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが+500円以内にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
           if (a.shared) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="同じコンディション・同じ値段のFBAとカートを分け合っている(交互に出る)" style="background:#3182ce; ${st}">カート分け合い</span>`;
           if (a.cheaper) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#dd6b20; ${st}">最安負け(${a.cheaper}人)</span>`;
           return h;
@@ -4920,7 +4923,7 @@ async function syncPatrolData() {
                   <div><div style="font-size:10px; color:#718096;">最低価格(空欄=自動)</div><input type="number" id="fl_min_${uniqueId}" value="${item.followMin || ''}" data-prev="${item.followMin || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="自動 ¥${Number(item.followMinAuto || 0).toLocaleString()}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                   <div><div style="font-size:10px; color:#718096;">上限(空欄=販売予定)</div><input type="number" id="fl_max_${uniqueId}" value="${item.followMax || ''}" data-prev="${item.followMax || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="${item.followMaxAuto ? '販売予定 ¥' + Number(item.followMaxAuto).toLocaleString() : '販売予定なし'}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 </div>
-                <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">上のコンディションとの差(円・空欄=全体 500円)</div><input type="number" id="fl_gap_${uniqueId}" value="${item.followGap || ''}" data-prev="${item.followGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="全体 500円" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
+                <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">上のコンディションより何円安くするか(空欄=500円)</div><input type="number" id="fl_gap_${uniqueId}" value="${item.followGap || ''}" data-prev="${item.followGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="500円" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}
               </div>` : ''}
@@ -10185,7 +10188,7 @@ async function syncPatrolData() {
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。この差は商品ごとに変えられます。最低価格より下げません)。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 納品待ち → 出品中 → 販売済</b> の順に進みます。コンディション・写真・出品もここから。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:納品待ちの商品をまとめてAmazonに出品します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、10分ごとに同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],

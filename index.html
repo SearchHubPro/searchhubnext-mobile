@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17f">
+  <meta name="sh-build" content="2026-12-17g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3046,21 +3046,21 @@
       if (viewId === 'view-price') {
         // 🌟 SP-APIでつないでいる人は、開いた時に裏で今の値段を取り直す(前に取ってから30分以内なら取らない)
         (async () => {
-          if (globalInventoryData.length === 0) await loadInventoryPrice(); else renderInventoryList();
+          if (globalInventoryData.length === 0) await loadInventoryPrice(); else { renderInventoryList(); await loadInventoryPrice(true); } // 🌟(17g)手元の一覧をすぐ出し、裏で読み直す
           autoRefreshPriceIfStale();
         })();
       }
       if (viewId === 'view-ledger') {
-        if (globalLedgerData.length === 0) loadLedgerData(); else renderLedgerList();
+        if (globalLedgerData.length === 0) loadLedgerData(); else { renderLedgerList(); loadLedgerData(true); } // 🌟(17g)手元をすぐ出し、裏で読み直す
       }
       // 👇 追加：仕入れリスト画面を開いた時に自動ロードする
       if (viewId === 'view-purchase-list') {
         try { window.shNextNudge && window.shNextNudge(); } catch(e) {}
-        if (globalPurchaseListData.length === 0) loadPurchaseListData(); else renderPurchaseList();
+        if (globalPurchaseListData.length === 0) loadPurchaseListData(); else { renderPurchaseList(); loadPurchaseListData(true); } // 🌟(17g)
       }
       // 👇 追加：どっちの月別画面を開いてもデータをロードする
       if (viewId === 'view-monthly-purchase' || viewId === 'view-monthly-sales') {
-        if (globalMonthlyData.purchase.length === 0 && globalMonthlyData.sales.length === 0) loadMonthlyData(); else renderMonthlyData();
+        if (globalMonthlyData.purchase.length === 0 && globalMonthlyData.sales.length === 0) loadMonthlyData(); else { renderMonthlyData(); loadMonthlyData(true); } // 🌟(17g)
       }
       // 🌟 Amazonリサーチの初期化は、新しく入った時だけ。
       //   「戻る」で戻ってきた時(販売履歴リサーチから戻った時など)は、検索結果をそのまま残す。
@@ -4781,20 +4781,28 @@ async function syncPatrolData() {
             commSpan.innerHTML = '仕入: ¥' + cost.toLocaleString() + '<br>手数料: ¥' + comm.toLocaleString() + ' / ' + (feeLabel || 'FBA') + ': ¥' + fbaFee.toLocaleString() + (pts > 0 ? ' / ポイント: ¥' + pts.toLocaleString() : '');
           }
         };
-        async function loadInventoryPrice() {
+        async function loadInventoryPrice(silent) {
           const resDiv = document.getElementById('priceResult'); const countEl = document.getElementById('inventoryCount');
           const ssUrl = AppStorage.get("sh_ssurl", ""); let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
           if (!ssUrl || !targetGasUrl) { openConfig(); resDiv.innerHTML = '<div class="card" style="text-align:center; padding:20px; color:#e53e3e; font-weight:bold;">⚙️設定を完了させてな！</div>'; return; }
-          resDiv.innerHTML = '<div class="loading-spinner">マネージャーシートから現役の在庫リストを抽出中...</div>'; countEl.innerText = "同期中...";
+          if (!silent) { resDiv.innerHTML = '<div class="loading-spinner">マネージャーシートから現役の在庫リストを抽出中...</div>'; countEl.innerText = "同期中..."; }
           try {
             const res = await fetchWithAuth(targetGasUrl, { method: 'POST', body: JSON.stringify({ command: 'getInventoryPrice', ssUrl: ssUrl }) });
             const json = await res.json();
+            if (silent && !json.success) return;
             if (!json.success || !json.data || json.data.length === 0) {
               resDiv.innerHTML = '<div class="card" style="text-align:center; color:#a0aec0; padding:30px 10px;">現在、出品中の商品は見つかりませんでした。</div>';
               countEl.innerText = "在庫: 0件"; globalInventoryData = []; document.getElementById('price-pagination').style.display = 'none'; return;
             }
+            if (silent) {
+              // 🌟(17g)裏で読み直した時は、並ぶ商品が変わった時だけ描き直す(入力中・窓が開いている時は描き直さない)
+              const keyOf = a => (a || []).map(x => String(x.sku || x.id || x.asin || '')).sort().join('|');
+              const changed = keyOf(json.data) !== keyOf(globalInventoryData);
+              if (!changed || (() => { try { return typeof autoRefreshBusy === 'function' && autoRefreshBusy(); } catch (e) { return false; } })()) return;
+              globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; renderInventoryList(); return;
+            }
             globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; invCurrentPage = 1; renderInventoryList();
-          } catch(err) { resDiv.innerHTML = '<div class="card" style="text-align:center; color:#e53e3e; font-weight:bold;">取得に失敗しました</div>'; countEl.innerText = "通信失敗"; }
+          } catch(err) { if (silent) return; resDiv.innerHTML = '<div class="card" style="text-align:center; color:#e53e3e; font-weight:bold;">取得に失敗しました</div>'; countEl.innerText = "通信失敗"; }
         }
         // 🌟【価格改定の見張り】ライバル一覧(「🛒 良い: ¥2,800」の形)から、
         //   ・カートを自分以外が取っている → 「カート取られ」
@@ -4974,14 +4982,17 @@ async function syncPatrolData() {
           document.getElementById('price-pagination').style.display = (totalPages > 1) ? 'flex' : 'none';
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-        async function loadMonthlyData() {
+        async function loadMonthlyData(silent) {
           const ssUrl = AppStorage.get("sh_ssurl", "");
           let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
           if (!ssUrl || !targetGasUrl) { openConfig(); return alert("⚙️設定から『販売管理シートURL』と『GAS URL』を登録してください！"); }
           
           const isPurchase = (currentActiveView === 'view-monthly-purchase');
           const prefix = isPurchase ? 'monthly-purchase' : 'monthly-sales';
-          document.getElementById(prefix + '-summary').innerHTML = '<div class="loading-spinner">最新の月別データを集計中...</div>';
+          if (!silent) document.getElementById(prefix + '-summary').innerHTML = '<div class="loading-spinner">最新の月別データを集計中...</div>';
+          // 🌟(17g)裏で読み直す時は、今選んでいる月をあとで戻す
+          const keepP = silent ? (document.getElementById('monthly-purchase-selector') || {}).value : '';
+          const keepS = silent ? (document.getElementById('monthly-sales-selector') || {}).value : '';
           
           try {
             // 🌟【年で絞る】サーバーには1年ぶんだけ返してもらう。
@@ -4991,7 +5002,7 @@ async function syncPatrolData() {
             const askYear = (yearSelNow && /^\d{4}$/.test(yearSelNow.value)) ? yearSelNow.value : "";
             const res = await fetchWithAuth(targetGasUrl, { method: 'POST', body: JSON.stringify({ command: 'getMonthlyData', ssUrl: ssUrl, year: askYear }) });
             const json = await res.json();
-            if (!json.success) { document.getElementById(prefix + '-summary').innerHTML = '<div class="card" style="color:red; text-align:center;">エラー: ' + json.message + '</div>'; return; }
+            if (!json.success) { if (silent) return; document.getElementById(prefix + '-summary').innerHTML = '<div class="card" style="color:red; text-align:center;">エラー: ' + json.message + '</div>'; return; }
             
             globalMonthlyData = json.data;
 
@@ -5025,8 +5036,9 @@ async function syncPatrolData() {
               selPurchase.appendChild(new Option(m, m)); 
               selSales.appendChild(new Option(m, m)); 
             });
+            if (silent) { if (keepP && monthArr.includes(keepP)) selPurchase.value = keepP; if (keepS && monthArr.includes(keepS)) selSales.value = keepS; }
             renderMonthlyData();
-          } catch (err) { document.getElementById(prefix + '-summary').innerHTML = '<div class="card" style="color:red; text-align:center;">通信エラーが発生しました。</div>'; }
+          } catch (err) { if (silent) return; document.getElementById(prefix + '-summary').innerHTML = '<div class="card" style="color:red; text-align:center;">通信エラーが発生しました。</div>'; }
         }
         function renderMonthlyData() {
           const isPurchase = (currentActiveView === 'view-monthly-purchase');
@@ -7178,7 +7190,7 @@ async function syncPatrolData() {
       document.getElementById('hazmatGuideModal').style.display = 'none';
     }
     let globalPurchaseListData = [];
-    async function loadPurchaseListData() {
+    async function loadPurchaseListData(silent) {
       const resDiv = document.getElementById('purchaseListResult');
       const countEl = document.getElementById('purchaseListCount');
       const researcherUrl = AppStorage.get("sh_researcher_url", "");
@@ -7186,8 +7198,10 @@ async function syncPatrolData() {
       if (!researcherUrl || !targetGasUrl) {
         return alert("⚙️設定から『SearchHub : ResearcherのURL』と『GAS URL』を登録してください！");
       }
-      resDiv.innerHTML = '<tr><td colspan="6" class="loading-spinner" style="padding:20px; text-align:center;">仕入れsheetからデータを同期中...</td></tr>';
-      countEl.innerText = "同期中...";
+      if (!silent) {
+        resDiv.innerHTML = '<tr><td colspan="6" class="loading-spinner" style="padding:20px; text-align:center;">仕入れsheetからデータを同期中...</td></tr>';
+        countEl.innerText = "同期中...";
+      }
       try {
         const res = await fetchWithAuth(targetGasUrl, {
           method: 'POST',
@@ -7203,6 +7217,7 @@ async function syncPatrolData() {
           countEl.innerText = "🔒";
           return;
         }
+        if (silent && (!json.success || (() => { try { return typeof autoRefreshBusy === 'function' && autoRefreshBusy(); } catch (e) { return false; } })())) return; // 🌟(17g)裏で読み直して失敗・入力中なら今の表示のまま
         if (json.success && json.data && json.data.length > 0) {
           globalPurchaseListData = json.data;
           renderPurchaseList();
@@ -7212,6 +7227,7 @@ async function syncPatrolData() {
           globalPurchaseListData = [];
         }
       } catch (err) {
+        if (silent) return;
         resDiv.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#e53e3e; font-weight:bold; padding:30px;">通信エラーが発生しました</td></tr>`;
         countEl.innerText = "通信失敗";
       }
@@ -10621,7 +10637,9 @@ setTimeout(async () => { try { const j = await ibCall({ command: 'ibOwnerCheck' 
 async function ibOpen() {
   // 🌟(16v)セラセンで取り消した納品があれば、記録を消してから一覧を出す
   ibModal('<div style="font-size:14px;">確認しています...</div>');
-  try { const sy = await ibCall({ command: 'ibSync' }); if ((sy && sy.cleared > 0) || !(globalLedgerData || []).length) await loadLedgerData(true); } catch (e) {}
+  try { const sy = await ibCall({ command: 'ibSync' }); } catch (e) {}
+  // 🌟(17g)登録した直後や別の端末で登録した分も候補に出るよう、開くたびに読み直す
+  try { await loadLedgerData(true); } catch (e) {}
   ibCloseModal();
   const items = ibCandidates();
   if (!items.length) { ibModal(`${ibTabs('new')}<div style="font-size:13px; color:#4a5568; padding:16px 0;">納品できる「登録済み」のFBA商品がありません</div><button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%;">閉じる</button>`); return; }

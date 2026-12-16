@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16j">
+  <meta name="sh-build" content="2026-12-16k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1090,8 +1090,8 @@
         <select id="ledger-status-filter" onchange="ledgerDropTempUnsold(); ledgerCurrentPage=1; renderLedgerList();" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc; outline:none; font-size:12px; font-weight:bold; background:white; color:#1a365d;">
           <option value="ALL">すべて表示</option>
           <option value="未検品">未検品</option>
-          <option value="納品待ち">納品待ち</option>
           <option value="登録済み">登録済み</option>
+          <option value="納品待ち">納品待ち</option>
           <option value="納品中">納品中</option>
           <option value="出品中">出品中</option>
           <option value="フリマ出品">フリマ出品</option> <option value="販売済">販売完了</option>
@@ -5843,8 +5843,8 @@ async function syncPatrolData() {
       if (item.shipChannel === 'MFN') return '出品中';
       if (item.fbaStage === 'inbound') return '納品中';
       if (item.fbaStage === 'available' || item.amazonBuyable === true) return '出品中';
-      if (item.fbaStage === 'none' || item.amazonBuyable === false) return '登録済み';
-      return '出品中';
+      // (16k)倉庫にある(買える)と分かるまでは登録済み。登録したばかりでFBA在庫にまだ載っていない分もここ
+      return '登録済み';
     }
        function renderLedgerList() {
       const kw = document.getElementById('ledger-search-kw').value.toLowerCase().trim();

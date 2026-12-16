@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16p">
+  <meta name="sh-build" content="2026-12-16r">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1012,7 +1012,8 @@
         <button id="ledgerCsvBtn" onclick="openCsvExportModal()" style="display:none; background:#38a169; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-file-csv"></i> CSV出力
         </button>
-        <button onclick="loadLedgerData()" style="background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <button id="ibOpenBtn" onclick="ibOpen()" style="display:none; background:#dd6b20; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);"><i class="fas fa-truck"></i> 納品を作る</button>
+          <button onclick="loadLedgerData()" style="background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-sync-alt"></i> 最新を取得
         </button>
         <span style="font-size:11px; font-weight:bold; color:#4a5568; margin-left:auto;" id="ledgerCount">表示中: ---件</span>
@@ -5801,7 +5802,7 @@ async function syncPatrolData() {
             const sig = JSON.stringify(json.data);
             if (silent && sig === window.__ledgerSig) return;
             window.__ledgerSig = sig;
-            globalLedgerData = json.data; window.globalCardNames = json.cardNames || [];
+            globalLedgerData = json.data; window.globalCardNames = json.cardNames || []; window.IB_OWNER = !!json.ibOwner; { const ib = document.getElementById('ibOpenBtn'); if (ib) ib.style.display = window.IB_OWNER ? '' : 'none'; } // 🌟(16r)
             if (!silent) ledgerCurrentPage = 1;
             const keepY = window.scrollY;
             renderLedgerList();
@@ -5979,6 +5980,7 @@ async function syncPatrolData() {
           ${quickShipHtml(item)}
           <div style="display:flex; gap:6px;">
             ${listToggleBtn}
+            ${(window.IB_OWNER && item.inboundPlanId) ? `<button onclick="ibShowLabels('${item.inboundPlanId}')" style="flex-shrink:0; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px 10px; border-radius:6px; cursor:pointer; font-size:11px; font-weight:bold;">ラベル</button>` : ''}
             <button onclick="openLedgerEdit('${item.no}')" style="flex-shrink:0; width:40px; background:#3182ce; color:white; border:none; padding:8px 0; border-radius:6px; cursor:pointer; font-size:13px;"><i class="fas fa-edit"></i></button>
             <a href="https://www.amazon.co.jp/dp/${item.asin}" target="_blank" style="flex-shrink:0; width:40px; background:#dd6b20; color:white; padding:8px 0; border-radius:6px; text-decoration:none; display:flex; align-items:center; justify-content:center; font-size:13px;"><i class="fab fa-amazon"></i></a>
           </div>
@@ -10527,5 +10529,191 @@ window.rsMoreSumUpd = function(){ const g=id=>Math.max(0, Number((document.getEl
   setInterval(loadNotice, 10 * 60 * 1000);
 })();
 </script>
+<script>
+// =========================================================
+// 🌟(16r)【FBA納品をアプリで作る】オーナーだけ(当面)。販売管理の「登録済み」のFBA商品から、
+//   箱の情報 → 納品先と送料(パートナーキャリアの小口) → 確定 → ラベル(商品=A4の24面 / 箱=A4に上下2枚)
+// =========================================================
+window.IB_OWNER = false;
+const IB = { planId: '', ids: [], quote: null, boxCount: 1 };
+function ibEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function ibCall(o) {
+  const r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify(o) });
+  return r.json();
+}
+function ibCandidates() {
+  return (globalLedgerData || []).filter(x => typeof ledgerSubStatus === 'function' && ledgerSubStatus(x) === '登録済み' && x.shipChannel !== 'MFN' && !x.inboundPlanId && x.sku);
+}
+function ibModal(html) {
+  let ov = document.getElementById('ibModal');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'ibModal';
+    ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99998; display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:20px 10px;';
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; box-sizing:border-box;">${html}</div>`;
+  return ov;
+}
+function ibCloseModal() { const ov = document.getElementById('ibModal'); if (ov) ov.remove(); }
+const IB_BTN = (bg, fg) => `padding:10px 14px; border:none; border-radius:8px; background:${bg}; color:${fg}; font-weight:bold; font-size:13px; cursor:pointer;`;
+const IB_INP = 'width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; box-sizing:border-box; text-align:right;';
+function ibLastBox() { try { return JSON.parse(AppStorage.get('sh_ib_lastbox', '') || 'null') || { l: '', w: '', h: '', kg: '' }; } catch (e) { return { l: '', w: '', h: '', kg: '' }; } }
+
+// ① 選ぶ・箱を入れる
+function ibOpen() {
+  const items = ibCandidates();
+  if (!items.length) { alert('納品できる「登録済み」のFBA商品がありません'); return; }
+  IB.planId = ''; IB.quote = null;
+  const lb = ibLastBox();
+  const rows = items.map(x => `
+    <label style="display:flex; gap:8px; align-items:center; padding:8px 4px; border-bottom:1px solid #edf2f7; cursor:pointer;">
+      <input type="checkbox" class="ibChk" value="${ibEsc(x.id)}" onchange="ibRenderAssign()" style="width:18px; height:18px; flex-shrink:0;">
+      <span style="flex:1; min-width:0; font-size:12px;"><b>No.${ibEsc(x.no)}</b> ${ibEsc(String(x.title || '').slice(0, 40))}<br><span style="color:#718096; font-size:11px;">${ibEsc(x.sku)}・${ibEsc(x.condition || '')}</span></span>
+    </label>`).join('');
+  ibModal(`
+    <div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品を作る(パートナーキャリア)</div>
+    <div style="font-size:11px; color:#718096; margin-bottom:10px;">「登録済み」のFBA商品から選びます。確定するまでお金はかかりません。</div>
+    <div style="font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button></div>
+    <div style="max-height:260px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
+    <div style="font-size:12px; font-weight:bold; margin:6px 0;">② 箱の数 <select id="ibBoxN" onchange="ibRenderBoxes()" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select></div>
+    <div id="ibBoxes"></div>
+    <div id="ibAssign"></div>
+    <div style="display:flex; gap:8px; margin-top:14px;">
+      <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} flex:1;">閉じる</button>
+      <button onclick="ibStartQuote(this)" style="${IB_BTN('#007A8A', '#fff')} flex:2;">送料を出す</button>
+    </div>`);
+  window.__ibLb = lb;
+  ibRenderBoxes();
+}
+function ibRenderBoxes() {
+  const n = Number(document.getElementById('ibBoxN').value) || 1;
+  const keep = [...document.querySelectorAll('.ibBox')].map(b => ({ l: b.querySelector('.ibL').value, w: b.querySelector('.ibW').value, h: b.querySelector('.ibH').value, kg: b.querySelector('.ibKg').value }));
+  const lb = window.__ibLb || {};
+  let h = '';
+  for (let i = 0; i < n; i++) {
+    const v = keep[i] || lb;
+    h += `<div class="ibBox" style="border:1px solid #e2e8f0; border-radius:8px; padding:8px; margin-bottom:6px;">
+      <div style="font-size:11px; font-weight:bold; color:#4a5568; margin-bottom:4px;">箱${i + 1}(cm・kg)</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:10px; color:#718096;">
+        <div>縦<input class="ibL" type="number" inputmode="decimal" value="${ibEsc(v.l)}" style="${IB_INP}"></div>
+        <div>横<input class="ibW" type="number" inputmode="decimal" value="${ibEsc(v.w)}" style="${IB_INP}"></div>
+        <div>高さ<input class="ibH" type="number" inputmode="decimal" value="${ibEsc(v.h)}" style="${IB_INP}"></div>
+        <div>重さkg<input class="ibKg" type="number" inputmode="decimal" step="0.1" value="${ibEsc(v.kg)}" style="${IB_INP}"></div>
+      </div></div>`;
+  }
+  document.getElementById('ibBoxes').innerHTML = h;
+  ibRenderAssign();
+}
+function ibRenderAssign() {
+  const box = document.getElementById('ibAssign'); if (!box) return;
+  const n = Number((document.getElementById('ibBoxN') || {}).value) || 1;
+  const ids = [...document.querySelectorAll('.ibChk:checked')].map(c => c.value);
+  if (n <= 1 || !ids.length) { box.innerHTML = ''; return; }
+  const prev = {}; document.querySelectorAll('.ibAsg').forEach(s => prev[s.dataset.id] = s.value);
+  box.innerHTML = `<div style="font-size:12px; font-weight:bold; margin:8px 0 4px;">③ どの箱に入れるか</div>` + ids.map(id => {
+    const it = (globalLedgerData || []).find(x => String(x.id) === String(id)) || {};
+    return `<div style="display:flex; gap:6px; align-items:center; font-size:12px; padding:3px 0;"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No.${ibEsc(it.no)} ${ibEsc(String(it.title || '').slice(0, 24))}</span>
+      <select class="ibAsg" data-id="${ibEsc(id)}" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0;">${Array.from({ length: n }, (_, i) => `<option value="${i}" ${String(prev[id] || '0') === String(i) ? 'selected' : ''}>箱${i + 1}</option>`).join('')}</select></div>`;
+  }).join('');
+}
+// ② 作って送料を出す
+async function ibStartQuote(btn) {
+  const ids = [...document.querySelectorAll('.ibChk:checked')].map(c => c.value);
+  if (!ids.length) return alert('入れる商品を選んでください');
+  const boxEls = [...document.querySelectorAll('.ibBox')];
+  const boxes = boxEls.map(b => ({ l: Number(b.querySelector('.ibL').value), w: Number(b.querySelector('.ibW').value), h: Number(b.querySelector('.ibH').value), kg: Number(b.querySelector('.ibKg').value), ids: [] }));
+  if (boxes.some(b => !(b.l > 0 && b.w > 0 && b.h > 0 && b.kg > 0))) return alert('箱のサイズと重さを全部入れてください');
+  if (boxes.length === 1) boxes[0].ids = ids.slice();
+  else {
+    const asg = {}; document.querySelectorAll('.ibAsg').forEach(s => asg[s.dataset.id] = Number(s.value) || 0);
+    ids.forEach(id => boxes[asg[id] || 0].ids.push(id));
+    if (boxes.some(b => !b.ids.length)) return alert('空の箱があります。箱の数か、入れる箱を見直してください');
+  }
+  try { AppStorage.set('sh_ib_lastbox', JSON.stringify({ l: boxes[0].l, w: boxes[0].w, h: boxes[0].h, kg: boxes[0].kg })); } catch (e) {}
+  IB.ids = ids; IB.boxCount = boxes.length;
+  ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">送料を出しています</div><div id="ibProg" style="font-size:13px; color:#4a5568; line-height:1.8;">① 納品プランを作っています...(30秒ほど)</div>`);
+  let j;
+  try { j = await ibCall({ command: 'ibStart', boxes }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  if (j.planId) IB.planId = j.planId;
+  if (!j.success) return ibFail(j.message);
+  document.getElementById('ibProg').innerHTML = '① 納品プランを作りました<br>② 納品先と送料を出しています...(30秒ほど)';
+  let q;
+  try { q = await ibCall({ command: 'ibQuote', planId: IB.planId }); } catch (e) { q = { success: false, message: '通信エラー' }; }
+  if (!q.success) return ibFail(q.message);
+  IB.quote = q;
+  ibShowQuote();
+}
+async function ibFail(msg) {
+  const pid = IB.planId;
+  ibModal(`<div style="font-size:15px; font-weight:bold; color:#c53030; margin-bottom:8px;">納品を作れませんでした</div>
+    <div style="font-size:13px; line-height:1.6; margin-bottom:10px;">${ibEsc(msg || '')}</div>
+    <div id="ibCancelMsg" style="font-size:12px; color:#718096;">${pid ? '途中まで作った納品プランを取り消しています...' : ''}</div>
+    <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:12px;">閉じる</button>`);
+  if (pid) {
+    let c; try { c = await ibCall({ command: 'ibCancel', planId: pid }); } catch (e) { c = { success: false, message: '通信エラー' }; }
+    const el = document.getElementById('ibCancelMsg'); if (el) el.innerText = c.success ? '途中まで作った納品プランは取り消しました' : ('取り消しに失敗しました。セラセンの「Amazonへ納品」で取り消してください: ' + (c.message || ''));
+    IB.planId = '';
+  }
+}
+// ③ 候補を選んで確定
+function ibShowQuote() {
+  const q = IB.quote;
+  const opts = q.options.filter(o => o.carriers.length);
+  let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品先と送料</div>
+    <div style="font-size:11px; color:#718096; margin-bottom:10px;">発送準備の日:${ibEsc(String(q.readyToShip || '').slice(0, 10))}(集荷はヤマトのアプリで頼んでください)</div>`;
+  opts.forEach((o, oi) => {
+    h += `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px;">
+      <div style="font-size:12px; font-weight:bold; margin-bottom:6px;">納品先:${o.warehouses.map(ibEsc).join('・')}(${o.shipments.length}か所)/振り分け手数料 ¥${Number(o.fee || 0).toLocaleString()}</div>` +
+      o.carriers.map((c, ci) => `<label style="display:flex; align-items:center; gap:8px; padding:8px; border:1px solid #edf2f7; border-radius:8px; margin-bottom:6px; cursor:pointer;">
+        <input type="radio" name="ibPick" value="${oi}:${ci}" ${oi === 0 && ci === 0 ? 'checked' : ''} style="width:18px; height:18px;">
+        <span style="flex:1; font-size:13px; font-weight:bold;">${ibEsc(c.name === 'Yamato' ? 'ヤマト運輸' : (c.name === 'Japan Post' ? '日本郵便' : c.name))}</span>
+        <span style="font-size:14px; font-weight:bold; color:#2b6cb0;">¥${Number(c.total || 0).toLocaleString()}</span></label>`).join('') + `</div>`;
+  });
+  h += `<div style="display:flex; gap:8px; margin-top:10px;">
+      <button onclick="ibAbort()" style="${IB_BTN('#edf2f7', '#2d3748')} flex:1;">やめる</button>
+      <button onclick="ibConfirm(this)" style="${IB_BTN('#dd6b20', '#fff')} flex:2;">この内容で確定</button></div>`;
+  window.__ibOpts = opts;
+  ibModal(h);
+}
+async function ibAbort() {
+  const pid = IB.planId;
+  ibModal(`<div style="font-size:14px;">納品プランを取り消しています...</div>`);
+  let c = { success: true }; if (pid) { try { c = await ibCall({ command: 'ibCancel', planId: pid }); } catch (e) { c = { success: false, message: '通信エラー' }; } }
+  IB.planId = '';
+  ibModal(`<div style="font-size:14px; line-height:1.6;">${c.success ? '取り消しました(お金はかかっていません)' : ('取り消しに失敗しました。セラセンの「Amazonへ納品」で取り消してください: ' + ibEsc(c.message || ''))}</div><button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:12px;">閉じる</button>`);
+}
+async function ibConfirm(btn) {
+  const pick = (document.querySelector('input[name="ibPick"]:checked') || {}).value;
+  if (!pick) return alert('キャリアを選んでください');
+  const [oi, ci] = pick.split(':').map(Number);
+  const o = window.__ibOpts[oi], c = o.carriers[ci];
+  const cname = c.name === 'Yamato' ? 'ヤマト運輸' : (c.name === 'Japan Post' ? '日本郵便' : c.name);
+  if (!confirm(`${cname}で確定します。\n送料 ¥${Number(c.total || 0).toLocaleString()}・振り分け手数料 ¥${Number(o.fee || 0).toLocaleString()} がAmazonの売上から引かれます。\nよろしいですか？`)) return;
+  btn.disabled = true; btn.innerText = '確定しています...';
+  let j;
+  try { j = await ibCall({ command: 'ibConfirm', planId: IB.planId, placementOptionId: o.placementOptionId, selections: c.sel, ids: IB.ids, boxCount: IB.boxCount }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  if (!j.success) { btn.disabled = false; btn.innerText = 'この内容で確定'; return alert('確定できませんでした: ' + (j.message || '') + '\nセラセンの「Amazonへ納品」で状態を確かめてください'); }
+  const pid = IB.planId; IB.planId = '';
+  (globalLedgerData || []).forEach(x => { if (IB.ids.includes(String(x.id))) x.inboundPlanId = pid; });
+  try { renderLedgerList(); } catch (e) {}
+  ibShowLabels(pid, true);
+}
+// ④ ラベル
+async function ibShowLabels(planId, justConfirmed) {
+  ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました' : 'ラベル'}</div><div style="font-size:13px; color:#4a5568;">ラベルを用意しています...</div>`);
+  let j; try { j = await ibCall({ command: 'ibLabels', planId }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  const L = (j && j.labels) || {};
+  let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました。ラベルを印刷してください' : 'ラベル'}</div>`;
+  if (L.item) h += `<a href="${ibEsc(L.item)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#2b6cb0', '#fff')} text-decoration:none; margin-bottom:8px;">商品ラベル(A4 24面)を開く</a>`;
+  (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(u)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(A4 上下2枚)${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
+  if (j && j.message) h += `<div style="font-size:11px; color:#c53030; margin:6px 0;">${ibEsc(j.message)}</div>`;
+  h += `<div style="font-size:11px; color:#718096; line-height:1.6; margin-top:6px;">ラベルのリンクはしばらくすると切れます。あとで出し直す時は、販売管理のその商品の「ラベル」ボタンから出せます。</div>
+    <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:12px;">閉じる</button>`;
+  ibModal(h);
+}
+// 確定前に画面を離れたら取り消す
+window.addEventListener('beforeunload', () => { try { if (IB.planId) fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'ibCancel', planId: IB.planId }), keepalive: true }); } catch (e) {} });
+</script>
+
 </body>
 </html>

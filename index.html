@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16c">
+  <meta name="sh-build" content="2026-12-16d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1358,7 +1358,11 @@
       </div>
       <input type="text" id="price-search-kw" class="search-bar-only" placeholder="ASINや商品名で一発検索..." oninput="invCurrentPage=1; renderInventoryList();">
       <!-- 🌟(13q)カートを取られている商品だけに絞る -->
-      <div style="display:flex; justify-content:flex-end; margin:6px 0 8px;">
+      <div style="display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; margin:6px 0 8px;">
+        <!-- 🌟(16d)長期在庫(仕入日から30・60・90日以上)だけに絞る。該当がある時だけ出す -->
+        <button id="priceDays30Btn" class="priceDaysBtn" data-d="30" onclick="togglePriceDays(30)" style="display:none;">30日以上</button>
+        <button id="priceDays60Btn" class="priceDaysBtn" data-d="60" onclick="togglePriceDays(60)" style="display:none;">60日以上</button>
+        <button id="priceDays90Btn" class="priceDaysBtn" data-d="90" onclick="togglePriceDays(90)" style="display:none;">90日以上</button>
         <button id="priceCartOnlyBtn" onclick="togglePriceCartOnly()" style="padding:6px 12px; border-radius:16px; border:1px solid #feb2b2; background:#fff; color:#c53030; font-size:12px; font-weight:bold; cursor:pointer;">カート取られのみ</button>
       </div>
       
@@ -2280,6 +2284,24 @@
     // 🌟(13m)カートを取られている件数(価格改定の一覧から数えたもの)をバッジとお知らせに出す。0件なら両方消す
     // 🌟(13q)価格改定の「🛒 カート取られのみ」。カートを持っている出品があり、それが自分ではない商品(ホームのバッジと同じ決め方)
     window.PRICE_CART_ONLY = false;
+    window.PRICE_DAYS_MIN = 0; // 🌟(16d)長期在庫の絞り込み(0=なし、30/60/90=その日数以上)
+    function invDaysOf(item) { const m = String((item && item.daysText) || '').match(/(\d+)日以上/); return m ? Number(m[1]) : 0; }
+    function priceDaysBtnUpdate() {
+      const data = globalInventoryData || [];
+      [30, 60, 90].forEach(d => {
+        const b = document.getElementById('priceDays' + d + 'Btn'); if (!b) return;
+        const n = data.filter(x => invDaysOf(x) >= d).length;
+        if (n === 0 && window.PRICE_DAYS_MIN === d) window.PRICE_DAYS_MIN = 0;
+        const on = window.PRICE_DAYS_MIN === d;
+        b.style.cssText = `display:${n > 0 ? 'inline-block' : 'none'}; padding:6px 12px; border-radius:16px; border:1px solid #feb2b2; background:${on ? '#ea4335' : '#fff'}; color:${on ? '#fff' : '#c53030'}; font-size:12px; font-weight:bold; cursor:pointer;`;
+        b.innerText = `${d}日以上(${n})` + (on ? ' ✓' : '');
+      });
+    }
+    function togglePriceDays(d) {
+      window.PRICE_DAYS_MIN = (window.PRICE_DAYS_MIN === d) ? 0 : d;
+      invCurrentPage = 1;
+      renderInventoryList();
+    }
     // 🌟(15z21)【カート怪しい】APIは「カートは自分」と言っていても、自分より上のコンディションのFBAの相手が
     //   自分の値段+500円以内にいると、実際は相手がカートを取っていることが多い。「カート取られ」と同じに数える。
     const CART_SUSPECT_GAP = 500;
@@ -2930,7 +2952,7 @@
     }
     function openView(viewId, isBack = false) {
       // 🌟(13q)価格改定を普通に開いた時は「カート取られのみ」をオフ。ホームのお知らせから開いた時だけオン
-      if (viewId === 'view-price' && !isBack) { window.PRICE_CART_ONLY = !!window.__priceCartOnlyNext; window.__priceCartOnlyNext = false; }
+      if (viewId === 'view-price' && !isBack) { window.PRICE_CART_ONLY = !!window.__priceCartOnlyNext; window.__priceCartOnlyNext = false; window.PRICE_DAYS_MIN = 0; }
       // 🌟 離れる画面のスクロール位置を覚えておく
       if (currentActiveView) viewScrollPos[currentActiveView] = window.scrollY || 0;
       if (!isBack && currentActiveView !== viewId) {
@@ -4839,6 +4861,8 @@ async function syncPatrolData() {
           // 🌟(13q)カートを取られている商品だけに絞る(ボタンに件数も出す)
           priceCartOnlyBtnUpdate();
           if (window.PRICE_CART_ONLY) filtered = filtered.filter(isCartLostItem);
+          priceDaysBtnUpdate();
+          if (window.PRICE_DAYS_MIN) filtered = filtered.filter(x => invDaysOf(x) >= window.PRICE_DAYS_MIN);
           
           const countEl = document.getElementById('inventoryCount'); { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; countEl.innerText = `現在の商品: ${filtered.length}件` + (fc > 0 ? ` ・自動追従中 ${fc}件` : ''); } // 🌟(15z)
           const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE) || 1;
@@ -4853,7 +4877,7 @@ async function syncPatrolData() {
             const uniqueId = "inv_" + start + "_" + index; 
             let badgeHtml = "";
             if (item.daysText) {
-              let bColor = "#6d9eeb"; if (item.daysText.includes("30")) bColor = "#ea4335"; else if (item.daysText.includes("21")) bColor = "#fbbc04"; 
+              let bColor = "#6d9eeb"; if (invDaysOf(item) >= 30) bColor = "#ea4335"; else if (item.daysText.includes("21")) bColor = "#fbbc04"; 
               badgeHtml = `<span style="background:${bColor}; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px;">${item.daysText}</span>`;
             }
             badgeHtml += priceAlertBadges(item, uniqueId);

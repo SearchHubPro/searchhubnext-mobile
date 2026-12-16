@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16u">
+  <meta name="sh-build" content="2026-12-16v">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10561,7 +10561,11 @@ const IB_PREP_OPTS = [['NONE','梱包不要'],['FRAGILE','割れ物(プチプチ
 function ibLastBox() { try { return JSON.parse(AppStorage.get('sh_ib_lastbox', '') || 'null') || { l: '', w: '', h: '', kg: '' }; } catch (e) { return { l: '', w: '', h: '', kg: '' }; } }
 
 // ① 選ぶ・箱を入れる
-function ibOpen() {
+async function ibOpen() {
+  // 🌟(16v)セラセンで取り消した納品があれば、記録を消してから一覧を出す
+  ibModal('<div style="font-size:14px;">確認しています...</div>');
+  try { const sy = await ibCall({ command: 'ibSync' }); if (sy && sy.cleared > 0) await loadLedgerData(true); } catch (e) {}
+  ibCloseModal();
   const items = ibCandidates();
   if (!items.length) { alert('納品できる「登録済み」のFBA商品がありません'); return; }
   IB.planId = ''; IB.quote = null;

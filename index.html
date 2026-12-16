@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16r">
+  <meta name="sh-build" content="2026-12-16s">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10671,7 +10671,7 @@ function ibShowQuote() {
   });
   h += `<div style="display:flex; gap:8px; margin-top:10px;">
       <button onclick="ibAbort()" style="${IB_BTN('#edf2f7', '#2d3748')} flex:1;">やめる</button>
-      <button onclick="ibConfirm(this)" style="${IB_BTN('#dd6b20', '#fff')} flex:2;">この内容で確定</button></div>`;
+      <button onclick="ibConfirm(this)" style="${IB_BTN('#007A8A', '#fff')} flex:2;">この内容で確定</button></div>`;
   window.__ibOpts = opts;
   ibModal(h);
 }

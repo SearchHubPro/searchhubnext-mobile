@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17c">
+  <meta name="sh-build" content="2026-12-17d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5848,6 +5848,8 @@ async function syncPatrolData() {
       if (item.amazonListed === false) return 'フリマ出品';
       if (item.shipChannel === 'MFN') return '出品中';
       if (item.fbaStage === 'inbound') return '納品中';
+      // (17d)アプリで納品を確定した商品は、倉庫で買える状態になるまで納品中
+      if (item.inboundPlanId && item.fbaStage !== 'available' && item.amazonBuyable !== true) return '納品中';
       if (item.fbaStage === 'available' || item.amazonBuyable === true) return '出品中';
       // (16k)倉庫にある(買える)と分かるまでは登録済み。登録したばかりでFBA在庫にまだ載っていない分もここ
       return '登録済み';

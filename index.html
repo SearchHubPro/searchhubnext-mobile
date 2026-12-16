@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16n">
+  <meta name="sh-build" content="2026-12-16o">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1009,7 +1009,7 @@
         <button onclick="openFleaRegisterModal()" style="background:#d69e2e; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-store"></i> フリマ登録
         </button>
-        <button onclick="openCsvExportModal()" style="background:#38a169; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <button id="ledgerCsvBtn" onclick="openCsvExportModal()" style="display:none; background:#38a169; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-file-csv"></i> CSV出力
         </button>
         <button onclick="loadLedgerData()" style="background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
@@ -5756,7 +5756,7 @@ async function syncPatrolData() {
             if (year && years.length > 0) {
               note.innerHTML = `いま出しているのは <b>${year}年</b> の分だけです。ほかの年は上の年で切り替えてください。`
                 + `<br>まだ売れていない在庫（未検品〜出品中）は、仕入れた年に関係なくいつでも出ます。`
-                + `<br>CSV書き出しは年に関係なく全期間を出します。`;
+                + (window.SH_SHOW_LEDGER_CSV ? `<br>CSV書き出しは年に関係なく全期間を出します。` : '');
               note.style.display = 'block';
             } else {
               note.style.display = 'none';
@@ -5835,6 +5835,10 @@ async function syncPatrolData() {
           const table = document.getElementById('ledgerTable');
           if(table) table.classList.toggle('sales-mode');
         };
+    // 🌟(16o)販売管理の「↑出品する/↓出品取消」(帳簿の印だけ)と「CSV出力」は隠している。true にすれば元通り出る
+    window.SH_SHOW_LEDGER_TOGGLE = false;
+    window.SH_SHOW_LEDGER_CSV = false;
+    if (window.SH_SHOW_LEDGER_CSV) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('ledgerCsvBtn'); if (b) b.style.display = ''; });
     // 🌟(16j)出品中の行を細かく分ける。登録済み=Amazonに登録しただけ(ラベル前) / 納品中=ラベル済み〜受領中 / 出品中=買える
     //   FBA在庫の段階(fbaStage)は10分ごとにAmazonのFBA在庫を見て入る。自己発送・フリマはそのまま
     function ledgerSubStatus(item) {
@@ -5909,7 +5913,7 @@ async function syncPatrolData() {
         const estProfitColor = (expectedProfit >= 0) ? "#07A27B" : "#e53e3e";
         const actualProfitColor = (Number(item.profit || 0) >= 0) ? "#07A27B" : "#e53e3e";
         let listToggleBtn = '';
-        if (item.status === '未検品' || item.status === '納品待ち' || item.status === '出品中') {
+        if (window.SH_SHOW_LEDGER_TOGGLE && (item.status === '未検品' || item.status === '納品待ち' || item.status === '出品中')) {
            listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:${(item.status === '納品待ち' || item.status === '未検品') ? '#f0fff4' : '#fff5f5'}; color:${(item.status === '納品待ち' || item.status === '未検品') ? '#2f855a' : '#c53030'}; border:1px solid ${(item.status === '納品待ち' || item.status === '未検品') ? '#c6f6d5' : '#feb2b2'}; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas ${(item.status === '納品待ち' || item.status === '未検品') ? 'fa-arrow-up' : 'fa-arrow-down'}"></i> ${(item.status === '納品待ち' || item.status === '未検品') ? '出品する' : '出品取消'}</button>`;
         } else if (item.status === '返金済み' || item.status === '補填済み') {
            listToggleBtn = `<button onclick="relistLedgerItem('${item.no}', this)" style="flex:1; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-redo"></i> 再出品</button>`;

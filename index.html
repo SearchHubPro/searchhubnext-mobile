@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16w">
+  <meta name="sh-build" content="2026-12-16x">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10545,14 +10545,19 @@ async function ibCall(o) {
 function ibCandidates() {
   return (globalLedgerData || []).filter(x => typeof ledgerSubStatus === 'function' && ledgerSubStatus(x) === '登録済み' && x.shipChannel !== 'MFN' && !x.inboundPlanId && x.sku);
 }
-function ibModal(html) {
+function ibModal(html, full) {
   let ov = document.getElementById('ibModal');
   if (!ov) {
     ov = document.createElement('div'); ov.id = 'ibModal';
     ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99998; display:flex; align-items:flex-start; justify-content:center; overflow:auto; padding:20px 10px;';
     document.body.appendChild(ov);
   }
-  ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; box-sizing:border-box;">${html}</div>`;
+  // 🌟(16x)商品を選ぶ画面は下のメニューも隠して、画面の一番下まで伸ばす
+  ov.style.alignItems = full ? 'stretch' : 'flex-start';
+  ov.style.paddingBottom = full ? 'calc(10px + env(safe-area-inset-bottom))' : '20px';
+  ov.innerHTML = full
+    ? `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; box-sizing:border-box; display:flex; flex-direction:column; min-height:0;">${html}</div>`
+    : `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; box-sizing:border-box;">${html}</div>`;
   return ov;
 }
 function ibCloseModal() { const ov = document.getElementById('ibModal'); if (ov) ov.remove(); }
@@ -10585,14 +10590,16 @@ async function ibOpen() {
     <div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品を作る(パートナーキャリア)</div>
     <div style="font-size:11px; color:#718096; margin-bottom:10px;">「登録済み」のFBA商品から選びます。確定するまでお金はかかりません。</div>
     <div style="display:flex; align-items:center; font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button><span id="ibSelCount" style="margin-left:auto; font-size:12px; color:#007A8A;">選択中 0件</span></div>
-    <div style="max-height:260px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
+    <div style="flex:1 1 0; min-height:160px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
+    <div style="flex:0 1 auto; min-height:0; overflow:auto;">
     <div style="font-size:12px; font-weight:bold; margin:6px 0;">② 箱の数 <select id="ibBoxN" onchange="ibRenderBoxes()" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select><span style="font-weight:normal; font-size:11px; color:#718096; margin-left:6px;">2箱以上は、下で商品ごとに入れる箱を選びます</span></div>
     <div id="ibBoxes"></div>
     <div id="ibAssign"></div>
-    <div style="display:flex; gap:8px; margin-top:14px;">
+    </div>
+    <div style="display:flex; gap:8px; margin-top:14px; flex:none;">
       <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} flex:1;">閉じる</button>
       <button onclick="ibStartQuote(this)" style="${IB_BTN('#007A8A', '#fff')} flex:2;">送料を出す</button>
-    </div>`);
+    </div>`, true);
   window.__ibLb = lb;
   ibRenderBoxes();
   // 🌟(16s)今Amazonに登録されている梱包カテゴリーを初期値に

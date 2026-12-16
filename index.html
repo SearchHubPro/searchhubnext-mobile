@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17b">
+  <meta name="sh-build" content="2026-12-17c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10564,7 +10564,8 @@ function ibCloseModal() { const ov = document.getElementById('ibModal'); if (ov)
 const IB_BTN = (bg, fg) => `padding:10px 14px; border:none; border-radius:8px; background:${bg}; color:${fg}; font-weight:bold; font-size:13px; cursor:pointer;`;
 const IB_INP = 'width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; box-sizing:border-box; text-align:right;';
 const IB_PAGE_TYPES = [['A4_24_70x37','24面 70×37mm'],['A4_24_70x36','24面 70×36mm'],['A4_24_66x35','24面 66×35mm'],['A4_24_64x33','24面 64×33mm'],['A4_24','24面(標準)'],['A4_24i','24面(i)'],['A4_21','21面'],['A4_27','27面'],['A4_40_52x29','40面 52×29mm'],['A4_44_48x25','44面 48×25mm']];
-const IB_PREP_OPTS = [['NONE','梱包不要'],['FRAGILE','割れ物(プチプチ)'],['LIQUID','液体(袋入れ)'],['GRANULAR','粒状・粉(袋入れ)'],['TEXTILE','布製品(袋入れ)'],['BABY','ベビー用品(袋入れ)'],['SHARP','鋭利な物(プチプチ)'],['ADULT','アダルト(黒い袋)'],['SMALL','小さい物(袋入れ)'],['SET','セット商品(シール)'],['PERFORATED','ミシン目のある包装(袋入れ)'],['HANGER','ハンガーにかける衣類']];
+// 🌟(17b)日本のAmazonが受け付ける8つだけ(鋭利な物・アダルト・セット商品・ハンガーは「この国では使えない」で断られる)
+const IB_PREP_OPTS = [['NONE','梱包不要'],['FRAGILE','割れ物(プチプチ)'],['LIQUID','液体(袋入れ)'],['GRANULAR','粒状・粉(袋入れ)'],['TEXTILE','布製品(袋入れ)'],['BABY','ベビー用品(袋入れ)'],['SMALL','小さい物(袋入れ)'],['PERFORATED','ミシン目のある包装(袋入れ)']];
 // 🌟(17a)梱包を選ぶ窓(画面の真ん中に出す)
 function ibPrepSet(b, v) { const o = IB_PREP_OPTS.find(x => x[0] === v) || IB_PREP_OPTS[0]; b.dataset.value = o[0]; b.innerText = `梱包: ${o[1]} ▾`; b.style.borderColor = o[0] === 'NONE' ? '#cbd5e0' : '#007A8A'; b.style.color = o[0] === 'NONE' ? '#2d3748' : '#007A8A'; }
 function ibPrepPick(b) {

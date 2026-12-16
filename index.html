@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17a">
+  <meta name="sh-build" content="2026-12-17b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10607,6 +10607,7 @@ async function ibOpen() {
     <div style="display:flex; align-items:center; font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button><span id="ibSelCount" style="margin-left:auto; font-size:12px; color:#007A8A;">選択中 0件</span></div>
     <div style="flex:1 1 0; min-height:160px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
     <div style="flex:0 1 auto; min-height:0; overflow:auto;">
+    <div style="font-size:12px; font-weight:bold; margin:6px 0;">発送日 <select id="ibShipDate" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${(() => { const w = ['日','月','火','水','木','金','土']; let o = ''; for (let i = 0; i <= 14; i++) { const d = new Date(Date.now() + 9 * 3600000 + i * 86400000); const v = d.toISOString().slice(0, 10); o += `<option value="${v}" ${i === 1 ? 'selected' : ''}>${d.getUTCMonth() + 1}/${d.getUTCDate()}(${w[d.getUTCDay()]})${i === 0 ? ' 今日' : i === 1 ? ' 明日' : ''}</option>`; } return o; })()}</select></div>
     <div style="font-size:12px; font-weight:bold; margin:6px 0;">② 箱の数 <select id="ibBoxN" onchange="ibRenderBoxes()" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select><span style="font-weight:normal; font-size:11px; color:#718096; margin-left:6px;">2箱以上は、下で商品ごとに入れる箱を選びます</span></div>
     <div id="ibBoxes"></div>
     <div id="ibAssign"></div>
@@ -10670,9 +10671,11 @@ async function ibStartQuote(btn) {
   }
   try { AppStorage.set('sh_ib_lastbox', JSON.stringify({ l: boxes[0].l, w: boxes[0].w, h: boxes[0].h, kg: boxes[0].kg })); } catch (e) {}
   IB.ids = ids; IB.boxCount = boxes.length;
+  // 🌟(17b)梱包・発送日は画面を切り替える前に読む(切り替えた後だと梱包が空=全部「不要」で送られていた)
+  const prep = {}; document.querySelectorAll('.ibPrep').forEach(b => { const row = b.closest('.ibRow'); const chk = row && row.querySelector('.ibChk'); if (chk && chk.checked) prep[b.dataset.sku] = b.dataset.value || 'NONE'; });
+  IB.skus = Object.keys(prep); { const sdEl = document.getElementById('ibShipDate'); IB.shipDate = sdEl ? sdEl.value : ''; }
   ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">送料を出しています</div><div id="ibProg" style="font-size:13px; color:#4a5568; line-height:1.8;">① 納品プランを作っています...(30秒ほど)</div>`);
   let j;
-  const prep = {}; document.querySelectorAll('.ibPrep').forEach(b => { const row = b.closest('.ibRow'); const chk = row && row.querySelector('.ibChk'); if (chk && chk.checked) prep[b.dataset.sku] = b.dataset.value || 'NONE'; });
   try { j = await ibCall({ command: 'ibStart', boxes, prep }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   if (j.planId) IB.planId = j.planId;
   if (!j.success) return ibFail(j.message);
@@ -10729,7 +10732,7 @@ async function ibPackGroups(btn) {
 async function ibQuoteStep() {
   document.getElementById('ibProg').innerHTML = '① 納品プランを作りました<br>② 納品先と送料を出しています...(30秒ほど)';
   let q;
-  try { q = await ibCall({ command: 'ibQuote', planId: IB.planId }); } catch (e) { q = { success: false, message: '通信エラー' }; }
+  try { q = await ibCall({ command: 'ibQuote', planId: IB.planId, shipDate: IB.shipDate || '', skus: IB.skus || [] }); } catch (e) { q = { success: false, message: '通信エラー' }; }
   if (!q.success) return ibFail(q.message);
   IB.quote = q;
   ibShowQuote();
@@ -10751,7 +10754,16 @@ function ibShowQuote() {
   const q = IB.quote;
   const opts = q.options.filter(o => o.carriers.length);
   let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品先と送料</div>
-    <div style="font-size:11px; color:#718096; margin-bottom:10px;">発送準備の日:${ibEsc(String(q.readyToShip || '').slice(0, 10))}(集荷はヤマトのアプリで頼んでください)</div>`;
+    <div style="font-size:11px; color:#718096; margin-bottom:10px;">発送日:${ibEsc(IB.shipDate || String(q.readyToShip || '').slice(0, 10))}(集荷はヤマトのアプリで頼んでください)</div>`;
+  // 🌟(17b)Amazonに今入っている梱包(読み直した結果)
+  { const pn = q.prepNow || {}; const ks = Object.keys(pn);
+    if (ks.length) {
+      const nm = v => ((IB_PREP_OPTS.find(o => o[0] === v) || [v, v || '不明'])[1]);
+      const cnt = {}; ks.forEach(k => { cnt[pn[k]] = (cnt[pn[k]] || 0) + 1; });
+      const byS = {}; (globalLedgerData || []).forEach(x => { if (x.sku) byS[x.sku] = x; });
+      const special = ks.filter(k => pn[k] !== 'NONE');
+      h += `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; margin-bottom:10px; font-size:11px;"><div style="font-weight:bold; font-size:12px; margin-bottom:4px;">Amazonに入った梱包</div><div>${Object.keys(cnt).map(c => `${ibEsc(nm(c))} ${cnt[c]}点`).join(' / ')}</div>${special.map(k => `<div style="color:#007A8A; margin-top:2px;">・No.${ibEsc((byS[k] || {}).no || '')} ${ibEsc(String((byS[k] || {}).title || k).slice(0, 24))} → ${ibEsc(nm(pn[k]))}</div>`).join('')}</div>`;
+    } }
   opts.forEach((o, oi) => {
     h += `<div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px;">
       <div style="font-size:12px; font-weight:bold; margin-bottom:6px;">納品先:${o.warehouses.map(ibEsc).join('・')}(${o.shipments.length}か所)/振り分け手数料 ¥${Number(o.fee || 0).toLocaleString()}</div>` +

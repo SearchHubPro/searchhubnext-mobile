@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16v">
+  <meta name="sh-build" content="2026-12-16w">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -792,6 +792,8 @@
         <button class="dash-btn" onclick="openView('view-monthly-purchase')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>月別仕入情報</button>
         <button class="dash-btn" onclick="openView('view-monthly-sales')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5"></path><path d="M12 6.5V8"></path><path d="M12 16v1.5"></path></svg>月別販売情報</button>
         
+                <!-- 🌟(16w)納品を作る(オーナーだけ。経費一覧の左) -->
+                <button id="ibMenuBtn" class="dash-btn" onclick="ibOpen()" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.5" r="1.5"></circle><circle cx="17" cy="17.5" r="1.5"></circle></svg>納品を作る</button>
                 <button class="dash-btn" onclick="openView('view-expense'); loadExpenseListData();"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path></svg>経費一覧</button>
         <!-- 🌟(14i)情報設定は⚙️設定の「📒 帳簿」から開く -->
       </div>
@@ -1012,8 +1014,7 @@
         <button id="ledgerCsvBtn" onclick="openCsvExportModal()" style="display:none; background:#38a169; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-file-csv"></i> CSV出力
         </button>
-        <button id="ibOpenBtn" onclick="ibOpen()" style="display:none; background:#dd6b20; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);"><i class="fas fa-truck"></i> 納品を作る</button>
-          <button onclick="loadLedgerData()" style="background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
+        <button onclick="loadLedgerData()" style="background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:6px; font-size:10px; font-weight:bold; box-shadow:0 2px 4px rgba(0,0,0,0.1);">
           <i class="fas fa-sync-alt"></i> 最新を取得
         </button>
         <span style="font-size:11px; font-weight:bold; color:#4a5568; margin-left:auto;" id="ledgerCount">表示中: ---件</span>
@@ -5802,7 +5803,7 @@ async function syncPatrolData() {
             const sig = JSON.stringify(json.data);
             if (silent && sig === window.__ledgerSig) return;
             window.__ledgerSig = sig;
-            globalLedgerData = json.data; window.globalCardNames = json.cardNames || []; window.IB_OWNER = !!json.ibOwner; { const ib = document.getElementById('ibOpenBtn'); if (ib) ib.style.display = window.IB_OWNER ? '' : 'none'; } // 🌟(16r)
+            globalLedgerData = json.data; window.globalCardNames = json.cardNames || []; window.IB_OWNER = !!json.ibOwner; { const ib = document.getElementById('ibMenuBtn'); if (ib) ib.style.display = window.IB_OWNER ? '' : 'none'; } // 🌟(16r)
             if (!silent) ledgerCurrentPage = 1;
             const keepY = window.scrollY;
             renderLedgerList();
@@ -10557,14 +10558,17 @@ function ibModal(html) {
 function ibCloseModal() { const ov = document.getElementById('ibModal'); if (ov) ov.remove(); }
 const IB_BTN = (bg, fg) => `padding:10px 14px; border:none; border-radius:8px; background:${bg}; color:${fg}; font-weight:bold; font-size:13px; cursor:pointer;`;
 const IB_INP = 'width:100%; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; box-sizing:border-box; text-align:right;';
+const IB_PAGE_TYPES = [['A4_24_70x37','24面 70×37mm'],['A4_24_70x36','24面 70×36mm'],['A4_24_66x35','24面 66×35mm'],['A4_24_64x33','24面 64×33mm'],['A4_24','24面(標準)'],['A4_24i','24面(i)'],['A4_21','21面'],['A4_27','27面'],['A4_40_52x29','40面 52×29mm'],['A4_44_48x25','44面 48×25mm']];
 const IB_PREP_OPTS = [['NONE','梱包不要'],['FRAGILE','割れ物(プチプチ)'],['LIQUID','液体(袋入れ)'],['GRANULAR','粒状・粉(袋入れ)'],['TEXTILE','布製品(袋入れ)'],['BABY','ベビー用品(袋入れ)'],['SHARP','鋭利な物(プチプチ)'],['ADULT','アダルト(黒い袋)'],['SMALL','小さい物(袋入れ)'],['SET','セット商品(シール)'],['PERFORATED','ミシン目のある包装(袋入れ)'],['HANGER','ハンガーにかける衣類']];
 function ibLastBox() { try { return JSON.parse(AppStorage.get('sh_ib_lastbox', '') || 'null') || { l: '', w: '', h: '', kg: '' }; } catch (e) { return { l: '', w: '', h: '', kg: '' }; } }
 
 // ① 選ぶ・箱を入れる
+// 🌟(16w)メニューの「納品を作る」はオーナーだけに出す
+setTimeout(async () => { try { const j = await ibCall({ command: 'ibOwnerCheck' }); window.IB_OWNER = !!(j && j.owner); const b = document.getElementById('ibMenuBtn'); if (b) b.style.display = window.IB_OWNER ? '' : 'none'; } catch (e) {} }, 3000);
 async function ibOpen() {
   // 🌟(16v)セラセンで取り消した納品があれば、記録を消してから一覧を出す
   ibModal('<div style="font-size:14px;">確認しています...</div>');
-  try { const sy = await ibCall({ command: 'ibSync' }); if (sy && sy.cleared > 0) await loadLedgerData(true); } catch (e) {}
+  try { const sy = await ibCall({ command: 'ibSync' }); if ((sy && sy.cleared > 0) || !(globalLedgerData || []).length) await loadLedgerData(true); } catch (e) {}
   ibCloseModal();
   const items = ibCandidates();
   if (!items.length) { alert('納品できる「登録済み」のFBA商品がありません'); return; }
@@ -10580,9 +10584,9 @@ async function ibOpen() {
   ibModal(`
     <div style="font-size:16px; font-weight:bold; margin-bottom:6px;">納品を作る(パートナーキャリア)</div>
     <div style="font-size:11px; color:#718096; margin-bottom:10px;">「登録済み」のFBA商品から選びます。確定するまでお金はかかりません。</div>
-    <div style="font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button></div>
+    <div style="display:flex; align-items:center; font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button><span id="ibSelCount" style="margin-left:auto; font-size:12px; color:#007A8A;">選択中 0件</span></div>
     <div style="max-height:260px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
-    <div style="font-size:12px; font-weight:bold; margin:6px 0;">② 箱の数 <select id="ibBoxN" onchange="ibRenderBoxes()" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select></div>
+    <div style="font-size:12px; font-weight:bold; margin:6px 0;">② 箱の数 <select id="ibBoxN" onchange="ibRenderBoxes()" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select><span style="font-weight:normal; font-size:11px; color:#718096; margin-left:6px;">2箱以上は、下で商品ごとに入れる箱を選びます</span></div>
     <div id="ibBoxes"></div>
     <div id="ibAssign"></div>
     <div style="display:flex; gap:8px; margin-top:14px;">
@@ -10617,6 +10621,7 @@ function ibRenderBoxes() {
   ibRenderAssign();
 }
 function ibRenderAssign() {
+  { const sc = document.getElementById('ibSelCount'); if (sc) sc.innerText = `選択中 ${document.querySelectorAll('.ibChk:checked').length}件`; }
   const box = document.getElementById('ibAssign'); if (!box) return;
   const n = Number((document.getElementById('ibBoxN') || {}).value) || 1;
   const ids = [...document.querySelectorAll('.ibChk:checked')].map(c => c.value);
@@ -10649,6 +10654,57 @@ async function ibStartQuote(btn) {
   try { j = await ibCall({ command: 'ibStart', boxes, prep }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   if (j.planId) IB.planId = j.planId;
   if (!j.success) return ibFail(j.message);
+  if (j.needGroups) { IB.groups = j.groups; return ibShowGroups(); }
+  return ibQuoteStep();
+}
+// 🌟(16w)Amazonがまとまりを分けた時(大型と標準など)、まとまりごとに箱を入れる
+function ibShowGroups() {
+  const lb = ibLastBox();
+  const bySku = {}; IB.ids.forEach(id => { const it = (globalLedgerData || []).find(x => String(x.id) === String(id)); if (it) (bySku[it.sku] ||= []).push(it); });
+  let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:6px;">Amazonが${IB.groups.length}つに分けました</div>
+    <div style="font-size:11px; color:#718096; margin-bottom:10px;">大型と標準などで、別々の箱で送る必要があります。まとまりごとに箱を入れてください。</div>`;
+  IB.groups.forEach((g, gi) => {
+    const items = g.skus.flatMap(sq => (bySku[sq.msku] || []).slice(0, sq.quantity));
+    h += `<div class="ibGrp" data-g="${ibEsc(g.groupId)}" style="border:2px solid #b2dadf; border-radius:10px; padding:10px; margin-bottom:10px;">
+      <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">まとまり${gi + 1}(${items.length}点)</div>
+      <div style="font-size:11px; color:#4a5568; margin-bottom:6px;">${items.map(it => `No.${ibEsc(it.no)} ${ibEsc(String(it.title || '').slice(0, 22))}`).join('<br>')}</div>
+      <div class="ibGItems" data-ids="${ibEsc(items.map(it => it.id).join(','))}"></div>
+      <div style="font-size:12px; font-weight:bold; margin:4px 0;">箱の数 <select class="ibGN" onchange="ibRenderGroupBoxes(this.closest('.ibGrp'))" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0;">${[1,2,3,4,5].map(n => `<option value="${n}">${n}箱</option>`).join('')}</select></div>
+      <div class="ibGBoxes"></div><div class="ibGAssign"></div></div>`;
+  });
+  h += `<div style="display:flex; gap:8px; margin-top:8px;"><button onclick="ibAbort()" style="${IB_BTN('#edf2f7', '#2d3748')} flex:1;">やめる</button><button onclick="ibPackGroups(this)" style="${IB_BTN('#007A8A', '#fff')} flex:2;">送料を出す</button></div>`;
+  ibModal(h);
+  window.__ibLb = lb;
+  document.querySelectorAll('.ibGrp').forEach(g => ibRenderGroupBoxes(g));
+}
+function ibRenderGroupBoxes(g) {
+  const n = Number(g.querySelector('.ibGN').value) || 1;
+  const lb = window.__ibLb || {};
+  let h = '';
+  for (let i = 0; i < n; i++) h += `<div class="ibGB" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:10px; color:#718096; margin-bottom:6px;">
+      <div>箱${i + 1} 縦<input class="ibL" type="number" inputmode="decimal" value="${ibEsc(lb.l)}" style="${IB_INP}"></div><div>横<input class="ibW" type="number" inputmode="decimal" value="${ibEsc(lb.w)}" style="${IB_INP}"></div>
+      <div>高さ<input class="ibH" type="number" inputmode="decimal" value="${ibEsc(lb.h)}" style="${IB_INP}"></div><div>重さkg<input class="ibKg" type="number" inputmode="decimal" step="0.1" value="${ibEsc(lb.kg)}" style="${IB_INP}"></div></div>`;
+  g.querySelector('.ibGBoxes').innerHTML = h;
+  const ids = String(g.querySelector('.ibGItems').dataset.ids || '').split(',').filter(Boolean);
+  g.querySelector('.ibGAssign').innerHTML = n <= 1 ? '' : ids.map(id => { const it = (globalLedgerData || []).find(x => String(x.id) === String(id)) || {}; return `<div style="display:flex; gap:6px; align-items:center; font-size:12px; padding:2px 0;"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">No.${ibEsc(it.no)} ${ibEsc(String(it.title || '').slice(0, 20))}</span><select class="ibGAsg" data-id="${ibEsc(id)}" style="padding:3px; border-radius:6px; border:1px solid #cbd5e0;">${Array.from({ length: n }, (_, i) => `<option value="${i}">箱${i + 1}</option>`).join('')}</select></div>`; }).join('');
+}
+async function ibPackGroups(btn) {
+  const groups = [];
+  for (const g of document.querySelectorAll('.ibGrp')) {
+    const ids = String(g.querySelector('.ibGItems').dataset.ids || '').split(',').filter(Boolean);
+    const boxes = [...g.querySelectorAll('.ibGB')].map(b => ({ l: Number(b.querySelector('.ibL').value), w: Number(b.querySelector('.ibW').value), h: Number(b.querySelector('.ibH').value), kg: Number(b.querySelector('.ibKg').value), ids: [] }));
+    if (boxes.some(b => !(b.l > 0 && b.w > 0 && b.h > 0 && b.kg > 0))) return alert('箱のサイズと重さを全部入れてください');
+    if (boxes.length === 1) boxes[0].ids = ids.slice();
+    else { const asg = {}; g.querySelectorAll('.ibGAsg').forEach(s => asg[s.dataset.id] = Number(s.value) || 0); ids.forEach(id => boxes[asg[id] || 0].ids.push(id)); if (boxes.some(b => !b.ids.length)) return alert('空の箱があります'); }
+    groups.push({ groupId: g.dataset.g, boxes });
+  }
+  IB.boxCount = groups.reduce((a, g) => a + g.boxes.length, 0);
+  ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">送料を出しています</div><div id="ibProg" style="font-size:13px; color:#4a5568; line-height:1.8;">① 箱の情報を送っています...</div>`);
+  let j; try { j = await ibCall({ command: 'ibPack', planId: IB.planId, groups }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  if (!j.success) return ibFail(j.message);
+  return ibQuoteStep();
+}
+async function ibQuoteStep() {
   document.getElementById('ibProg').innerHTML = '① 納品プランを作りました<br>② 納品先と送料を出しています...(30秒ほど)';
   let q;
   try { q = await ibCall({ command: 'ibQuote', planId: IB.planId }); } catch (e) { q = { success: false, message: '通信エラー' }; }
@@ -10714,9 +10770,11 @@ async function ibConfirm(btn) {
 // ④ ラベル
 async function ibShowLabels(planId, justConfirmed) {
   ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました' : 'ラベル'}</div><div style="font-size:13px; color:#4a5568;">ラベルを用意しています...</div>`);
-  let j; try { j = await ibCall({ command: 'ibLabels', planId }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  const pt = AppStorage.get('sh_ib_pagetype', 'A4_24_70x37') || 'A4_24_70x37';
+  let j; try { j = await ibCall({ command: 'ibLabels', planId, pageType: pt }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   const L = (j && j.labels) || {};
   let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました。ラベルを印刷してください' : 'ラベル'}</div>`;
+  h += `<div style="font-size:12px; font-weight:bold; margin:4px 0;">商品ラベルのサイズ <select id="ibPageType" onchange="AppStorage.set('sh_ib_pagetype', this.value); ibShowLabels('${ibEsc(planId)}')" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0; font-size:12px;">${IB_PAGE_TYPES.map(([v, t]) => `<option value="${v}" ${v === pt ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
   if (L.item) h += `<a href="${ibEsc(L.item)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#2b6cb0', '#fff')} text-decoration:none; margin-bottom:8px;">商品ラベル(A4 24面)を開く</a>`;
   (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(u)}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(A4 上下2枚)${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
   if (j && j.message) h += `<div style="font-size:11px; color:#c53030; margin:6px 0;">${ibEsc(j.message)}</div>`;

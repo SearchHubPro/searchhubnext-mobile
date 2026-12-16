@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16f">
+  <meta name="sh-build" content="2026-12-16g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3322,7 +3322,7 @@
       const thumbHtml = item.img
         ? '<img class="pl-thumb" src="' + escapeHtml(safeUrl(item.img)) + '" loading="lazy" alt="" onerror="this.onerror=null; this.style.display=\'none\';">'
         : '';
-      const titleHtml = '<div class="item-title"><a href="' + escapeHtml(safeUrl(item.url) || '#') + '" target="_blank" data-key="' + escapeHtml(uniqueKey) + '" data-url="' + escapeHtml(item.url) + '" onclick="markAsRead(this)">💎 ' + escapeHtml(item.title) + '</a></div>';
+      const titleHtml = '<div class="item-title"><a href="' + escapeHtml(safeUrl(item.url) || '#') + '" target="_blank" data-key="' + escapeHtml(uniqueKey) + '" data-url="' + escapeHtml(item.url) + '" onclick="markAsRead(this)">' + escapeHtml(item.title) + '</a></div>';
       const headHtml = function (inner) {
         return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + titleHtml + inner + '</div></div>';
       };
@@ -3341,7 +3341,7 @@
         //   これは悪い情報ではなく「ライバルがいない」という意味でもあるため、
         //   一発解析で確かめる、という次の一手まで書いておく。
         var shNoMarket = (item.marketUnclear === true && Number(item.usedOfferCount || 0) <= 1)
-          ? '💎 中古が枯れています（出品者' + Number(item.usedOfferCount || 0) + '人）。相場が出せないので一発解析で確かめてください。'
+          ? '中古が枯れています（出品者' + Number(item.usedOfferCount || 0) + '人）。相場が出せないので一発解析で確かめてください。'
           : '相場がまだ取れていません。一発解析で確かめてください。';
         return headHtml(
           '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + aiBadgeHtml(item, uniqueKey) +
@@ -4909,7 +4909,7 @@ async function syncPatrolData() {
               <div style="display:flex; gap:10px; align-items:flex-start;">
                 ${imgHtml}
                 <div style="flex:1; min-width:0;">
-                  <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.3; margin-bottom:6px;">💎 ${escapeHtml(item.title)}</div>
+                  <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.3; margin-bottom:6px;">${escapeHtml(item.title)}</div>
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
                     <span style="background:#e0f2fe; color:#0369a1; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${item.asin}</span>
                     <span style="font-size:10px; color:#4a5568; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</span>
@@ -5150,7 +5150,7 @@ async function syncPatrolData() {
                <div style="display:flex; gap:8px; align-items:flex-start; margin-bottom:8px;">
                   ${thumbHtml}
                   <div style="flex:1; min-width:0;">
-                    <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4;">💎 ${escapeHtml(item.title)}</div>
+                    <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4;">${escapeHtml(item.title)}</div>
                     ${orderHtml}
                   </div>
                </div>
@@ -5944,7 +5944,7 @@ async function syncPatrolData() {
           </div>
           <div style="display:flex; gap:10px; margin-bottom:8px;">
             ${thumbHtml}
-            <div style="flex:1; min-width:0; font-size:13px; font-weight:bold; color:#1a365d; line-height:1.4;">💎 ${escapeHtml(item.title) || '(商品名なし)'}</div>
+            <div style="flex:1; min-width:0; font-size:13px; font-weight:bold; color:#1a365d; line-height:1.4;">${escapeHtml(item.title) || '(商品名なし)'}</div>
           </div>
           <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
             <span style="font-family:monospace; background:#e0f2fe; color:#0369a1; padding:3px 6px; border-radius:4px; font-size:10px; font-weight:bold;">${escapeHtml(item.asin) || '-'}</span>

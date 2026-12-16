@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16g">
+  <meta name="sh-build" content="2026-12-16h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6850,6 +6850,19 @@ async function syncPatrolData() {
         if (j.success) {
           const it = (globalInventoryData || []).find(x => String(x.id) === String(rowId));
           if (it) it.price = price;
+          // 🌟(16h)手で値段を変えたら自動追従はオフ(サーバーが外した時だけ)。画面もその場で切り替える
+          if (j.followOff) {
+            if (it) it.autoFollow = false;
+            const cb = document.getElementById('fl_on_' + uniqueId);
+            if (cb) {
+              cb.checked = false;
+              const det = cb.closest('details');
+              const sm = det && det.querySelector('summary');
+              if (sm) [...sm.querySelectorAll('span')].forEach(sp => { if (sp.innerText.trim() === '自動追従中') sp.remove(); });
+            }
+            const countEl = document.getElementById('inventoryCount');
+            if (countEl) countEl.innerText = countEl.innerText.replace(/ ・自動追従中 \d+件$/, '') + (() => { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; return fc > 0 ? ` ・自動追従中 ${fc}件` : ''; })();
+          }
           btnEl.innerHTML = '反映しました';
           showToast(j.message || '反映しました');
           setTimeout(() => { btnEl.innerHTML = old; btnEl.disabled = false; }, 2500);

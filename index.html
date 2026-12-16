@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-16e">
+  <meta name="sh-build" content="2026-12-16f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2299,6 +2299,7 @@
     }
     function togglePriceDays(d) {
       window.PRICE_DAYS_MIN = (window.PRICE_DAYS_MIN === d) ? 0 : d;
+      if (window.PRICE_DAYS_MIN) window.PRICE_CART_ONLY = false; // (16f)カート取られのみと同時には押せない
       invCurrentPage = 1;
       renderInventoryList();
     }
@@ -2357,6 +2358,7 @@
     }
     function togglePriceCartOnly() {
       window.PRICE_CART_ONLY = !window.PRICE_CART_ONLY;
+      if (window.PRICE_CART_ONLY) window.PRICE_DAYS_MIN = 0; // (16f)日数の絞り込みと同時には押せない
       invCurrentPage = 1;
       renderInventoryList();
     }

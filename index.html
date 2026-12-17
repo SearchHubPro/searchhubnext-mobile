@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18x">
+  <meta name="sh-build" content="2026-12-18y">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -214,6 +214,14 @@
     table.pl-rows th:first-child { text-align: left; }
     table.pl-rows td { padding: 7px 6px; font-size: 13.5px; text-align: right; background: #f7fafc; border-top: 1px solid #e2e8f0; }
     table.pl-rows tr.pl-hit td { background: #f0fff4; }
+    /* 🌟(17y)列の幅を固定して、どのカード・どの行でも数字の位置をそろえる */
+    table.pl-rows { table-layout: fixed; }
+    table.pl-rows th:nth-child(1) { width: 24%; }
+    table.pl-rows th:nth-child(2), table.pl-rows th:nth-child(3) { width: 22%; }
+    table.pl-rows th:nth-child(4) { width: 32%; }
+    table.pl-rows th, table.pl-rows td { font-variant-numeric: tabular-nums; }
+    table.pl-rows td.pl-rk { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    table.pl-rows td.pl-p span { display: inline-block; width: 3.9em; text-align: right; }
     td.pl-rk { text-align: left; font-size: 11px; color: #718096; font-weight: 700; }
     td.pl-v { color: #2d3748; font-weight: 700; }
     td.pl-v2 { color: #4a5568; font-weight: 700; }
@@ -3465,7 +3473,7 @@
         '<td class="pl-rk">' + label + '</td>' +
         '<td class="pl-v">' + yen(souba) + '</td>' +
         '<td class="pl-v2">' + yen(limit) + '</td>' +
-        (isAuction ? '' : '<td class="pl-p">' + (profit !== null ? yen(profit) + '<span>' + rate + '%</span>' : '—') + '</td>') + '</tr>';
+        (isAuction ? '' : '<td class="pl-p">' + (profit !== null ? yen(profit) + '<span>' + Number(rate).toFixed(1) + '%</span>' : '—') + '</td>') + '</tr>';
     }
     // 開いた後に、一覧の商品の今の最安値・カートをAmazonに聞いて行を差し替える(サーバーが30分覚える)
     let shNowBusy = false;
@@ -3560,7 +3568,7 @@
         }
         const ok = has(profitVal) && Number(profitVal) > 0;
         const profitCell = has(profitVal)
-          ? yen(profitVal) + '<span>' + (has(rateVal) ? Number(rateVal) + '%' : '') + '</span>'
+          ? yen(profitVal) + '<span>' + (has(rateVal) ? Number(rateVal).toFixed(1) + '%' : '') + '</span>'
           : '—';
         return '<tr class="' + (!isAuction && ok ? 'pl-hit' : '') + '">' +
           '<td class="pl-rk">' + label + '</td>' +

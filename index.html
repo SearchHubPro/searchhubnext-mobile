@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17h">
+  <meta name="sh-build" content="2026-12-17i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10387,25 +10387,34 @@ async function syncPatrolData() {
         ov.addEventListener('click', close);
         setTimeout(close, 7000);
       }
+      // 🌟(17i)見逃し対策: ①サーバーにちゃんと聞けた時だけ「見た時刻」を進める(失敗したら20秒後にもう一度)
+      //   ②進めるのは「今」ではなく「最後に見せた売れた記録の時刻」 ③画面が見えていない時は見せずに取っておく
+      let retryT = 0;
       async function check(force) {
         if (busy || !celebOn()) return;
         if (!force && Date.now() - lastCheck < 60000) return;
-        lastCheck = Date.now();
         const mgr = AppStorage.get('sh_sniper_url', '') || AppStorage.get('sh_tensite_url', '');
         if (!mgr || !AppStorage.get('sh_supabase_key', '')) return;
         const seen = AppStorage.get(SEEN_KEY, '');
         if (!seen) { AppStorage.set(SEEN_KEY, new Date().toISOString()); return; }
         busy = true;
+        let ok = false;
         try {
           const res = await fetchWithAuth(mgr, { method: 'POST', body: JSON.stringify({ command: 'getJobLogs', soldOnly: true }) });
           const j = await res.json();
-          const since = new Date(seen).getTime();
-          const rows = (j && j.success && Array.isArray(j.data) ? j.data : [])
-            .filter((l) => /^🛒\s*売れた/.test(String(l.message || '')) && new Date(l.created_at).getTime() > since)
-            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-          AppStorage.set(SEEN_KEY, new Date().toISOString());
-          if (rows.length) show(rows.map((l) => parseSold(l.message)));
+          if (j && j.success && Array.isArray(j.data)) {
+            ok = true; lastCheck = Date.now();
+            const since = new Date(seen).getTime();
+            const rows = j.data
+              .filter((l) => /^🛒\s*売れた/.test(String(l.message || '')) && new Date(l.created_at).getTime() > since)
+              .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+            if (rows.length && document.visibilityState === 'visible') {
+              AppStorage.set(SEEN_KEY, new Date(rows[rows.length - 1].created_at).toISOString());
+              show(rows.map((l) => parseSold(l.message)));
+            }
+          }
         } catch (e) {} finally { busy = false; }
+        if (!ok) { clearTimeout(retryT); retryT = setTimeout(() => { if (document.visibilityState === 'visible') check(true); }, 20000); }
       }
       function shCelebrateTest() {
         show([{ title: 'サンプル ワイヤレスイヤホン A-100', qty: 1, profit: 3060 }, { title: 'サンプル デジタルカメラ B-101', qty: 1, profit: 5180 }]);

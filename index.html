@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17k">
+  <meta name="sh-build" content="2026-12-17n">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2400,6 +2400,7 @@
       const modeHtml = j.owner ? `<div style="${box} background:#faf5ff;">
           <span style="${lab}">精査のやり方(本人だけ)</span>
           ${[['minipc','ミニPC(今まで通り・写真も見る)'],['server','サーバー(お客さんと同じ・Haiku・文字だけ)'],['both','両方で比べる(札はミニPC、サーバーの判定は比べる用に残す)']].map(m => `<label style="display:flex; gap:6px; align-items:flex-start; font-size:12px; margin-bottom:4px; cursor:pointer;"><input type="radio" name="aiSrvMode" value="${m[0]}" ${j.mode === m[0] ? 'checked' : ''}>${m[1]}</label>`).join('')}
+          <button type="button" onclick="aiLessonOpen()" style="${bt('#fff','#4a5568')} border:1px solid #cbd5e0; width:100%; margin-top:8px;">教えた一覧(違っていた判定を教えた分)</button>
         </div>` : '';
       ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:460px; max-height:88vh; overflow:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><b style="font-size:15px;">AI精査</b><button onclick="document.getElementById('aiSrvModal').remove()" style="${bt('#edf2f7','#4a5568')}">閉じる</button></div>
@@ -3259,7 +3260,7 @@
       var v = String(item.aiVerdict || '');
       var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'] };
       if (!map[v]) return '';
-      AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '' };
+      AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '', url: item.url || '' };
       var mainB = '<span class="pl-badge pl-ai ' + map[v][1] + '" data-key="' + escapeHtml(uniqueKey) + '" onclick="showAiVerdict(event, this)">' + map[v][0] + ' ›</span>';
       // 🌟(AI精査・両方で比べる)本人だけ: サーバー(Haiku・文字だけ)の判定を灰色の小さい札で並べる。押すと理由
       var cv = String(item.aiCmpVerdict || '');
@@ -3291,6 +3292,19 @@
       var readBtn = window.__aiReadLink
         ? '<button style="background:#3182ce; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer; margin-right:8px;" onclick="aiVerdictMarkRead()">既読にする</button>'
         : '';
+      // 🌟(17n)本人だけ: AIの判定が違った時に、正しい判定とひとことを教える(ミニPCの判定に次から効く)
+      window.__aiTeach = { url: d.url || '', pick: '' };
+      var teachHtml = (window.IB_OWNER && d.url && String(el.getAttribute('data-key') || '').indexOf('|cmp') < 0)
+        ? '<div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">' +
+          '<div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">違っていたら教える(本人だけ)</div>' +
+          '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
+          ['買い', '要確認', 'あかん'].map(function (v) { return '<button type="button" class="aiTeachPick" data-v="' + v + '" onclick="aiTeachPick(this)" style="flex:1; padding:8px 0; border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">' + v + '</button>'; }).join('') +
+          '</div>' +
+          '<textarea id="aiTeachComment" maxlength="300" rows="3" placeholder="なぜ違うか(例:ジャンクと書いてある/型番の末尾違いは同じ物)" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:8px; font-size:14px;"></textarea>' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;"><span id="aiTeachMsg" style="font-size:12px; color:#718096;"></span>' +
+          '<button type="button" id="aiTeachSendBtn" onclick="aiTeachSend(this)" style="background:#007A8A; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;">教える</button></div>' +
+          '</div>'
+        : '';
       m.innerHTML = '<div class="modal-content" style="max-width:420px;">' +
         '<h3 style="margin-top:0;">AI判定</h3>' +
         '<div style="font-size:13px; color:#4a5568; margin-bottom:8px;">' + escapeHtml(d.title) + '</div>' +
@@ -3299,9 +3313,73 @@
         '<div style="font-size:14px; line-height:1.6; white-space:pre-wrap;">' + (escapeHtml(d.reason) || '—') + '</div>' +
         (d.note ? '<div style="margin-top:10px; font-size:12px; font-weight:bold; color:#4a5568;">メモ</div>' +
           '<div style="font-size:14px; line-height:1.6; white-space:pre-wrap;">' + escapeHtml(d.note) + '</div>' : '') +
+        teachHtml +
         '<div style="margin-top:16px; text-align:right;">' + readBtn + '<button style="background:#e2e8f0; color:#4a5568; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="document.getElementById(\'aiVerdictModal\').style.display=\'none\'">閉じる</button></div>' +
         '</div>';
       m.style.display = 'flex';
+    }
+    function aiTeachPick(btn) {
+      window.__aiTeach = window.__aiTeach || {};
+      window.__aiTeach.pick = btn.getAttribute('data-v');
+      document.querySelectorAll('.aiTeachPick').forEach(function (b) {
+        var on = b === btn;
+        b.style.background = on ? '#2d3748' : '#fff'; b.style.color = on ? '#fff' : '#4a5568'; b.style.borderColor = on ? '#2d3748' : '#cbd5e0';
+      });
+    }
+    async function aiTeachSend(btn) {
+      var t = window.__aiTeach || {};
+      var msg = document.getElementById('aiTeachMsg');
+      if (!t.pick) { if (msg) { msg.style.color = '#c53030'; msg.textContent = '正しい判定を選んでください'; } return; }
+      var cm = (document.getElementById('aiTeachComment') || {}).value || '';
+      btn.disabled = true; btn.textContent = '送信中...';
+      try {
+        var r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'aiLessonAdd', url: t.url, correct: t.pick, comment: cm }) });
+        var j = await r.json();
+        if (j && j.success) {
+          if (msg) { msg.style.color = '#2f855a'; msg.textContent = '教えました。次の判定から効きます'; }
+          btn.textContent = '教えた';
+          return;
+        }
+        if (msg) { msg.style.color = '#c53030'; msg.textContent = (j && j.message) || '送れませんでした'; }
+      } catch (e) {
+        if (msg) { msg.style.color = '#c53030'; msg.textContent = '送れませんでした(通信)'; }
+      }
+      btn.disabled = false; btn.textContent = '教える';
+    }
+    // 🌟(17n)設定のAI精査(本人だけ)から開く「教えた一覧」。間違えて教えた分はここで消す
+    async function aiLessonOpen() {
+      var ov = document.getElementById('aiLessonModal');
+      if (!ov) { ov = document.createElement('div'); ov.id = 'aiLessonModal'; ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99999; display:flex; align-items:center; justify-content:center; padding:12px;'; document.body.appendChild(ov); }
+      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = '<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; text-align:center;">読み込み中...</div>';
+      var j = null;
+      try { j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'aiLessonList' }) })).json(); } catch (e) {}
+      var list = (j && j.success && Array.isArray(j.lessons)) ? j.lessons : null;
+      var col = function (v) { return v === '買い' ? '#2f855a' : (v === '要確認' ? '#b7791f' : '#718096'); };
+      var rows = !list ? '<div style="color:#c53030; font-size:13px;">' + escapeHtml((j && j.message) || '読めませんでした') + '</div>'
+        : (!list.length ? '<div style="color:#718096; font-size:13px; padding:20px 0;">まだ教えた分はありません。カードの判定の札を押すと教えられます。</div>'
+        : list.map(function (x) {
+          return '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; text-align:left;">' +
+            '<div style="display:flex; justify-content:space-between; gap:8px; font-size:11px; color:#718096;"><span>' + escapeHtml(String(x.created_at || '').slice(0, 10)) + ' ・ ' + escapeHtml(x.keyword || x.model || '') + '</span>' +
+            '<button type="button" onclick="aiLessonDel(' + Number(x.id) + ', this)" style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:11px; font-weight:bold; padding:2px 8px; cursor:pointer;">消す</button></div>' +
+            '<div style="font-size:13px; margin-top:4px;">AI <b style="color:' + col(x.ai_verdict) + ';">' + escapeHtml(x.ai_verdict || '—') + '</b> → 正しくは <b style="color:' + col(x.correct) + ';">' + escapeHtml(x.correct) + '</b>' +
+            (x.item_url ? ' <a href="' + escapeHtml(safeUrl(x.item_url)) + '" target="_blank" rel="noopener" style="font-size:11px;">出品</a>' : '') + '</div>' +
+            (x.comment ? '<div style="font-size:12px; color:#2d3748; margin-top:4px; white-space:pre-wrap;">' + escapeHtml(x.comment) + '</div>' : '') +
+            '</div>';
+        }).join(''));
+      ov.innerHTML = '<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:520px; max-height:88vh; overflow:auto;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><b style="font-size:15px;">教えた一覧' + (list ? '(' + list.length + '件)' : '') + '</b>' +
+        '<button type="button" onclick="document.getElementById(\'aiLessonModal\').remove()" style="padding:6px 12px; border:none; border-radius:8px; background:#edf2f7; color:#4a5568; font-weight:bold; font-size:12px; cursor:pointer;">閉じる</button></div>' +
+        '<div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px; text-align:left;">ミニPCの判定には、新しい50件を「本人が教えた正しい判定」として毎回渡します。</div>' +
+        rows + '</div>';
+    }
+    async function aiLessonDel(id, btn) {
+      btn.disabled = true; btn.textContent = '消しています';
+      try {
+        var j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'aiLessonDelete', id: id }) })).json();
+        if (j && j.success) { aiLessonOpen(); return; }
+      } catch (e) {}
+      btn.disabled = false; btn.textContent = '消す';
     }
     function aiVerdictMarkRead() {
       var link = window.__aiReadLink;

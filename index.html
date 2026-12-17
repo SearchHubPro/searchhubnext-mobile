@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17s">
+  <meta name="sh-build" content="2026-12-17t">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2977,6 +2977,14 @@
           const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) })).json();
           const is29 = !!(j && j.success && j.settings && j.settings.keepaPlan === '29');
           document.querySelectorAll('.rs29hint').forEach(el => { el.style.display = is29 ? 'block' : 'none'; });
+        } catch (e) {} })();
+      }
+      // 🌟(17t)Keepaが29€プランの人には「buybox取得」ボタンを出さない(1件3トークンかかるため。サーバーも断る)
+      if (viewId === 'view-researcher') {
+        (async () => { try {
+          const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) })).json();
+          const is29 = !!(j && j.success && j.settings && j.settings.keepaPlan === '29');
+          const b = document.getElementById('bbRefreshBtn'); if (b) b.style.display = is29 ? 'none' : '';
         } catch (e) {} })();
       }
       currentActiveView = viewId;

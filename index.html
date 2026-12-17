@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18y2">
+  <meta name="sh-build" content="2026-12-18z">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1647,7 +1647,7 @@
         <button type="button" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">帳簿</span></button>
         <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">予約</span></button>
         <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"></path><path d="M9 12h11"></path><path d="M9 18h11"></path><path d="M4 6h.01"></path><path d="M4 12h.01"></path><path d="M4 18h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">ログ</span></button>
-        <!-- 🌟(AI精査)NEXT・極の人と本人だけ出す -->
+        <!-- 🌟(AI精査)極の人と本人だけ出す(17z: お客さんのAI精査はスナイパーだけ) -->
         <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><path d="M9 14h.01"></path><path d="M15 14h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">AI精査</span></button>
       </div>
       <!-- 🌟(15u)API前提:Amazonと連携して使う。審査が通るまでは押しても案内だけ(SPAPI_CONNECT_URL が空の間) -->
@@ -2451,7 +2451,7 @@
         </div>` : '';
       ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; padding:16px; width:100%; max-width:460px; max-height:88vh; overflow:auto;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><b style="font-size:15px;">AI精査</b><button onclick="document.getElementById('aiSrvModal').remove()" style="${bt('#edf2f7','#4a5568')}">閉じる</button></div>
-        <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">ウォッチャー・スナイパーで見つけた商品の説明文を、AI(Claude Haiku)が読んで「買い・要確認・あかん」を付けます。あかんは対象外にたたみます。写真は見ません。<br>費用の目安:1件約0.1円、1日100件で月300円くらい(ご自身のClaude APIの料金)。巡回を始めた最初の1回と、前に判定した同じ商品はAIに聞きません。</div>
+        <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:10px;">スナイパーで見つけた商品の説明文を、AI(Claude Haiku)が読んで「買い・要確認・あかん」を付けます。あかんは対象外にたたみます。写真は見ません。<br>費用の目安:1件約0.1円、1日100件で月300円くらい(ご自身のClaude APIの料金)。巡回を始めた最初の1回と、前に判定した同じ商品はAIに聞きません。</div>
         ${paused}
         <div style="${box}">
           <span style="${lab}">Claude APIキー</span>

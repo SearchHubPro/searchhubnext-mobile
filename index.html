@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17p">
+  <meta name="sh-build" content="2026-12-17q">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3296,7 +3296,7 @@
       window.__aiTeach = { url: d.url || '', dna: d.dna || '', pick: '' };
       var teachHtml = (window.IB_OWNER && d.url && String(el.getAttribute('data-key') || '').indexOf('|cmp') < 0)
         ? '<div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">' +
-          '<div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">違っていたら教える(本人だけ)</div>' +
+          '<div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">違っていたら、正しい判定を選んで「教える」を押す(本人だけ)</div>' +
           '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
           ['買い', '要確認', 'あかん'].map(function (v) { return '<button type="button" class="aiTeachPick" data-v="' + v + '" onclick="aiTeachPick(this)" style="flex:1; padding:8px 0; border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">' + v + '</button>'; }).join('') +
           '</div>' +
@@ -3323,13 +3323,16 @@
       window.__aiTeach.pick = btn.getAttribute('data-v');
       document.querySelectorAll('.aiTeachPick').forEach(function (b) {
         var on = b === btn;
-        b.style.background = on ? '#2d3748' : '#fff'; b.style.color = on ? '#fff' : '#4a5568'; b.style.borderColor = on ? '#2d3748' : '#cbd5e0';
+        // 🌟(17q)ボタンの色をそろえる仕組みに塗り直されない色で、選んだ物をはっきり出す
+        b.style.setProperty('background', on ? '#007A8A' : '#ffffff', 'important');
+        b.style.setProperty('color', on ? '#ffffff' : '#4a5568', 'important');
+        b.style.setProperty('border', '1px solid ' + (on ? '#007A8A' : '#cbd5e0'), 'important');
       });
     }
     async function aiTeachSend(btn) {
       var t = window.__aiTeach || {};
       var msg = document.getElementById('aiTeachMsg');
-      if (!t.pick) { if (msg) { msg.style.color = '#c53030'; msg.textContent = '正しい判定を選んでください'; } return; }
+      if (!t.pick) { if (msg) { msg.style.color = '#c53030'; msg.style.fontWeight = 'bold'; msg.textContent = '先に 買い・要確認・あかん のどれかを選んでください'; } return; }
       var cm = (document.getElementById('aiTeachComment') || {}).value || '';
       btn.disabled = true; btn.textContent = '送信中...';
       try {

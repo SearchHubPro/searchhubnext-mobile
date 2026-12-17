@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17n">
+  <meta name="sh-build" content="2026-12-17o">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3260,7 +3260,7 @@
       var v = String(item.aiVerdict || '');
       var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'] };
       if (!map[v]) return '';
-      AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '', url: item.url || '' };
+      AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '', url: item.url || '', dna: item.dna || '' };
       var mainB = '<span class="pl-badge pl-ai ' + map[v][1] + '" data-key="' + escapeHtml(uniqueKey) + '" onclick="showAiVerdict(event, this)">' + map[v][0] + ' ›</span>';
       // 🌟(AI精査・両方で比べる)本人だけ: サーバー(Haiku・文字だけ)の判定を灰色の小さい札で並べる。押すと理由
       var cv = String(item.aiCmpVerdict || '');
@@ -3293,7 +3293,7 @@
         ? '<button style="background:#3182ce; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer; margin-right:8px;" onclick="aiVerdictMarkRead()">既読にする</button>'
         : '';
       // 🌟(17n)本人だけ: AIの判定が違った時に、正しい判定とひとことを教える(ミニPCの判定に次から効く)
-      window.__aiTeach = { url: d.url || '', pick: '' };
+      window.__aiTeach = { url: d.url || '', dna: d.dna || '', pick: '' };
       var teachHtml = (window.IB_OWNER && d.url && String(el.getAttribute('data-key') || '').indexOf('|cmp') < 0)
         ? '<div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">' +
           '<div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">違っていたら教える(本人だけ)</div>' +
@@ -3333,7 +3333,7 @@
       var cm = (document.getElementById('aiTeachComment') || {}).value || '';
       btn.disabled = true; btn.textContent = '送信中...';
       try {
-        var r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'aiLessonAdd', url: t.url, correct: t.pick, comment: cm }) });
+        var r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'aiLessonAdd', url: t.url, dna: t.dna || '', correct: t.pick, comment: cm }) });
         var j = await r.json();
         if (j && j.success) {
           if (msg) { msg.style.color = '#2f855a'; msg.textContent = '教えました。次の判定から効きます'; }

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17o">
+  <meta name="sh-build" content="2026-12-17p">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3360,8 +3360,8 @@
         : (!list.length ? '<div style="color:#718096; font-size:13px; padding:20px 0;">まだ教えた分はありません。カードの判定の札を押すと教えられます。</div>'
         : list.map(function (x) {
           return '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; text-align:left;">' +
-            '<div style="display:flex; justify-content:space-between; gap:8px; font-size:11px; color:#718096;"><span>' + escapeHtml(String(x.created_at || '').slice(0, 10)) + ' ・ ' + escapeHtml(x.keyword || x.model || '') + '</span>' +
-            '<button type="button" onclick="aiLessonDel(' + Number(x.id) + ', this)" style="background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:11px; font-weight:bold; padding:2px 8px; cursor:pointer;">消す</button></div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:#718096;"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(String(x.created_at || '').slice(0, 10)) + ' ・ ' + escapeHtml(x.keyword || x.model || '') + '</span>' +
+            '<button type="button" onclick="aiLessonDel(' + Number(x.id) + ', this)" style="flex:0 0 auto; white-space:nowrap; background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:11px; font-weight:bold; padding:2px 8px; cursor:pointer;">消す</button></div>' +
             '<div style="font-size:13px; margin-top:4px;">AI <b style="color:' + col(x.ai_verdict) + ';">' + escapeHtml(x.ai_verdict || '—') + '</b> → 正しくは <b style="color:' + col(x.correct) + ';">' + escapeHtml(x.correct) + '</b>' +
             (x.item_url ? ' <a href="' + escapeHtml(safeUrl(x.item_url)) + '" target="_blank" rel="noopener" style="font-size:11px;">出品</a>' : '') + '</div>' +
             (x.comment ? '<div style="font-size:12px; color:#2d3748; margin-top:4px; white-space:pre-wrap;">' + escapeHtml(x.comment) + '</div>' : '') +

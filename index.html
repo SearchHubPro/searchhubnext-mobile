@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18z">
+  <meta name="sh-build" content="2026-12-18a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1887,6 +1887,20 @@
 <script>
     // 🌟(17w)画面の設定はサーバーにも置く(端末を変えても同じ設定)。この名前だけ送る
     const SH_SYNC_KEYS = ['sh_amazon_history','sh_search_engine','sh_rs_ship','sh_rs_pts','sh_ib_lastbox','sh_ib_pagetype','sh_notice_closed','sh_show_guides','sh_show_ai_out','sh_celebrate','sh_watcher_graph','sh_sniper_graph'];
+    // 🌟(18a)【触っているか】最後に画面を触った時刻。誰も触っていない開きっぱなしの画面(巡回の目印タブ等)は、自動の読み直しをしない
+    window.__shLastAct = Date.now();
+    function shActive() { return document.visibilityState === 'visible' && (Date.now() - (window.__shLastAct || 0) < 10 * 60 * 1000); }
+    (function () {
+      const mark = function () {
+        const idle = Date.now() - (window.__shLastAct || 0) >= 10 * 60 * 1000;
+        window.__shLastAct = Date.now();
+        // しばらく触っていなかった画面を触ったら、その場で読み直す
+        if (idle && document.visibilityState === 'visible') {
+          try { if (typeof window.shWakeRefresh === 'function') window.shWakeRefresh(); } catch (e) {}
+        }
+      };
+      ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (ev) { window.addEventListener(ev, mark, { passive: true, capture: true }); });
+    })();
     const AppStorage = {
       get: function(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } },
       set: function(key, val) { try { localStorage.setItem(key, val); } catch(e) {} if (SH_SYNC_KEYS.indexOf(key) >= 0 && typeof window.shPrefQueue === 'function') window.shPrefQueue(key, val); }
@@ -3260,8 +3274,8 @@
       //   これが無いと、届いても更新を押すまで出てこない。
       //   隠れている間は通信しない(通信量を無駄に使わないため)。
       setInterval(() => {
-        if (document.visibilityState === 'visible') loadNotices();
-      }, 2 * 60 * 1000);
+        if (shActive()) loadNotices(); // 🌟(18a)10分おき・触っている画面だけ
+      }, 10 * 60 * 1000);
       checkYahooStatus(); // ロード時にヤフオクの状態もチェック！
       setTimeout(() => { hideLoader(); }, 8000);
       if(!urlSniper && !url10) {
@@ -6036,11 +6050,21 @@ async function syncPatrolData() {
         }
         setInterval(() => {
           try {
+            if (!shActive()) return; // 🌟(18a)誰も触っていない画面(目印タブ等)は読み直さない
             if (autoRefreshBusy()) return;
             if (currentActiveView === 'view-home') fetchDashboardData();
             else if (currentActiveView === 'view-ledger') loadLedgerData(true);
           } catch (e) {}
         }, 60000);
+        // 🌟(18a)しばらく触っていなかった画面を触った時は、すぐ読み直す
+        window.shWakeRefresh = function () {
+          try {
+            if (typeof loadNotices === 'function') loadNotices();
+            if (autoRefreshBusy()) return;
+            if (currentActiveView === 'view-home') fetchDashboardData();
+            else if (currentActiveView === 'view-ledger') loadLedgerData(true);
+          } catch (e) {}
+        };
         document.addEventListener('visibilitychange', () => {
           try { if (document.visibilityState === 'visible' && currentActiveView === 'view-ledger' && !autoRefreshBusy()) loadLedgerData(true); } catch (e) {}
         });

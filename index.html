@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17w">
+  <meta name="sh-build" content="2026-12-18x">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3440,6 +3440,59 @@
       if (m) m.style.display = 'none';
     }
 
+    // 🌟(17x)【今の最安値・カート】表の行。開いた後に nowPrices で取れたら、この行だけ差し替える。
+    //   相場×0.9−FBA手数料=手取り、仕入上限=手取り−相場×設定の利益率、利益=手取り−出品価格(ほかの行と同じ式)
+    function nowRowHtml(kind, item, listPrice, isAuction) {
+      const yen = function (n) { const v = Number(n || 0); return (v < 0 ? '-¥' : '¥') + Math.abs(v).toLocaleString(); };
+      const label = kind === 'cart' ? 'カート' : '最安値';
+      const raw = kind === 'cart' ? item.nowCart : (item.nowMin !== undefined ? item.nowMin : item.minUsed);
+      const attrs = ' data-now="' + kind + '" data-asin="' + escapeHtml(String(item.asin || '')) + '"';
+      const cols = isAuction ? 2 : 3;
+      if (raw === undefined || raw === null) {
+        return '<tr' + attrs + '><td class="pl-rk">' + label + '</td><td class="pl-v" colspan="' + cols + '" style="color:#a0aec0;">確認中…</td></tr>';
+      }
+      const souba = Number(raw) || 0;
+      if (!(souba > 0)) {
+        return '<tr' + attrs + '><td class="pl-rk">' + label + '</td><td class="pl-v" colspan="' + cols + '" style="color:#a0aec0;">' + (kind === 'cart' ? 'カートなし' : '出品なし') + '</td></tr>';
+      }
+      const margin = Number(window.NOW_MARGIN || 20);
+      const net = Math.floor(souba * 0.9 - (Number(item.fbaFee) || 0));
+      const limit = net - Math.floor(souba * margin / 100);
+      const profit = listPrice > 0 ? net - listPrice : null;
+      const rate = profit !== null ? Math.round((profit / souba) * 1000) / 10 : null;
+      const ok = profit !== null && profit > 0;
+      return '<tr' + attrs + ' class="' + (!isAuction && ok ? 'pl-hit' : '') + '">' +
+        '<td class="pl-rk">' + label + '</td>' +
+        '<td class="pl-v">' + yen(souba) + '</td>' +
+        '<td class="pl-v2">' + yen(limit) + '</td>' +
+        (isAuction ? '' : '<td class="pl-p">' + (profit !== null ? yen(profit) + '<span>' + rate + '%</span>' : '—') + '</td>') + '</tr>';
+    }
+    // 開いた後に、一覧の商品の今の最安値・カートをAmazonに聞いて行を差し替える(サーバーが30分覚える)
+    let shNowBusy = false;
+    async function shNowRefresh() {
+      if (shNowBusy) return; shNowBusy = true;
+      try {
+        const all = Object.values(globalHistoryData || {}).flat().filter(function (it) { return it && it.asin && it.asin !== 'undefined'; });
+        const asins = [...new Set(all.map(function (it) { return String(it.asin); }))];
+        if (!asins.length) return;
+        for (let loop = 0; loop < 15; loop++) {
+          const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'nowPrices', asins: asins }) })).json();
+          if (!j || !j.success) break;
+          const pr = j.prices || {};
+          all.forEach(function (it) { const c = pr[String(it.asin)]; if (c) { it.nowMin = c.min; it.nowCart = c.cart; } });
+          document.querySelectorAll('tr[data-now]').forEach(function (tr) {
+            const a = tr.getAttribute('data-asin'); if (!pr[a]) return;
+            const card = tr.closest('.card'); const it = all.find(function (x) { return String(x.asin) === a; }); if (!it) return;
+            const auc = tr.parentNode && !tr.parentNode.querySelector('th:nth-child(4)');
+            tr.outerHTML = nowRowHtml(tr.getAttribute('data-now'), it, Number(it.listPrice || 0), auc);
+          });
+          if (!(j.pending > 0)) break;
+        }
+        try { AppStorage.set("sh_history_data", JSON.stringify(globalHistoryData)); } catch (e) {}
+      } catch (e) {} finally { shNowBusy = false; }
+    }
+    window.shNowRefresh = shNowRefresh;
+
     function buildPatrolCardBody(item, gasSiteName, dateTimeText, uniqueKey) {
       const siteName = String(gasSiteName || '').replace(/^S/, '');
       const isAuction = (siteName === 'ヤフオク');
@@ -3526,11 +3579,12 @@
         '<table class="pl-rows">' +
         '<tr><th>基準</th><th>相場</th><th>仕入上限</th>' + (isAuction ? '' : '<th>利益</th>') + '</tr>' +
         row('90日平均', item.sellPrice, item.buyPrice, item.profitAvg, item.rateAvg) +
-        // 🌟 2行目はカートを取った中古の90日平均(buybox平均)。取れていなければ今まで通り最安値。
-        row(item.secondLabel || '最安値',
-            has(item.secondSouba) ? item.secondSouba : item.minUsed,
-            has(item.secondLimit) ? item.secondLimit : item.minBuy,
-            item.profitMin, item.rateMin) +
+        // 🌟 2行目はカートを取った中古の90日平均(buybox平均)。取れていない商品は出さない(下の「最安値」が今の最安値)
+        (item.secondLabel === 'buybox平均'
+          ? row('buybox平均', item.secondSouba, item.secondLimit, item.profitMin, item.rateMin)
+          : '') +
+        // 🌟(17x)今の最安値・カート(Amazonの今の出品から)
+        (item.asin ? nowRowHtml('min', item, listPrice, isAuction) + nowRowHtml('cart', item, listPrice, isAuction) : '') +
         // 🌟 3行目は鉄板値。よこよこの相場から一瞬落ちてすぐ戻る値段で、
         //   出したらすぐ買われる値段。谷が取れていない商品では行ごと出さない。
         (Number(item.solidPrice) > 0
@@ -3574,6 +3628,7 @@ async function syncPatrolData() {
               mergedSites['Sメルカリ'] = resSniper.sites['メルカリ'] || []; mergedSites['Sヤフフリ'] = resSniper.sites['ヤフーフリマ'] || []; mergedSites['Sオフモ'] = resSniper.sites['オフモール'] || [];
             }
             if (res10 && !res10.error && res10.sites) Object.assign(mergedSites, res10.sites);
+            window.NOW_MARGIN = Number((res10 && res10.nowMargin) || (resSniper && resSniper.nowMargin) || window.NOW_MARGIN || 20);
             document.getElementById("lastUpdate").innerText = "最終更新: " + Utilities_formatDate(new Date());
             globalHistoryData = mergedSites;
             for (const [divId, gasSiteName] of Object.entries(siteKeyMap)) {
@@ -3622,6 +3677,7 @@ async function syncPatrolData() {
               }
             }
             AppStorage.set("sh_history_data", JSON.stringify(globalHistoryData)); recalcBadges(); applyAiOut(); 
+            try { setTimeout(shNowRefresh, 300); } catch (eNow) {}
           } catch(err) { document.getElementById("lastUpdate").innerText = "通信失敗"; hideLoader(); }
         }
         function forceReload(btn) { btn.style.transform = "rotate(360deg)"; setTimeout(() => btn.style.transform = "rotate(0deg)", 500); syncPatrolData(); fetchDashboardData(); }

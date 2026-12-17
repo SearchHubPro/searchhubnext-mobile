@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17r">
+  <meta name="sh-build" content="2026-12-17s">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3301,10 +3301,11 @@
           ['買い', '要確認', 'あかん'].map(function (v) { return '<button type="button" class="aiTeachPick" data-v="' + v + '" onclick="aiTeachPick(this)" style="flex:1; padding:8px 0; border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">' + v + '</button>'; }).join('') +
           '</div>' +
           '<textarea id="aiTeachComment" maxlength="300" rows="3" placeholder="なぜ違うか(例:ジャンクと書いてある/型番の末尾違いは同じ物)" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:8px; font-size:14px;"></textarea>' +
-          '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;"><span id="aiTeachMsg" style="font-size:12px; color:#718096;"></span>' +
-          '<button type="button" id="aiTeachSendBtn" onclick="aiTeachSend(this)" style="background:#007A8A; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;">教える</button></div>' +
+          '<div id="aiTeachMsg" style="font-size:12px; color:#718096; margin-top:6px; min-height:0;"></div>' +
           '</div>'
         : '';
+      // 🌟(17s)「教える」は一番下の段の右端に置く(左端の「閉じる」と離して、段を1つ減らす)
+      var teachBtn = teachHtml ? '<button type="button" id="aiTeachSendBtn" onclick="aiTeachSend(this)" style="background:#007A8A; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;">教える</button>' : '';
       m.innerHTML = '<div class="modal-content" style="max-width:420px;">' +
         '<h3 style="margin-top:0;">AI判定</h3>' +
         '<div style="font-size:13px; color:#4a5568; margin-bottom:8px;">' + escapeHtml(d.title) + '</div>' +
@@ -3314,7 +3315,7 @@
         (d.note ? '<div style="margin-top:10px; font-size:12px; font-weight:bold; color:#4a5568;">メモ</div>' +
           '<div style="font-size:14px; line-height:1.6; white-space:pre-wrap;">' + escapeHtml(d.note) + '</div>' : '') +
         teachHtml +
-        '<div style="margin-top:16px; text-align:left;">' + '<button style="margin-right:8px; background:#e2e8f0; color:#4a5568; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="document.getElementById(\'aiVerdictModal\').style.display=\'none\'">閉じる</button>' + readBtn + '</div>' +
+        '<div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px;"><div>' + '<button style="margin-right:8px; background:#e2e8f0; color:#4a5568; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="document.getElementById(\'aiVerdictModal\').style.display=\'none\'">閉じる</button>' + readBtn + '</div>' + teachBtn + '</div>' +
         '</div>';
       m.style.display = 'flex';
     }

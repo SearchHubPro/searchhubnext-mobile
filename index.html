@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17q">
+  <meta name="sh-build" content="2026-12-17r">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3290,7 +3290,7 @@
       var readLink = card ? card.querySelector('.item-title a[data-key]') : null;
       window.__aiReadLink = (readLink && !card.classList.contains('read-card')) ? readLink : null;
       var readBtn = window.__aiReadLink
-        ? '<button style="background:#3182ce; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer; margin-right:8px;" onclick="aiVerdictMarkRead()">既読にする</button>'
+        ? '<button style="background:#3182ce; color:#fff; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="aiVerdictMarkRead()">既読にする</button>'
         : '';
       // 🌟(17n)本人だけ: AIの判定が違った時に、正しい判定とひとことを教える(ミニPCの判定に次から効く)
       window.__aiTeach = { url: d.url || '', dna: d.dna || '', pick: '' };
@@ -3314,7 +3314,7 @@
         (d.note ? '<div style="margin-top:10px; font-size:12px; font-weight:bold; color:#4a5568;">メモ</div>' +
           '<div style="font-size:14px; line-height:1.6; white-space:pre-wrap;">' + escapeHtml(d.note) + '</div>' : '') +
         teachHtml +
-        '<div style="margin-top:16px; text-align:right;">' + readBtn + '<button style="background:#e2e8f0; color:#4a5568; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="document.getElementById(\'aiVerdictModal\').style.display=\'none\'">閉じる</button></div>' +
+        '<div style="margin-top:16px; text-align:left;">' + '<button style="margin-right:8px; background:#e2e8f0; color:#4a5568; border:none; padding:8px 18px; border-radius:6px; font-weight:bold; cursor:pointer;" onclick="document.getElementById(\'aiVerdictModal\').style.display=\'none\'">閉じる</button>' + readBtn + '</div>' +
         '</div>';
       m.style.display = 'flex';
     }

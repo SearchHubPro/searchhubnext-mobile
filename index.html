@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17u">
+  <meta name="sh-build" content="2026-12-17w">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1877,9 +1877,11 @@
     </div>
   </div>
 <script>
+    // 🌟(17w)画面の設定はサーバーにも置く(端末を変えても同じ設定)。この名前だけ送る
+    const SH_SYNC_KEYS = ['sh_amazon_history','sh_search_engine','sh_rs_ship','sh_rs_pts','sh_ib_lastbox','sh_ib_pagetype','sh_notice_closed','sh_show_guides','sh_show_ai_out','sh_celebrate','sh_watcher_graph','sh_sniper_graph'];
     const AppStorage = {
       get: function(key, def) { try { return localStorage.getItem(key) || def; } catch(e) { return def; } },
-      set: function(key, val) { try { localStorage.setItem(key, val); } catch(e) {} }
+      set: function(key, val) { try { localStorage.setItem(key, val); } catch(e) {} if (SH_SYNC_KEYS.indexOf(key) >= 0 && typeof window.shPrefQueue === 'function') window.shPrefQueue(key, val); }
     };
     // 🌟 Supabase移行対応:Authorizationヘッダーを自動付与するfetchラッパー
     function fetchWithAuth(url, options) {
@@ -3750,6 +3752,8 @@ async function syncPatrolData() {
           const licenseKey = document.getElementById("cfgSupabaseKey").value.trim();
           const keepaKey = document.getElementById("cfgKeepa").value.trim();
           const sellerId = document.getElementById("cfgSellerId").value.trim();
+          // 🌟(17w)この端末にKeepaキーが無く、欄も空のまま保存した時(新しい端末)は、サーバーのキーを消さない
+          const keepaKeepServer = !keepaKey && !AppStorage.get("sh_keepa", "");
           AppStorage.set("sh_supabase_key", licenseKey);
           AppStorage.set("sh_keepa", keepaKey); 
           AppStorage.set("sh_seller_id", sellerId);
@@ -3759,7 +3763,7 @@ async function syncPatrolData() {
           // 🌟 ローカル保存だけでなく、サーバー側(user_settings)にも反映する
           // (research-job/cronはサーバー側のこの値を見て動くため)
           try {
-            const settingsUrl = getSettingsApiUrl();
+            const settingsUrl = keepaKeepServer ? "" : getSettingsApiUrl();
             if (settingsUrl) {
               // 🌟 サーバーに入らなかった時は知らせる。夜の自動処理はサーバー側の値で動くので、
               //   黙っていると「保存したのに古いKeepaキーで動く」ことになる。
@@ -3778,6 +3782,7 @@ async function syncPatrolData() {
             } catch (e3) {}
           } catch (e) { alert("この端末には保存しましたが、サーバーに届きませんでした。\n電波の良い所で、もう一度保存してください。"); }
           closeConfig(); syncPatrolData(); fetchDashboardData(); shAmazonGateCheck();
+          try { if (window.shPrefsLoad) window.shPrefsLoad(); } catch (e4) {}
         }
         
         // 🚀 ステップ②: グラフの左右スワイプ対応版 setupSwipe & swipeToTab
@@ -10715,7 +10720,7 @@ window.rsMoreSumUpd = function(){ const g=id=>Math.max(0, Number((document.getEl
       const show = n && n.text && n.id && (!from || now >= from) && (!until || now <= until) && ls.get('sh_notice_closed') !== String(n.id);
       if (!show) { setBand('notice', ''); return; }
       const warn = n.level === 'warn';
-      setBand('notice', (warn ? '⚠️ ' : '📢 ') + esc(n.text).replace(/\n/g, '<br>'), warn ? '#fff4e5' : '#fffbea', warn ? '#9c4221' : '#744210', true, () => ls.set('sh_notice_closed', String(n.id)));
+      setBand('notice', (warn ? '⚠️ ' : '📢 ') + esc(n.text).replace(/\n/g, '<br>'), warn ? '#fff4e5' : '#fffbea', warn ? '#9c4221' : '#744210', true, () => AppStorage.set('sh_notice_closed', String(n.id)));
     } catch(e) {}
   }
   window.shNoticeReload = loadNotice;
@@ -11068,6 +11073,67 @@ async function ibShowLabels(planId, justConfirmed) {
 }
 // 確定前に画面を離れたら取り消す
 window.addEventListener('beforeunload', () => { try { if (IB.planId) fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'ibCancel', planId: IB.planId }), keepalive: true }); } catch (e) {} });
+</script>
+<script>
+// 🌟(17w)画面の設定をサーバーと合わせる。
+//   開いた時: サーバーの設定をこの端末に入れる。サーバーが空なら、この端末の設定を上げる(最初の1回)。
+//   この端末のKeepaキー・セラーIDが空なら、サーバーの値で埋める(新しい端末・アプリでも空にならない)。
+//   変えた時: 2秒まとめてからサーバーへ送る。
+(function(){
+  let pend = {}, timer = null, loaded = false;
+  function hasKey(){ try { return !!localStorage.getItem('sh_supabase_key'); } catch(e) { return false; } }
+  function send(){
+    timer = null;
+    const p = pend; pend = {};
+    if (!Object.keys(p).length || !hasKey()) return;
+    fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveUiPrefs', prefs: p }) }).catch(function(){
+      Object.keys(p).forEach(function(k){ if (!(k in pend)) pend[k] = p[k]; });
+    });
+  }
+  window.shPrefQueue = function(k, v){
+    pend[k] = String(v);
+    if (!loaded) return; // 読み込みが済むまでは送らない(済んだ時にまとめて送る)
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(send, 2000);
+  };
+  function applyAll(){
+    try { window.RS_SHIP = (AppStorage.get('sh_rs_ship', 'FBA') === 'MFN') ? 'MFN' : 'FBA'; } catch(e) {}
+    try { if (typeof applyShowGuides === 'function') applyShowGuides(); } catch(e) {}
+    try { if (typeof applyAiOut === 'function') applyAiOut(); } catch(e) {}
+    try { const cb = document.getElementById('cfgCelebrate'); if (cb) cb.checked = AppStorage.get('sh_celebrate', '1') !== '0'; } catch(e) {}
+    try { if (window.shNoticeReload) window.shNoticeReload(); } catch(e) {}
+  }
+  async function load(){
+    if (!hasKey()) return;
+    try {
+      const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getUiPrefs' }) })).json();
+      if (!j || !j.success) return;
+      const sp = (j.prefs && typeof j.prefs === 'object') ? j.prefs : {};
+      let changed = false;
+      if (!Object.keys(sp).length) {
+        // 最初の1回: この端末の設定をサーバーへ
+        SH_SYNC_KEYS.forEach(function(k){ let v = null; try { v = localStorage.getItem(k); } catch(e) {} if (v !== null && !(k in pend)) pend[k] = v; });
+      } else {
+        Object.keys(sp).forEach(function(k){
+          if (SH_SYNC_KEYS.indexOf(k) < 0 || (k in pend)) return;
+          let cur = null; try { cur = localStorage.getItem(k); } catch(e) {}
+          if (cur !== String(sp[k])) { try { localStorage.setItem(k, String(sp[k])); changed = true; } catch(e) {} }
+        });
+      }
+      try {
+        if (j.keepa && !localStorage.getItem('sh_keepa')) { localStorage.setItem('sh_keepa', j.keepa); changed = true; }
+        if (j.sellerId && !localStorage.getItem('sh_seller_id')) { localStorage.setItem('sh_seller_id', j.sellerId); changed = true; }
+      } catch(e) {}
+      if (changed) applyAll();
+    } catch(e) {
+    } finally {
+      loaded = true;
+      if (Object.keys(pend).length) { if (timer) clearTimeout(timer); timer = setTimeout(send, 2000); }
+    }
+  }
+  window.shPrefsLoad = load;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load); else load();
+})();
 </script>
 
 </body>

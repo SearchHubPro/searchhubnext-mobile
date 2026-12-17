@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-17t">
+  <meta name="sh-build" content="2026-12-17u">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -974,6 +974,14 @@
             <div><div style="font-size:11px; color:#718096;">販売価格の%</div><input type="number" id="info-follow-pct" min="0" max="50" placeholder="5" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;"></div>
           </div>
           <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と%の高い方を使います。</div>
+        </div>
+        <!-- 🌟(17u)自動値引き(在庫日数)。Amazon連携の人だけ効く -->
+        <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
+          <label style="display:flex; align-items:center; justify-content:space-between; font-size:13px; font-weight:bold; color:#1a365d; cursor:pointer;">自動値引き(在庫日数)<input type="checkbox" id="info-md-on" style="width:20px; height:20px;"></label>
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;">
+            <div><div style="font-size:10px; color:#718096; text-align:center;">14日〜(%)</div><input type="number" id="info-md-p0" min="0" max="90" placeholder="0" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">21日〜(%)</div><input type="number" id="info-md-p1" min="0" max="90" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">30日〜(%)</div><input type="number" id="info-md-p2" min="0" max="90" placeholder="10" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">60日〜(%)</div><input type="number" id="info-md-p3" min="0" max="90" placeholder="15" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">90日〜(%)</div><input type="number" id="info-md-p4" min="0" max="90" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div>
+          </div>
+          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">オンにすると、手で値段を変えていない・自動追従していない出品を、仕入日からの日数で最初の出品価格から上の%だけ下げます(毎時の価格改定で見直し)。最安値や最低利益では止めません。下げるだけで上げません。手で値段を変えた・追従をオンにした商品は自動で外れます。商品ごとの「外す・戻す」は価格改定の「操作を開く」から。Amazon連携している人だけ使えます。</div>
         </div>
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">カード支払い設定（最大5枠）</div>
@@ -2288,6 +2296,35 @@
     // 🌟(13q)価格改定の「🛒 カート取られのみ」。カートを持っている出品があり、それが自分ではない商品(ホームのバッジと同じ決め方)
     window.PRICE_CART_ONLY = false;
     window.PRICE_DAYS_MIN = 0; // 🌟(16d)長期在庫の絞り込み(0=なし、30/60/90=その日数以上)
+    // 🌟(17u)自動値引き(在庫日数)の商品ごとの欄。全体がオフの時は状態だけ出す
+    function mdBlockHtml(item, uid) {
+      const why = { manual: '手で値段を変えたので外れています', follow: '自動追従をオンにしたので外れています', user: '自分で外しています' };
+      let state;
+      if (item.autoFollow) state = '自動追従中のため対象外';
+      else if (item.mdOut) state = why[item.mdOut] || '外れています';
+      else state = item.mdStep > 0 ? `対象(${item.mdStep}%まで下げ済み・基準¥${Number(item.mdBase || 0).toLocaleString()})` : (item.mdBase > 0 ? `対象(基準¥${Number(item.mdBase).toLocaleString()})` : '対象(次の見直しで基準を覚えます)');
+      const btn = item.autoFollow ? '' : (item.mdOut
+        ? `<button type="button" onclick="mdToggle('${item.id}','in',this)" style="padding:4px 10px; border:1px solid #cbd5e0; background:#ffffff; color:#007A8A; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">戻す</button>`
+        : `<button type="button" onclick="mdToggle('${item.id}','out',this)" style="padding:4px 10px; border:1px solid #cbd5e0; background:#ffffff; color:#4a5568; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">外す</button>`);
+      return `<div style="margin-top:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-size:12px; font-weight:bold; color:#2d3748;">自動値引き${window.MD_ON ? '' : '(設定でオフ)'}</span>${btn}</div>
+        <div id="md_msg_${uid}" style="font-size:10px; color:#718096; margin-top:4px; line-height:1.5;">${escapeHtml(state)}</div>
+      </div>`;
+    }
+    async function mdToggle(id, action, btn) {
+      btn.disabled = true;
+      try {
+        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'mdToggle', id: id, action: action }) })).json();
+        const box = btn.closest('div').parentElement; const msg = box ? box.querySelector('[id^="md_msg_"]') : null;
+        if (j && j.success) {
+          if (msg) { msg.style.color = '#007A8A'; msg.textContent = j.message || '保存しました'; }
+          btn.textContent = action === 'out' ? '戻す' : '外す';
+          btn.setAttribute('onclick', `mdToggle('${id}','${action === 'out' ? 'in' : 'out'}',this)`);
+          try { const it = ((typeof globalInventoryData !== 'undefined' && globalInventoryData) || []).find(x => String(x.id) === String(id)); if (it) { it.mdOut = action === 'out' ? 'user' : ''; it.mdStep = 0; if (j.mdBase) it.mdBase = j.mdBase; } } catch (e) {}
+        } else if (msg) { msg.style.color = '#c53030'; msg.textContent = (j && j.message) || '保存できませんでした'; }
+      } catch (e) {}
+      btn.disabled = false;
+    }
     function invDaysOf(item) { const m = String((item && item.daysText) || '').match(/(\d+)日以上/); return m ? Number(m[1]) : 0; }
     function priceDaysBtnUpdate() {
       const data = globalInventoryData || [];
@@ -4891,9 +4928,9 @@ async function syncPatrolData() {
               const keyOf = a => (a || []).map(x => String(x.sku || x.id || x.asin || '')).sort().join('|');
               const changed = keyOf(json.data) !== keyOf(globalInventoryData);
               if (!changed || (() => { try { return typeof autoRefreshBusy === 'function' && autoRefreshBusy(); } catch (e) { return false; } })()) return;
-              globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; renderInventoryList(); return;
+              globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; window.MD_ON = !!json.mdEnabled; renderInventoryList(); return;
             }
-            globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; invCurrentPage = 1; renderInventoryList();
+            globalInventoryData = json.data; window.INV_SPAPI = !!json.spapiEnabled; window.MD_ON = !!json.mdEnabled; invCurrentPage = 1; renderInventoryList();
           } catch(err) { if (silent) return; resDiv.innerHTML = '<div class="card" style="text-align:center; color:#e53e3e; font-weight:bold;">取得に失敗しました</div>'; countEl.innerText = "通信失敗"; }
         }
         // 🌟【価格改定の見張り】ライバル一覧(「🛒 良い: ¥2,800」の形)から、
@@ -4986,6 +5023,7 @@ async function syncPatrolData() {
               badgeHtml = `<span style="background:${bColor}; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px;">${item.daysText}</span>`;
             }
             badgeHtml += priceAlertBadges(item, uniqueId);
+            if (window.INV_SPAPI && window.MD_ON && !item.mdOut && !item.autoFollow && item.mdStep > 0) badgeHtml += `<span style="background:#007A8A; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px;">値引き${item.mdStep}%済</span>`; // 🌟(17u)
             // 🌟(66回目)FBAか自己発送か。自己発送は送料が別にかかる(利益に送料は入れていない)
             // 🌟(67回目)札は写真の上に出す。送料目安が⚙️情報設定に入っていれば「別途送料」は出さない(利益に目安を入れている)
             let chHtml = '';
@@ -5056,6 +5094,7 @@ async function syncPatrolData() {
                 <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}
               </div>` : ''}
+              ${window.INV_SPAPI ? mdBlockHtml(item, uniqueId) : ''}
               ${window.INV_SPAPI ? `</details>` : ''}
               <div style="display:flex; gap:6px; margin-top:8px;">
                 <a href="https://keepa.com/#!product/5-${item.asin}" target="_blank" style="background:#55a676; color:white; text-decoration:none; padding:8px 4px; border-radius:6px; font-size:12px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:4px; flex:1; white-space:nowrap;"><i class="fas fa-chart-line"></i> Keepa</a>
@@ -8536,7 +8575,7 @@ async function syncPatrolData() {
           document.getElementById('info-cond-d').value = data.conditions.d || "";
           document.getElementById('info-cond-e').value = data.conditions.e || "";
           document.getElementById('info-cond-f').value = data.conditions.f || "";
-          { const fy = document.getElementById('info-follow-yen'), fp = document.getElementById('info-follow-pct'); if (fy) fy.value = data.followMinProfitYen ?? 300; if (fp) fp.value = data.followMinProfitPct ?? 5; } // 🌟(15z)
+          { const fy = document.getElementById('info-follow-yen'), fp = document.getElementById('info-follow-pct'); if (fy) fy.value = data.followMinProfitYen ?? 300; if (fp) fp.value = data.followMinProfitPct ?? 5; const mo = document.getElementById('info-md-on'); if (mo) mo.checked = data.mdEnabled === true; const ms = Array.isArray(data.mdSteps) ? data.mdSteps : [0,5,10,15,20]; for (let i = 0; i < 5; i++) { const el = document.getElementById('info-md-p' + i); if (el) el.value = ms[i] ?? ''; } } // 🌟(15z)
           const ssEl = document.getElementById('info-self-ship-fee');
           if (ssEl) ssEl.value = (data.selfShipFee === null || data.selfShipFee === undefined) ? '' : data.selfShipFee;
           if (data.cards && data.cards.length > 0) {
@@ -8599,6 +8638,8 @@ async function syncPatrolData() {
             ssUrl: ssUrl,
             followMinProfitYen: (document.getElementById('info-follow-yen') || {}).value ?? undefined, // 🌟(15z)
             followMinProfitPct: (document.getElementById('info-follow-pct') || {}).value ?? undefined,
+            mdEnabled: document.getElementById('info-md-on') ? document.getElementById('info-md-on').checked : undefined, // 🌟(17u)自動値引き
+            mdSteps: document.getElementById('info-md-p0') ? [0,1,2,3,4].map(i => { const v = (document.getElementById('info-md-p' + i) || {}).value; return v === '' || v == null ? null : Number(v); }) : undefined,
             selfShipFee: ((v) => { window.SELF_SHIP_FEE = Number(v) || 0; return v; })((document.getElementById('info-self-ship-fee') || {}).value ?? ''),
             suppliers: document.getElementById('info-suppliers').value,
             condC: document.getElementById('info-cond-c').value,

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18e">
+  <meta name="sh-build" content="2026-12-18f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -216,12 +216,17 @@
     table.pl-rows tr.pl-hit td { background: #f0fff4; }
     /* 🌟(17y)列の幅を固定して、どのカード・どの行でも数字の位置をそろえる */
     table.pl-rows { table-layout: fixed; }
-    table.pl-rows th:nth-child(1) { width: 27%; }
-    table.pl-rows th:nth-child(2), table.pl-rows th:nth-child(3) { width: 20%; }
-    table.pl-rows th:nth-child(4) { width: 33%; }
+    /* 🌟(18f)利益が5桁+利益率で右の列からはみ出していたので、利益の列を広げて余白を詰める */
+    table.pl-rows th:nth-child(1) { width: 24%; }
+    table.pl-rows th:nth-child(2), table.pl-rows th:nth-child(3) { width: 21%; }
+    table.pl-rows th:nth-child(4) { width: 34%; }
+    table.pl-rows th, table.pl-rows td { padding-left: 4px; padding-right: 4px; }
+    table.pl-rows th:first-child, table.pl-rows td:first-child { padding-left: 7px; }
+    table.pl-rows th:last-child, table.pl-rows td:last-child { padding-right: 6px; }
     table.pl-rows th, table.pl-rows td { font-variant-numeric: tabular-nums; }
-    table.pl-rows td.pl-rk { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    table.pl-rows td.pl-p span { display: inline-block; width: 3.6em; text-align: right; margin-left: 2px; }
+    /* (18f)見出し(90日平均など)は小さい字のつもりが、table.pl-rows td の13.5pxに負けていた */
+    table.pl-rows td.pl-rk { text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
+    table.pl-rows td.pl-p span { display: inline-block; width: 3.3em; text-align: right; margin-left: 2px; font-size: 10.5px; }
     td.pl-rk { text-align: left; font-size: 11px; color: #718096; font-weight: 700; }
     td.pl-v { color: #2d3748; font-weight: 700; }
     td.pl-v2 { color: #4a5568; font-weight: 700; }
@@ -3588,6 +3593,15 @@
         var shNoMarket = (item.marketUnclear === true && Number(item.usedOfferCount || 0) <= 1)
           ? '中古が枯れています（出品者' + Number(item.usedOfferCount || 0) + '人）。相場が出せないので一発解析で確かめてください。'
           : '相場がまだ取れていません。一発解析で確かめてください。';
+        // 🌟(18f)「あり🎉」はヤフオクだけ。それ以外は表がある時と同じく「出品 ¥◯」(右端の値段は2回出さない)
+        if (!isAuction) {
+          const lp = listPrice > 0 ? yen(listPrice) : escapeHtml(String(item.price || ''));
+          return headHtml(
+            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + aiBadgeHtml(item, uniqueKey) + '</span>' +
+            '<span class="pl-date">' + (dateTimeText || '') + '</span></div>' +
+            '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
+          );
+        }
         return headHtml(
           '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + aiBadgeHtml(item, uniqueKey) +
           (dateTimeText ? ' <span class="date-tag" style="font-size:11px; color:#a0aec0;">' + dateTimeText + '</span>' : '') +

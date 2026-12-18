@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18b">
+  <meta name="sh-build" content="2026-12-18c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2696,7 +2696,7 @@
               </div>
             </div>
           </div>
-          <div class="chart-wrapper" style="${window.innerWidth < 768 ? `height:${window.__homeChartH || Number(AppStorage.get('sh_home_chart_h', '')) || 120}px;` : ''}">
+          <div class="chart-wrapper" style="${window.innerWidth < 768 ? `height:${Math.min(200, window.__homeChartH || Number(AppStorage.get('sh_home_chart_h', '')) || 120)}px;` : ''}">
             <canvas id="mainChart"></canvas>
           </div>
         `;
@@ -2760,7 +2760,9 @@
           const gc0 = document.getElementById('homeGraphContent'); if (gc0 && card.querySelector('.chart-wrapper')) gc0.style.minHeight = '';
           const cw = card.querySelector('.chart-wrapper');
           if (!cw) { homeSizeMin(card, H); return; } // 読み込み中も枠の高さを保つ
-          const nh = Math.max(90, cw.offsetHeight + (H - card.offsetHeight));
+          // 🌟(18c)ホームが隠れている時(スナイパー等に移った後に読み直しが届いた時)は高さが0で測れ、グラフが480まで伸びて覚えていた。0の時は測らない
+          if (!(card.offsetHeight > 0)) return;
+          const nh = Math.min(200, Math.max(90, cw.offsetHeight + (H - card.offsetHeight)));
           window.__homeChartH = nh;
           try { AppStorage.set('sh_home_chart_h', String(nh)); } catch (e) {}
           if (cw.offsetHeight !== nh) { cw.style.height = nh + 'px'; if (homeChartInstance) homeChartInstance.resize(); }
@@ -3030,6 +3032,8 @@
       
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
+      // 🌟(18c)ホームに戻った時はグラフの枠の高さを測り直す(隠れている間に描き直されてずれた分を戻す)
+      if (viewId === 'view-home' && typeof homeSizeCard === 'function') setTimeout(homeSizeCard, 60);
       { const hg = document.getElementById('hdrGraphBtn'); if (hg) hg.style.display = (viewId === 'view-sniper' || viewId === 'view-watcher') ? 'flex' : 'none'; } // 🌟(15z7)グラフのボタンはこの2画面だけ
       if ((viewId === 'view-sniper' || viewId === 'view-watcher') && typeof loadSniperGraphs === 'function') setTimeout(() => loadSniperGraphs(viewId === 'view-watcher' ? 'watcher' : 'sniper'), 0);
       // 🌟(15y)リサーチの設定を開いた時、29€プランならおすすめ値の説明を出す

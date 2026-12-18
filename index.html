@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18c">
+  <meta name="sh-build" content="2026-12-18d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3975,7 +3975,10 @@ async function syncPatrolData() {
             const json = await res.json();
             if (!json.success || !json.data || json.data.length === 0) { resDiv.innerHTML = '<div class="card" style="text-align:center; color:#a0aec0; padding:30px 10px;">販売実績が見つかりませんでした。</div>'; return; }
             let html = "";
-            json.data.reverse().forEach(function(r) {
+            // 🌟(18d)販売日が新しい順(同じ日なら仕入日が新しい順)。サーバーは並べ替えずに返すので、前は帳簿の置き場所しだいのバラバラだった
+            const ymd = v => String(v || '').replace(/\//g, '-').slice(0, 10);
+            json.data.sort((a, b) => ymd(b.saleDate).localeCompare(ymd(a.saleDate)) || ymd(b.date).localeCompare(ymd(a.date)));
+            json.data.forEach(function(r) {
               html += `<div class="card" style="border-left: 6px solid #34a853; margin-bottom: 12px; padding: 16px;">
                 <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 6px; margin-bottom: 8px;"><span style="font-size: 13px; color: #666; font-weight: bold;">仕入日</span><span style="font-size: 15px; font-weight: bold; color: #333;">${r.date || '---'}</span></div>
                 

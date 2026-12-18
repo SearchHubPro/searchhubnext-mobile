@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18a">
+  <meta name="sh-build" content="2026-12-18b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10930,14 +10930,14 @@ async function ibOpen() {
     <label style="display:flex; gap:8px; align-items:center; cursor:pointer;">
       <input type="checkbox" class="ibChk" value="${ibEsc(x.id)}" onchange="ibRenderAssign()" style="width:18px; height:18px; flex-shrink:0;">
       ${x.imgUrl ? `<span style="width:40px; height:40px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; box-sizing:border-box;"><img src="${ibEsc(x.imgUrl)}" loading="lazy" style="width:100%; height:100%; object-fit:contain; border-radius:4px;"></span>` : `<span style="width:40px; height:40px; background:#f7fafc; border:1px solid #e2e8f0; border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:9px; color:#a0aec0;">No Img</span>`}
-      <span style="flex:1; min-width:0; font-size:12px;"><b>No.${ibEsc(x.no)}</b> ${ibEsc(String(x.title || '').slice(0, 40))}<br><span style="color:#718096; font-size:11px;">${ibEsc(x.sku)}・${ibEsc(x.condition || '')}</span></span>
+      <span style="flex:1; min-width:0; font-size:12px;"><b>No.${ibEsc(x.no)}</b> ${ibEsc(String(x.title || '').slice(0, 40))}<br><span style="color:#718096; font-size:11px;">${ibEsc(x.sku)}・${ibEsc(x.condition || '')}</span><span class="ibLs" data-sku="${ibEsc(x.sku)}" style="display:block; font-size:10px; color:#a0aec0; margin-top:2px;">出品の状態を確かめています…</span></span>
     </label>
     <button type="button" class="ibPrep" data-sku="${ibEsc(x.sku)}" data-value="NONE" onclick="ibPrepPick(this)" style="margin:4px 0 0 74px; max-width:calc(100% - 74px); padding:4px 8px; border:1px solid #cbd5e0; border-radius:6px; background:#fff; color:#2d3748; font-size:11px; cursor:pointer; text-align:left;">梱包: ${IB_PREP_OPTS[0][1]} ▾</button>
     </div>`).join('');
   ibModal(`
     ${ibTabs('new')}
     <div style="font-size:11px; color:#718096; margin-bottom:10px;">「登録済み」のFBA商品から選びます。確定するまでお金はかかりません。</div>
-    <div style="display:flex; align-items:center; font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button><span id="ibSelCount" style="margin-left:auto; font-size:12px; color:#007A8A;">選択中 0件</span></div>
+    <div style="display:flex; align-items:center; font-size:12px; font-weight:bold; margin:6px 0;">① 入れる商品 <button onclick="document.querySelectorAll('.ibChk:not(:disabled)').forEach(c=>c.checked=true); ibRenderAssign();" style="margin-left:8px; font-size:11px; padding:3px 8px; border:1px solid #cbd5e0; background:#fff; border-radius:6px; cursor:pointer;">全部選ぶ</button><span id="ibSelCount" style="margin-left:auto; font-size:12px; color:#007A8A;">選択中 0件</span></div>
     <div style="flex:1 1 0; min-height:160px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:12px;">${rows}</div>
     <div style="flex:0 1 auto; min-height:0; overflow:auto;">
     <div style="font-size:12px; font-weight:bold; margin:6px 0;">発送日 <select id="ibShipDate" style="margin-left:6px; padding:5px; border-radius:6px; border:1px solid #cbd5e0;">${(() => { const w = ['日','月','火','水','木','金','土']; let o = ''; for (let i = 0; i <= 14; i++) { const d = new Date(Date.now() + 9 * 3600000 + i * 86400000); const v = d.toISOString().slice(0, 10); o += `<option value="${v}" ${i === 1 ? 'selected' : ''}>${d.getUTCMonth() + 1}/${d.getUTCDate()}(${w[d.getUTCDay()]})${i === 0 ? ' 今日' : i === 1 ? ' 明日' : ''}</option>`; } return o; })()}</select></div>
@@ -10951,11 +10951,36 @@ async function ibOpen() {
     </div>`, true);
   window.__ibLb = lb;
   ibRenderBoxes();
+  ibLsCheck(items.map(x => x.sku));
   // 🌟(16s)今Amazonに登録されている梱包カテゴリーを初期値に
   ibCall({ command: 'ibPrepGet', skus: items.map(x => x.sku) }).then(j => {
     const pm = (j && j.prep) || {};
     document.querySelectorAll('.ibPrep').forEach(b => { const c = pm[b.dataset.sku]; if (c && IB_PREP_OPTS.some(o => o[0] === c)) ibPrepSet(b, c); });
   }).catch(() => {});
+}
+// 🌟(18b)【出品の状態】SKUごとに「出品処理済/出品処理中/出品に問題あり」を出す。処理中は選べなくして、1分ごとに聞き直す
+function ibLsApply(states) {
+  document.querySelectorAll('.ibLs').forEach(el => {
+    const st = states[el.dataset.sku]; if (!st) return;
+    const row = el.closest('.ibRow'); const chk = row && row.querySelector('.ibChk');
+    const tag = (bg, fg, t) => `<span style="display:inline-block; margin-top:3px; font-size:10px; font-weight:bold; padding:1px 7px; border-radius:9px; background:${bg}; color:${fg};">${t}</span>`;
+    // 選べるかは納品の窓口の答え(ready/pending)だけで決める。出品の問題は印と理由を出すだけ(納品はできる)
+    if (st.state === 'ready' && st.reason) { el.innerHTML = tag('#fff5f5', '#c53030', '出品に問題あり') + `<span style="display:block; font-size:10px; color:#c53030; margin-top:2px; line-height:1.4;">${ibEsc(st.reason)}(納品はできます)</span>`; if (chk) chk.disabled = false; }
+    else if (st.state === 'ready') { el.innerHTML = tag('#e6fffa', '#2f855a', '出品処理済'); if (chk) chk.disabled = false; }
+    else { el.innerHTML = tag('#fffaf0', '#c05621', '出品処理中') + `<span style="display:block; font-size:10px; color:#c05621; margin-top:2px;">数分〜1時間ほどで使えるようになります</span>`; if (chk) { chk.checked = false; chk.disabled = true; } }
+  });
+  ibRenderAssign();
+}
+async function ibLsCheck(skus) {
+  clearTimeout(window.__ibLsTimer);
+  const list = [...new Set(skus)]; if (!list.length) return;
+  let j; try { j = await ibCall({ command: 'ibListingCheck', skus: list }); } catch (e) { j = null; }
+  if (!document.querySelector('.ibLs')) return; // 画面を閉じた・別の画面に変わった
+  if (!j || !j.success) { document.querySelectorAll('.ibLs').forEach(el => { if (/確かめています/.test(el.innerText)) el.innerHTML = ''; }); return; } // 聞けなかった時は印を付けない(今まで通り選べる)
+  const st = j.states || {}; ibLsApply(st);
+  const pm = j.prep || {}; document.querySelectorAll('.ibPrep').forEach(b => { const c = pm[b.dataset.sku]; if (c && b.dataset.value === 'NONE' && IB_PREP_OPTS.some(o => o[0] === c)) ibPrepSet(b, c); });
+  const pend = list.filter(s => (st[s] || {}).state === 'pending');
+  if (pend.length) window.__ibLsTimer = setTimeout(() => { if (document.querySelector('.ibLs')) ibLsCheck(pend); }, 60000);
 }
 function ibRenderBoxes() {
   const n = Number(document.getElementById('ibBoxN').value) || 1;
@@ -11011,6 +11036,7 @@ async function ibStartQuote(btn) {
   let j;
   try { j = await ibCall({ command: 'ibStart', boxes, prep }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   if (j.planId) IB.planId = j.planId;
+  if (!j.success && j.notReady) return ibFail(j.message, true, j.badSkus);
   if (!j.success) return ibFail(j.message);
   if (j.needGroups) { IB.groups = j.groups; return ibShowGroups(); }
   return ibQuoteStep();
@@ -11070,12 +11096,15 @@ async function ibQuoteStep() {
   IB.quote = q;
   ibShowQuote();
 }
-async function ibFail(msg) {
+async function ibFail(msg, notReady, badSkus) {
   const pid = IB.planId;
-  ibModal(`<div style="font-size:15px; font-weight:bold; color:#c53030; margin-bottom:8px;">納品を作れませんでした</div>
+  // 🌟(18b)登録した直後でAmazonの処理が終わっていない時は、英語のエラーを出さず「処理待ち」にして一覧へ戻れるようにする
+  ibModal(`<div style="font-size:15px; font-weight:bold; color:${notReady ? '#c05621' : '#c53030'}; margin-bottom:8px;">${notReady ? 'まだ納品できない商品があります' : '納品を作れませんでした'}</div>
     <div style="font-size:13px; line-height:1.6; margin-bottom:10px;">${ibEsc(msg || '')}</div>
+    ${notReady && (badSkus || []).length ? `<div style="font-size:12px; line-height:1.6; margin-bottom:10px; color:#c05621;">${(badSkus || []).map(sk => { const it = (globalLedgerData || []).find(x => String(x.sku) === String(sk)); return '・' + (it ? `No.${ibEsc(it.no)} ${ibEsc(String(it.title || '').slice(0, 30))}` : ibEsc(sk)); }).join('<br>')}</div>` : ''}
     <div id="ibCancelMsg" style="font-size:12px; color:#718096;">${pid ? '途中まで作った納品プランを取り消しています...' : ''}</div>
-    <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:12px;">閉じる</button>`);
+    ${notReady ? `<button onclick="ibOpen()" style="${IB_BTN('#007A8A', '#fff')} width:100%; margin-top:12px;">一覧に戻る(状態を確かめ直す)</button>` : ''}
+    <button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:${notReady ? '8' : '12'}px;">閉じる</button>`);
   if (pid) {
     let c; try { c = await ibCall({ command: 'ibCancel', planId: pid }); } catch (e) { c = { success: false, message: '通信エラー' }; }
     const el = document.getElementById('ibCancelMsg'); if (el) el.innerText = c.success ? '途中まで作った納品プランは取り消しました' : ('取り消しに失敗しました。セラセンの「Amazonへ納品」で取り消してください: ' + (c.message || ''));

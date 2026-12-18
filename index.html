@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-18d">
+  <meta name="sh-build" content="2026-12-18e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -656,6 +656,8 @@
            ・上段: システムの判定(自動)。閉じられない。直れば自動で消える
            ・下段: 運営からのお知らせ。×で閉じられる -->
       <div id="noticeArea" style="display:none; margin-bottom:12px;"></div>
+      <!-- 🌟(18e)納品した商品がAmazonの倉庫に届いた(受領中か販売できる状態になった)時のお知らせ。押すと一覧、×で消す(スマホ・PCで共通) -->
+      <div id="arrivedNotice" onclick="showArrivedList()" style="display:none; margin:0 0 10px; background:#f0fff4; border:1px solid #9ae6b4; color:#276749; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:bold; cursor:pointer; text-align:left;"></div>
       <!-- 🌟(13m→15h)カートを取られている商品がある時だけ出るお知らせ(毎時40分の価格改定で更新)。押すと価格改定へ。本日の販売の上に置いた -->
       <div id="cartLostNotice" onclick="window.__priceCartOnlyNext = true; openView('view-price')" style="display:none; margin:0 0 10px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030; border-radius:10px; padding:10px 12px; font-size:13px; font-weight:bold; cursor:pointer; text-align:left;"></div>
       <!-- 🌟【本日の販売】どのタブでも一番上に1行で出す。確定前の注文は見込みで数える -->
@@ -1886,7 +1888,7 @@
   </div>
 <script>
     // 🌟(17w)画面の設定はサーバーにも置く(端末を変えても同じ設定)。この名前だけ送る
-    const SH_SYNC_KEYS = ['sh_amazon_history','sh_search_engine','sh_rs_ship','sh_rs_pts','sh_ib_lastbox','sh_ib_pagetype','sh_notice_closed','sh_show_guides','sh_show_ai_out','sh_celebrate','sh_watcher_graph','sh_sniper_graph'];
+    const SH_SYNC_KEYS = ['sh_amazon_history','sh_search_engine','sh_rs_ship','sh_rs_pts','sh_ib_lastbox','sh_ib_pagetype','sh_notice_closed','sh_show_guides','sh_show_ai_out','sh_celebrate','sh_watcher_graph','sh_sniper_graph','sh_arrived_closed'];
     // 🌟(18a)【触っているか】最後に画面を触った時刻。誰も触っていない開きっぱなしの画面(巡回の目印タブ等)は、自動の読み直しをしない
     window.__shLastAct = Date.now();
     function shActive() { return document.visibilityState === 'visible' && (Date.now() - (window.__shLastAct || 0) < 10 * 60 * 1000); }
@@ -2230,6 +2232,7 @@
         if (json.success && json.data) {
           homeData = json.data;
           renderTodaySalesBand();
+          renderArrived();
           renderCartLost();
           if (!homeData.monthly) homeData.monthly = {};
           if (homeData.availableMonths.length > 0) {
@@ -2555,6 +2558,37 @@
       btn.disabled = false; btn.innerText = old;
     }
 
+    // 🌟(18e)【Amazonの倉庫に届きました】×で消した時刻(sh_arrived_closed、サーバーにも置く)より後に届いた分だけ数える
+    function arrivedNew() {
+      const closed = Date.parse(AppStorage.get('sh_arrived_closed', '') || '') || 0;
+      return ((homeData && homeData.arrivedItems) || []).filter(x => (Date.parse(x.at) || 0) > closed);
+    }
+    function renderArrived() {
+      const note = document.getElementById('arrivedNotice'); if (!note) return;
+      const list = arrivedNew(); const n = list.length;
+      note.innerHTML = n > 0 ? `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700;">Amazonの倉庫に届きました <span class="num">${n}</span>件</span><span style="flex-shrink:0; font-weight:500; font-size:12px; white-space:nowrap;">一覧</span><button type="button" aria-label="閉じる" onclick="event.stopPropagation(); closeArrived();" style="flex-shrink:0; background:none; border:none; color:#276749; font-size:18px; line-height:1; padding:0 2px 0 6px; cursor:pointer;">×</button>` : '';
+      note.style.display = n > 0 ? 'flex' : 'none';
+      note.style.gap = '10px'; note.style.alignItems = 'center';
+    }
+    function closeArrived() {
+      const list = arrivedNew(); if (!list.length) return;
+      const newest = list.reduce((m, x) => Math.max(m, Date.parse(x.at) || 0), 0);
+      AppStorage.set('sh_arrived_closed', new Date(newest).toISOString());
+      renderArrived();
+    }
+    function showArrivedList() {
+      const list = arrivedNew(); if (!list.length) return;
+      const jst = v => { const d = new Date((Date.parse(v) || 0) + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`; };
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:99998; display:flex; align-items:center; justify-content:center; padding:16px;';
+      ov.innerHTML = `<div style="background:#fff; color:#2d3748; border-radius:12px; width:100%; max-width:420px; max-height:80vh; display:flex; flex-direction:column; padding:16px; box-sizing:border-box;">
+        <div style="font-size:15px; font-weight:bold; margin-bottom:4px;">Amazonの倉庫に届きました(${list.length}件)</div>
+        <div style="font-size:11px; color:#718096; margin-bottom:8px;">受領が終わると出品中になります</div>
+        <div style="flex:1 1 auto; min-height:0; overflow:auto;">${list.map(x => `<div style="display:flex; gap:8px; font-size:12px; padding:6px 0; border-top:1px solid #edf2f7;"><span style="flex:1; min-width:0;"><b>No.${escapeHtml(String(x.no ?? ''))}</b> ${escapeHtml(x.title || '')}</span><span style="flex-shrink:0; color:#718096; font-size:11px;">${jst(x.at)}</span></div>`).join('')}</div>
+        <div style="display:flex; gap:8px; margin-top:12px;"><button type="button" data-act="close" style="flex:1; padding:10px; border:none; border-radius:8px; background:#edf2f7; color:#2d3748; font-weight:bold; font-size:13px; cursor:pointer;">閉じる</button><button type="button" data-act="done" style="flex:1; padding:10px; border:none; border-radius:8px; background:#2f855a; color:#fff; font-weight:bold; font-size:13px; cursor:pointer;">確認した(お知らせを消す)</button></div></div>`;
+      ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (e.target === ov || (b && b.dataset.act === 'close')) ov.remove(); else if (b && b.dataset.act === 'done') { ov.remove(); closeArrived(); } });
+      document.body.appendChild(ov);
+    }
     function renderCartLost() {
       const n = Number((homeData && homeData.cartLostCount) || 0);
       const badge = document.getElementById('dash-badge-price');

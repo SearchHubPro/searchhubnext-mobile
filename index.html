@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-21c">
+  <meta name="sh-build" content="2026-12-21d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -999,7 +999,7 @@
           <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;">
             <div><div style="font-size:10px; color:#718096; text-align:center;">14日〜(%)</div><input type="number" id="info-md-p0" min="0" max="90" placeholder="0" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">21日〜(%)</div><input type="number" id="info-md-p1" min="0" max="90" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">30日〜(%)</div><input type="number" id="info-md-p2" min="0" max="90" placeholder="10" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">60日〜(%)</div><input type="number" id="info-md-p3" min="0" max="90" placeholder="15" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">90日〜(%)</div><input type="number" id="info-md-p4" min="0" max="90" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div>
           </div>
-          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">オンにすると、手で値段を変えていない・自動追従していない出品を、仕入日からの日数で最初の出品価格から上の%だけ下げます(毎時の価格改定で見直し)。最安値や最低利益では止めません。下げるだけで上げません。手で値段を変えた・追従をオンにした商品は自動で外れます。商品ごとの「外す・戻す」は価格改定の「操作を開く」から。Amazon連携している人だけ使えます。</div>
+          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">オンにすると、手で値段を変えていない・自動追従していない出品を、仕入日からの日数で最初の出品価格から上の%だけ下げます(毎時の価格改定で見直し)。最安値や最低利益では止めません。下げるだけで上げません。手で値段を変えても外れず、最初の出品価格を基準に、今の値段より安くなる段の時だけ下げます。自動追従もオンの商品は、追従の値段と値引きの値段の安いほうにします。商品ごとのオン・オフは価格改定の「操作を開く」のチェックから。Amazon連携している人だけ使えます。</div>
         </div>
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">カード支払い設定（最大5枠）</div>
@@ -1988,18 +1988,19 @@
       const minV = (document.getElementById('fl_min_' + uid) || {}).value || '';
       const maxV = (document.getElementById('fl_max_' + uid) || {}).value || '';
       const gapV = (document.getElementById('fl_gap_' + uid) || {}).value || ''; // (15z22)上のコンディションとの差
+      const sameV = (document.getElementById('fl_same_' + uid) || {}).value || ''; // (21d)同じコンディションとの差
       try {
-        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV, betterGap: gapV }) })).json();
+        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV, betterGap: gapV, sameGap: sameV }) })).json();
         if (!j || !j.success) {
           // 🌟(15z3)保存できなかった時は、触った欄を前の値に戻す
           if (el && el.tagName === 'INPUT' && el.type === 'number') el.value = el.dataset.prev || '';
           if (el && el.type === 'checkbox') el.checked = !el.checked;
           alert((j && j.message) || '保存できませんでした'); return;
         }
-        ['fl_min_', 'fl_max_', 'fl_gap_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
+        ['fl_min_', 'fl_max_', 'fl_gap_', 'fl_same_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
         { const m = document.getElementById('fl_msg_' + uid); if (m) { m.innerText = el && el.type === 'checkbox' ? (on ? '自動追従をオンにしました' : '自動追従をオフにしました') : '保存しました'; setTimeout(() => { m.innerText = ''; }, 2000); } }
         const it = (globalInventoryData || []).find(x => String(x.id) === String(id));
-        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; it.followGap = Number(gapV) > 0 ? Math.round(Number(gapV)) : null; }
+        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; it.followGap = Number(gapV) > 0 ? Math.round(Number(gapV)) : null; it.followSameGap = Number(sameV) > 0 ? Math.round(Number(sameV)) : null; }
         const countEl = document.getElementById('inventoryCount');
         if (countEl) countEl.innerText = countEl.innerText.replace(/ ・自動追従中 \d+件$/, '') + (() => { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; return fc > 0 ? ` ・自動追従中 ${fc}件` : ''; })();
 
@@ -2332,17 +2333,14 @@
     window.PRICE_CART_ONLY = false;
     window.PRICE_DAYS_MIN = 0; // 🌟(16d)長期在庫の絞り込み(0=なし、30/60/90=その日数以上)
     // 🌟(17u)自動値引き(在庫日数)の商品ごとの欄。全体がオフの時は状態だけ出す
+    // 🌟(21d)自動値引きはチェック1つ(入=対象)。手で値段を変えても・自動追従中でも外れない(両方の時は安いほう)
     function mdBlockHtml(item, uid) {
-      const why = { manual: '手で値段を変えたので外れています', follow: '自動追従をオンにしたので外れています', user: '自分で外しています' };
-      let state;
-      if (item.autoFollow) state = '自動追従中のため対象外';
-      else if (item.mdOut) state = why[item.mdOut] || '外れています';
-      else state = item.mdStep > 0 ? `対象(${item.mdStep}%まで下げ済み・基準¥${Number(item.mdBase || 0).toLocaleString()})` : (item.mdBase > 0 ? `対象(基準¥${Number(item.mdBase).toLocaleString()})` : '対象(次の見直しで基準を覚えます)');
-      const btn = item.autoFollow ? '' : (item.mdOut
-        ? `<button type="button" onclick="mdToggle('${item.id}','in',this)" style="padding:4px 10px; border:1px solid #cbd5e0; background:#ffffff; color:#007A8A; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">戻す</button>`
-        : `<button type="button" onclick="mdToggle('${item.id}','out',this)" style="padding:4px 10px; border:1px solid #cbd5e0; background:#ffffff; color:#4a5568; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">外す</button>`);
+      const on = item.mdOut !== 'user';
+      const state = !on ? 'チェックを外しているので値引きしません'
+        : (item.mdStep > 0 ? `対象(${item.mdStep}%の段まで・基準¥${Number(item.mdBase || 0).toLocaleString()})` : (item.mdBase > 0 ? `対象(基準¥${Number(item.mdBase).toLocaleString()})` : '対象(次の見直しで基準を覚えます)'))
+          + (item.autoFollow ? '。自動追従と両方の時は安いほう' : '');
       return `<div style="margin-top:8px; padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#fff;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;"><span style="font-size:12px; font-weight:bold; color:#2d3748;">自動値引き${window.MD_ON ? '' : '(設定でオフ)'}</span>${btn}</div>
+        <label style="display:flex; align-items:center; justify-content:space-between; font-size:12px; font-weight:bold; color:#2d3748; cursor:pointer;">自動値引き${window.MD_ON ? '' : '(設定でオフ)'}<input type="checkbox" ${on ? 'checked' : ''} onchange="mdToggle('${item.id}', this.checked ? 'in' : 'out', this)" style="width:18px; height:18px; margin:0;"></label>
         <div id="md_msg_${uid}" style="font-size:10px; color:#718096; margin-top:4px; line-height:1.5;">${escapeHtml(state)}</div>
       </div>`;
     }
@@ -2350,14 +2348,12 @@
       btn.disabled = true;
       try {
         const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'mdToggle', id: id, action: action }) })).json();
-        const box = btn.closest('div').parentElement; const msg = box ? box.querySelector('[id^="md_msg_"]') : null;
+        const box = btn.closest('label') ? btn.closest('label').parentElement : btn.closest('div').parentElement; const msg = box ? box.querySelector('[id^="md_msg_"]') : null;
         if (j && j.success) {
           if (msg) { msg.style.color = '#007A8A'; msg.textContent = j.message || '保存しました'; }
-          btn.textContent = action === 'out' ? '戻す' : '外す';
-          btn.setAttribute('onclick', `mdToggle('${id}','${action === 'out' ? 'in' : 'out'}',this)`);
-          try { const it = ((typeof globalInventoryData !== 'undefined' && globalInventoryData) || []).find(x => String(x.id) === String(id)); if (it) { it.mdOut = action === 'out' ? 'user' : ''; it.mdStep = 0; if (j.mdBase) it.mdBase = j.mdBase; } } catch (e) {}
-        } else if (msg) { msg.style.color = '#c53030'; msg.textContent = (j && j.message) || '保存できませんでした'; }
-      } catch (e) {}
+          try { const it = ((typeof globalInventoryData !== 'undefined' && globalInventoryData) || []).find(x => String(x.id) === String(id)); if (it) { it.mdOut = action === 'out' ? 'user' : ''; if (j.mdBase) it.mdBase = j.mdBase; } } catch (e) {}
+        } else { if (btn.type === 'checkbox') btn.checked = !btn.checked; if (msg) { msg.style.color = '#c53030'; msg.textContent = (j && j.message) || '保存できませんでした'; } }
+      } catch (e) { if (btn.type === 'checkbox') btn.checked = !btn.checked; }
       btn.disabled = false;
     }
     function invDaysOf(item) { const m = String((item && item.daysText) || '').match(/(\d+)日以上/); return m ? Number(m[1]) : 0; }
@@ -5284,6 +5280,7 @@ async function syncPatrolData() {
                   <div><div style="font-size:10px; color:#718096;">最低価格(空欄=自動)</div><input type="number" id="fl_min_${uniqueId}" value="${item.followMin || ''}" data-prev="${item.followMin || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="自動 ¥${Number(item.followMinAuto || 0).toLocaleString()}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                   <div><div style="font-size:10px; color:#718096;">上限(空欄=販売予定)</div><input type="number" id="fl_max_${uniqueId}" value="${item.followMax || ''}" data-prev="${item.followMax || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="${item.followMaxAuto ? '販売予定 ¥' + Number(item.followMaxAuto).toLocaleString() : '販売予定なし'}" style="width:100%; box-sizing:border-box; padding:6px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 </div>
+                <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">同じコンディションより何円安くするか(空欄=0円)</div><input type="number" id="fl_same_${uniqueId}" value="${item.followSameGap || ''}" data-prev="${item.followSameGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="0円(同じ値段)" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">上のコンディションより何円安くするか(空欄=500円)</div><input type="number" id="fl_gap_${uniqueId}" value="${item.followGap || ''}" data-prev="${item.followGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="500円" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}

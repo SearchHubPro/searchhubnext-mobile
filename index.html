@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-21e">
+  <meta name="sh-build" content="2026-12-21f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -889,9 +889,7 @@
           <option value="B">buybox平均から出す(実際に売れた値段)</option>
           <option value="C">今のカートとbuybox平均の安いほう(カートが無ければbuybox平均)</option>
         </select>
-        <details style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;"><summary style="cursor:pointer;">説明を見る</summary>
-          ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>buybox平均</b>はカートを取った中古の90日平均で、取れない商品は最安値から出します(最安値が90日平均より高い時は90日平均)。<b>今のカート</b>はデータ更新の時にAmazonに聞いた今の中古のカート価格です。カートがbuybox平均より高い時(高すぎる出品がカートを取っている時)と、カートが無い時はbuybox平均を使います。
-        </details>
+        <div style="margin-bottom:12px;"></div>
         <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">探さない言葉<span style="font-weight:normal; color:#718096;">(スペース区切り)</span></label>
         <textarea id="rs-excludeWords" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-size:12px; margin-bottom:12px;" placeholder="例: ジャンク 部品取り"></textarea>
         <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">探さないブランド<span style="font-weight:normal; color:#718096;">(1行に1つ)</span></label>
@@ -901,7 +899,7 @@
           <option value="1">外す(おすすめ)</option>
           <option value="0">外さない</option>
         </select>
-        <div style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;">30日・90日・180日平均がこの順に下がり続けている商品と、安い出品が売り切れて高い1件だけ残っている商品を、自動リサーチから外します。</div>
+        <div style="margin-bottom:12px;"></div>
         <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">探すカテゴリー</label>
         <div id="rs-category-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:11px;"></div>
       </div>
@@ -912,22 +910,19 @@
           <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">リストに入ってから(か月)</div><input type="number" id="rs-hofMonths" min="1" max="60" placeholder="12" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
           <div style="flex:1;"><div style="font-size:11px; color:#4a5568; margin-bottom:2px;">または仕入れ回数(回以上)</div><input type="number" id="rs-hofBuys" min="1" max="100" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;"></div>
         </div>
-        <div style="font-size:11px; color:#718096; line-height:1.6;">どちらかを満たした商品は殿堂入りして👑が付き、期限切れで消えなくなります(最後に仕入れてから12か月で消えます)。在庫データ更新のときに判定します。※出品の規制がかかった商品は、殿堂入りでも消えます。</div>
       </div>
       <details style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:12px;">
         <summary style="cursor:pointer; font-size:13px; font-weight:bold; color:#4a5568;">詳しい設定(ふだんは初期値のままでOK)</summary>
         <div style="margin-top:12px;">
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">出品者が多い商品を外す(中古の出品者が◯人以上)</label>
           <input type="number" id="rs-dropSaturated" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
-          <div style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;">0にすると外しません。</div>
+          <div style="margin-bottom:12px;"></div>
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">ヤフオクの落札実績(◯件以上で合格)</label>
           <input type="number" id="rs-minRecordCount" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">1回に回すセラーURLの数</label>
           <input type="number" id="rs-maxUrls" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
-          <div class="rs29hint" style="display:none; font-size:11px; color:#007A8A; margin:-8px 0 12px;">29€プランのおすすめ値です(1つで5人・約50トークン)</div>
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">Keepaに1回で聞く件数</label>
           <input type="number" id="rs-batchSize" min="1" max="100" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; margin-bottom:12px;">
-          <div class="rs29hint" style="display:none; font-size:11px; color:#007A8A; margin:-8px 0 12px;">29€プランでは20件までに抑えます(いつも10トークンほど残すため)</div>
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">探す商品の値段(下限〜上限)</label>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
             <input type="number" id="rs-priceMin" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
@@ -982,7 +977,6 @@
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:6px;">自己発送の送料目安(円)</div>
           <input type="number" id="info-self-ship-fee" min="0" placeholder="例: 700" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;">
-          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">価格改定で、自己発送の商品はFBA手数料の代わりにこの金額を引いて手残り利益を出します。空欄なら引かずに「別途送料」と出します。販売管理には、売れて送った時の実際の送料が入ります。</div>
         </div>
         <!-- 🌟(15z)価格の自動追従の最低利益(高い方を使う) -->
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
@@ -991,7 +985,6 @@
             <div><div style="font-size:11px; color:#718096;">円</div><input type="number" id="info-follow-yen" min="0" placeholder="300" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;"></div>
             <div><div style="font-size:11px; color:#718096;">販売価格の%</div><input type="number" id="info-follow-pct" min="0" max="50" placeholder="5" style="width:100%; box-sizing:border-box; padding:10px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; background:#fff;"></div>
           </div>
-          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と%の高い方を使います。</div>
         </div>
         <!-- 🌟(17u)自動値引き(在庫日数)。Amazon連携の人だけ効く -->
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
@@ -999,7 +992,6 @@
           <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-top:10px;">
             <div><div style="font-size:10px; color:#718096; text-align:center;">14日〜(%)</div><input type="number" id="info-md-p0" min="0" max="90" placeholder="0" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">21日〜(%)</div><input type="number" id="info-md-p1" min="0" max="90" placeholder="5" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">30日〜(%)</div><input type="number" id="info-md-p2" min="0" max="90" placeholder="10" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">60日〜(%)</div><input type="number" id="info-md-p3" min="0" max="90" placeholder="15" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div><div><div style="font-size:10px; color:#718096; text-align:center;">90日〜(%)</div><input type="number" id="info-md-p4" min="0" max="90" placeholder="20" style="width:100%; box-sizing:border-box; padding:8px 4px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-weight:bold; text-align:center; background:#fff;"></div>
           </div>
-          <div style="font-size:11px; color:#718096; margin-top:8px; line-height:1.7;">使い方は<a href="guide.html#manager" target="_blank" rel="noopener" style="color:#007A8A;">ガイド</a>の「価格改定」を見てください。</div>
         </div>
         <div style="background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:16px;">
           <div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:10px;">カード支払い設定（最大5枠）</div>
@@ -10583,19 +10575,20 @@ async function syncPatrolData() {
     // =========================================================
     const SH_GUIDES = {
       rs: [
-        ['rs1', '<b>目標利益率・仕入値の出し方</b>:目標利益率は、売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。仕入値の出し方は、その上限を何の値段から出すかで、迷ったら<b>buybox平均(実際に売れた値段)</b>がおすすめです。Keepaの29€プランの人はbuybox平均が取れないので、最安値から出ます(最安値が90日平均より高い時は90日平均)。'],
-        ['rs2', '<b>探さない言葉・ブランド</b>:検索から外したい言葉をスペース区切りで入れます(例「-ジャンク -部品取り」)。ブランドは1行に1つ書くと、そのブランドの商品はリサーチの候補に出ません。'],
-        ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、相場が下がり続けている商品を自動リサーチの候補に入れません。おすすめのままで大丈夫です。'],
+        ['rs1', '<b>目標利益率</b>:売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。<br><b>仕入値の出し方</b>:ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>90日平均</b>/<b>buybox平均</b>(カートを取った中古の90日平均。取れない商品は最安値から出し、最安値が90日平均より高い時は90日平均)/<b>今のカートとbuybox平均の安いほう</b>(データ更新の時にAmazonに聞いた今の中古のカート。カートが無い時はbuybox平均)から選びます。'],
+        ['rs2', '<b>探さない言葉</b>:スペース区切りで入れた言葉を含む商品は、リサーチの候補に出ません(例「ジャンク 部品取り」)。<br><b>探さないブランド</b>:1行に1つ書くと、そのブランドの商品は候補に出ません。'],
+        ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、30日・90日・180日平均がこの順に下がり続けている商品と、安い出品が売り切れて高い1件だけ残っている商品を、自動リサーチから外します。'],
         ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。<br><b>はじめて保存した時</b>は、ここのカテゴリーと「探す商品の値段」の条件で、Keepaから最初の商品を自動で集めてリサーチを始めます(CSVを作る必要はありません)。'],
-        ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。期間か仕入れ回数のどちらかを満たすと👑が付きます。出品の規制がかかった商品は、殿堂入りでも自動で消えます。'],
-        ['rs6', '<b>詳しい設定</b>:ふだんは初期値のままで大丈夫です。候補が多すぎる・少なすぎる時に「探す商品の値段」や「残すランク」を変える程度で十分です。'],
+        ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。リストに入ってからの月数か仕入れ回数のどちらかを満たすと👑が付き、期限切れで消えなくなります(最後に仕入れてから12か月で消えます)。在庫データ更新のときに判定します。出品の規制がかかった商品は、殿堂入りでも消えます。'],
+        ['rs6', '<b>詳しい設定</b>(ふだんは初期値のままで大丈夫です)<br>・<b>出品者が多い商品を外す</b>:中古の出品者がこの人数以上の商品を、自動リサーチから外します。0なら外しません。<br>・<b>ヤフオクの落札実績</b>:ヤフオクの落札がこの件数以上あれば「実績あり」にします。<br>・<b>1回に回すセラーURLの数</b>:自動リサーチ1回でたどるセラーの数です(1つで5人)。Keepaの29€プランは1がおすすめです。<br>・<b>Keepaに1回で聞く件数</b>:Keepaにまとめて問い合わせる商品の数です。29€プランでは20件までに抑えます(いつも10トークンほど残すため)。<br>・<b>探す商品の値段</b>:販売価格がこの範囲の外の候補は外します。<br>・<b>FBA手数料の上限</b>:FBA手数料がこれより高い候補は外します。空欄なら外しません。<br>・<b>残すランク</b>:チェックしたランクの候補だけ残します。何もチェックしなければ全部残します。「+」が付いた商品(中古がめったに出ない商品)を残すにチェックすると、ランクが低くても残します。<br>・<b>拾うセラーの評価数・在庫数</b>:自動リサーチで見つけたセラーのうち、評価数と在庫数がこの範囲のセラーだけを拾います。<br>・<b>自動でセラーリストに入れる</b>:オンにすると、条件に合うセラーを一時保管所を通さずにセラーリストへ入れます。'],
       ],
       lg: [
         ['lg1', '<b>仕入先リスト</b>:1行に1つ書きます。商品を登録するときの「仕入先」の選択肢になります。'],
         ['lg2', '<b>コンディション別の説明テンプレ</b>:販売管理でコンディションを選ぶと、ここの文が商品説明に自動で入ります。出品のたびに打たなくて済みます。'],
-        ['lg3', '<b>自己発送の送料目安</b>:自己発送の商品の利益を計算するときに、FBA手数料の代わりにこの送料を引きます(価格改定・Amazonリサーチ)。空欄なら「別途送料」と出します。'],
-        ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
+        ['lg3', '<b>自己発送の送料目安</b>:価格改定で、自己発送の商品はFBA手数料の代わりにこの金額を引いて手残り利益を出します。空欄なら引かずに「別途送料」と出します。販売管理には、売れて送った時の実際の送料が入ります。'],
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
+        ['', '<b>自動値引き(在庫日数)</b>:チェックを入れるとオンになります。<br>・仕入日からの日数(14・21・30・60・90日〜)で、最初の出品価格から入れた%だけ下げます。毎時の価格改定で見直します。<br>・下げるだけで上げません。最安値や最低利益では止めません。<br>・手で値段を変えても外れません。今の値段より安くなる段の時だけ下げます。<br>・自動追従もオンの商品は、追従の値段と値引きの値段の安いほうにします。<br>・商品ごとのオン・オフは、価格改定の「操作を開く」の「自動値引き」のチェックで。'],
+        ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
       ],
       mg: [
         ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 検品済み → 登録済み → 納品中 → 出品中 → 販売済</b> の順に進みます(登録済み=Amazonに登録しただけ、納品中=納品を確定した〜倉庫に届くまで。Amazonの在庫に載ってから切り替わるので少し遅れることがあります。ここはFBA在庫を見て自動で変わります)。コンディション・写真の入力もここから(Amazonへの登録は一括商品登録で)。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:検品済みの商品を「まとめて登録」でAmazonに登録します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、ライバルの出品が変わった時にすぐ(ほかに10分ごとにも)、同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。「この値段でAmazonに反映」で手で値段を変えると、自動追従はオフになります。'],
@@ -10610,7 +10603,7 @@ async function syncPatrolData() {
       if (!box.dataset.built) {
         box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
             <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
-            <img src="images/guide/${img}.png?v=15z20" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">
+            ${img ? `<img src="images/guide/${img}.png?v=15z20" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">` : ''}
           </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '')
           + `<a href="guide.html#${key === 'rs' || key === 'rc' ? 'researcher' : 'manager'}" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; padding:9px; border-radius:8px; background:#2b6cb0; color:#fff; font-weight:bold; font-size:12px; text-decoration:none;">詳しい使い方を見る(${key === 'rs' || key === 'rc' ? 'リサーチャー' : 'マネージャー'}編)</a>`;
         box.dataset.built = '1';

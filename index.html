@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-19a">
+  <meta name="sh-build" content="2026-12-21a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -159,7 +159,7 @@
     body { box-sizing: border-box; }
     /* 下タブに入れた4つは、ホームのカードからは外す(赤い点の元として裏に残す) */
     .dash-btn.in-tabbar { display: none !important; }
-    .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
+    .tabs-container { background-color: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: var(--shHdrH, calc(52px + env(safe-area-inset-top))); z-index: 99; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 !important; padding: 0 !important; }
     .tabs-container::-webkit-scrollbar { display: none; }
     /* 🌟 タブ帯を横にスクロールできるようにする。
        以前は外側の入れ物にだけスクロールを付けていたが、中のタブ帯が
@@ -2884,8 +2884,7 @@
       const area = document.getElementById('noticeArea');
       if (!area) return;
       if (alerts.length === 0 && announcements.length === 0) {
-        area.style.display = 'none';
-        area.innerHTML = '';
+        shNoticeSet('');
         return;
       }
       // 色分け。警告は黄、案内は青、運営からのお知らせは灰
@@ -2919,9 +2918,34 @@
                     font-size:14px; line-height:1; cursor:pointer; padding:0 2px;">&times;</button>`;
         html += row(s, escapeHtml(n.message), close);
       });
-      area.innerHTML = html;
-      area.style.display = 'block';
+      shNoticeSet(html);
     }
+    // 🌟(19b)お知らせを差し込むと、その高さぶん下の全部がガクッと動いていた。
+    //   ・前回のお知らせを覚えておき、開いた瞬間に出す(答えが同じなら何も動かない)
+    //   ・高さが変わった時は、スクロール中ならその差だけスクロールもずらし、見ている所を動かさない
+    function shNoticeSet(html) {
+      const area = document.getElementById('noticeArea');
+      if (!area) return;
+      if (area.innerHTML === html && (area.style.display === 'none') === !html) return;
+      const before = area.offsetHeight;
+      area.innerHTML = html;
+      area.style.display = html ? 'block' : 'none';
+      try { localStorage.setItem('sh_notice_html', html); } catch (_e) {}
+      const delta = area.offsetHeight - before;
+      if (delta && window.scrollY > 0 && document.getElementById('view-home')?.classList.contains('active')) window.scrollBy(0, delta);
+    }
+    (function () {
+      try { const h = localStorage.getItem('sh_notice_html'); if (h) shNoticeSet(h); } catch (_e) {}
+    })();
+    // 🌟(19b)上に貼り付くタブ(スナイパー・ウォッチャーなど)は、見出しの本当の高さの真下に貼り付ける。
+    //   52px決め打ちだと、右にボタンがある画面(スナイパー等)で見出しの下に潜り込んでずれていた
+    (function () {
+      const hw = document.querySelector('.header-wrapper');
+      if (!hw) return;
+      const setH = () => { const h = hw.offsetHeight; if (h > 0) document.documentElement.style.setProperty('--shHdrH', h + 'px'); };
+      setH();
+      try { new ResizeObserver(setH).observe(hw); } catch (_e) { window.addEventListener('resize', setH); }
+    })();
     async function dismissNotice(id) {
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
       if (!mgrUrl) return;

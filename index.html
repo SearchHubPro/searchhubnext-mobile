@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-21b">
+  <meta name="sh-build" content="2026-12-21c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -887,10 +887,10 @@
         <select id="rs-watcherMode" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
           <option value="A">90日平均から出す</option>
           <option value="B">buybox平均から出す(実際に売れた値段)</option>
-          <option value="C">今のカートから出す(無ければbuybox平均)</option>
+          <option value="C">今のカートとbuybox平均の安いほう(カートが無ければbuybox平均)</option>
         </select>
         <details style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.6;"><summary style="cursor:pointer;">説明を見る</summary>
-          ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>buybox平均</b>はカートを取った中古の90日平均で、取れない商品は最安値から出します(最安値が90日平均より高い時は90日平均)。<b>今のカート</b>はデータ更新の時にAmazonに聞いた今の中古のカート価格です。カートが無い商品はbuybox平均の流れに落とします。
+          ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>buybox平均</b>はカートを取った中古の90日平均で、取れない商品は最安値から出します(最安値が90日平均より高い時は90日平均)。<b>今のカート</b>はデータ更新の時にAmazonに聞いた今の中古のカート価格です。カートがbuybox平均より高い時(高すぎる出品がカートを取っている時)と、カートが無い時はbuybox平均を使います。
         </details>
         <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">探さない言葉<span style="font-weight:normal; color:#718096;">(スペース区切り)</span></label>
         <textarea id="rs-excludeWords" rows="2" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; font-size:12px; margin-bottom:12px;" placeholder="例: ジャンク 部品取り"></textarea>

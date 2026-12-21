@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-21a">
+  <meta name="sh-build" content="2026-12-21b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -502,6 +502,9 @@
     #view-home .dash-btn { align-items: flex-start; justify-content: flex-start; text-align: left; border: none; box-shadow: none; border-radius: 14px; padding: 14px; gap: 6px; color: #111827; font-size: 14px; font-weight: 700; }
     #view-home .dash-btn svg { color: #007A8A; margin-bottom: 2px; }
     #view-home .dash-btn .dsub { font-size: 11px; color: #6B7280; font-weight: 400; line-height: 1.5; }
+    /* 🌟(21b)お知らせで1画面からはみ出す時は、下の2つのボタンを横1行にして低くする */
+    #view-home .dashboard-grid.sh-compact .dash-btn { flex-direction: row !important; justify-content: flex-start !important; align-items: center !important; padding: 12px 14px !important; gap: 8px !important; min-height: 0 !important; }
+    #view-home .dashboard-grid.sh-compact .dash-btn .dsub { display: none !important; }
     #view-home .dash-badge { top: 12px; right: 12px; border: none; box-shadow: none; background: #B91C1C; min-width: 20px; height: 20px; line-height: 20px; padding: 0 6px; font-size: 11px; font-family: Inter, sans-serif; }
     .sh-tabbar { border-top: 1px solid #E5E7EB !important; }
     .sh-tab { color: #6B7280 !important; font-weight: 500 !important; }
@@ -2574,6 +2577,7 @@
       note.innerHTML = n > 0 ? `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700;">Amazonの倉庫に届きました <span class="num">${n}</span>件</span><span style="flex-shrink:0; font-weight:500; font-size:12px; white-space:nowrap;">一覧</span><button type="button" aria-label="閉じる" onclick="event.stopPropagation(); closeArrived();" style="flex-shrink:0; background:none; border:none; color:#276749; font-size:18px; line-height:1; padding:0 2px 0 6px; cursor:pointer;">×</button>` : '';
       note.style.display = n > 0 ? 'flex' : 'none';
       note.style.gap = '10px'; note.style.alignItems = 'center';
+      if (typeof homeSizeCard === 'function') setTimeout(homeSizeCard, 0);
     }
     function closeArrived() {
       const list = arrivedNew(); if (!list.length) return;
@@ -2603,6 +2607,7 @@
         // 🌟(15h)枠の中(一番上)に移したので、1行に収まるよう左右に並べる(長い時は左の文を…で切る)
         note.innerHTML = n > 0 ? `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700;">カートを取られている商品 <span class="num">${n}</span>件</span><span style="flex-shrink:0; font-weight:500; font-size:12px; white-space:nowrap;">価格改定へ</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>` : '';
         note.style.display = n > 0 ? 'flex' : 'none';
+        if (typeof homeSizeCard === 'function') setTimeout(homeSizeCard, 0);
         note.style.gap = '10px'; note.style.alignItems = 'center';
       }
     }
@@ -2782,7 +2787,32 @@
     }
     // 🌟(15f)仕入・販売・資金の枠を、概要の枠と同じ高さにそろえる(スマホ幅だけ)。
     //   概要を描いた時にその端末での高さを測って覚え、仕入・販売はグラフの高さで、資金は最低の高さで合わせる。
-    function homeSizeCard() {
+    // 🌟(21b)ホームは1画面に収める(お知らせが出てもスワイプで動かない)。
+    //   はみ出した分は、まず下の2つのボタンを横1行にして吸収し、まだ足りなければ仕入・販売のグラフを低くする。
+    //   お知らせが消えたら元に戻る(homeSizeCardが毎回元の大きさから測り直してから、ここで縮める)。
+    function homeSizeCard() { homeSizeCardCore(); homeFitScreen(); }
+    function homeFitScreen() {
+      try {
+        const vh = document.getElementById('view-home');
+        if (!vh || !vh.classList.contains('active') || window.innerWidth >= 768) return;
+        const grid = vh.querySelector('.dashboard-grid');
+        const se = document.scrollingElement || document.documentElement;
+        if (grid) grid.classList.remove('sh-compact');
+        let over = se.scrollHeight - window.innerHeight;
+        if (over <= 0) return;
+        if (grid) { grid.classList.add('sh-compact'); over = se.scrollHeight - window.innerHeight; }
+        if (over <= 0 || homeFolded) return;
+        if (currentHomeMode === 'purchase' || currentHomeMode === 'sales') {
+          const cw = vh.querySelector('.graph-card .chart-wrapper');
+          if (cw && cw.offsetHeight > 90) {
+            const nh = Math.max(90, cw.offsetHeight - over);
+            cw.style.height = nh + 'px';
+            if (homeChartInstance) homeChartInstance.resize();
+          }
+        }
+      } catch (e) {}
+    }
+    function homeSizeCardCore() {
       try {
         const card = document.querySelector('#view-home .graph-card');
         if (!card || homeFolded || window.innerWidth >= 768) return;
@@ -2931,6 +2961,7 @@
       area.innerHTML = html;
       area.style.display = html ? 'block' : 'none';
       try { localStorage.setItem('sh_notice_html', html); } catch (_e) {}
+      if (typeof homeSizeCard === 'function') setTimeout(homeSizeCard, 0);
       const delta = area.offsetHeight - before;
       if (delta && window.scrollY > 0 && document.getElementById('view-home')?.classList.contains('active')) window.scrollBy(0, delta);
     }
@@ -2945,6 +2976,7 @@
       const setH = () => { const h = hw.offsetHeight; if (h > 0) document.documentElement.style.setProperty('--shHdrH', h + 'px'); };
       setH();
       try { new ResizeObserver(setH).observe(hw); } catch (_e) { window.addEventListener('resize', setH); }
+      let fitT = 0; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (typeof homeSizeCard === 'function') homeSizeCard(); }, 200); });
     })();
     async function dismissNotice(id) {
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");

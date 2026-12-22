@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-22b">
+  <meta name="sh-build" content="2026-12-22c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5484,8 +5484,8 @@ async function syncPatrolData() {
                   </div>
                </div>
                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:8px; padding-top:8px; border-top:1px dashed #e2e8f0;">
-                  <div style="font-size:11px; color:#718096; line-height:1.5;">仕入: <span style="color:#333; font-weight:bold;">¥${Number(item.cost).toLocaleString()}</span><br>販売: <span style="color:#333; font-weight:bold;">¥${Number(item.sales).toLocaleString()}</span>${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</div>
-                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '利益'}</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div>${!isPurchase && item.estimated ? selfShipNote(item) : ''}</div>
+                  <div style="font-size:11px; color:#718096; line-height:1.5;">仕入: <span style="color:#333; font-weight:bold;">¥${Number(item.cost).toLocaleString()}</span><br>${!isPurchase && Number(item.estPrice) > 0 ? `初期値: <span style="color:#333; font-weight:bold;">¥${Number(item.estPrice).toLocaleString()}</span><br>` : ''}販売: <span style="color:#333; font-weight:bold;">¥${Number(item.sales).toLocaleString()}</span>${item.estimated ? `<span style="background:#fefcbf; color:#b7791f; border:1px solid #f6e05e; padding:1px 5px; border-radius:4px; font-size:9px; font-weight:bold; margin-left:4px;">見込</span>` : ''}</div>
+                  <div style="text-align:right;"><div style="font-size:10px; color:#718096;">${item.estimated ? '見込利益' : '利益'}</div><div style="font-size:16px; font-weight:900; color:${item.profit >= 0 ? '#07A27B' : '#e53e3e'};">¥${Number(item.profit).toLocaleString()}</div>${!isPurchase && Number(item.sales) > 0 ? `<div style="font-size:10px; color:#718096; margin-top:1px;">利益率 ${Math.floor(Number(item.profit) / Number(item.sales) * 100)}%</div>` : ''}${!isPurchase && item.estimated ? selfShipNote(item) : ''}</div>
                </div>
             </div>`;
           });

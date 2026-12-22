@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-22a">
+  <meta name="sh-build" content="2026-12-22b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6909,7 +6909,7 @@ async function syncPatrolData() {
           globalBulkData = (globalBulkData || []).filter(x => x.sku !== q.sku);
           document.getElementById('ledgerEditModal').style.display = 'none';
           quickListReset();
-          showToast('Amazonに出品しました(' + (q.channel === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + ')' + (q.channel === 'FBA' ? ' 倉庫への納品はセラセンでいつも通り' : ''));
+          showToast('Amazonに出品しました(' + (q.channel === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + ')');
           return true;
         }
         alert('出品できませんでした: ' + (j.message || '') + '\n帳簿には保存済みです。直して「保存して出品」をもう一度押すか、一括商品登録から出品できます。');
@@ -7258,7 +7258,7 @@ async function syncPatrolData() {
       if (!item) return;
       const price = Math.round(Number(item.price) || 0);
       const ch = item.channel === 'MFN' ? 'MFN' : 'FBA';
-      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。' + (ch === 'FBA' ? '\n倉庫への納品はセラセンでいつも通り行ってください。' : '') + 'よろしいですか？')) return;
+      if (!preview && !confirm('Amazonに出品します(' + (ch === 'MFN' ? '自己発送' : 'FBA') + '・¥' + price.toLocaleString() + '・' + (item.condition || '') + ')。' + 'よろしいですか？')) return;
       const url = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
       const old = btnEl.innerHTML; btnEl.disabled = true; btnEl.innerHTML = preview ? 'チェック中...' : '登録中...';
       try {

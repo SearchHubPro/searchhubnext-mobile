@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23h">
+  <meta name="sh-build" content="2026-12-23i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -807,14 +807,12 @@
         <button class="dash-btn" onclick="openView('view-ledger')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5"></path><path d="M19 17v4H6.5"></path></svg>販売管理</button>
         <!-- (15z20) 一括商品登録は販売管理の右(2番目)へ -->
         <button class="dash-btn" onclick="openView('view-bulk-register')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"></path><path d="m7 9 5-5 5 5"></path><path d="M4 20h16"></path></svg>一括商品登録</button>
-        <button class="dash-btn" onclick="openView('view-monthly-purchase')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>月別仕入情報</button>
-        <button class="dash-btn" onclick="openView('view-monthly-sales')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5"></path><path d="M12 6.5V8"></path><path d="M12 16v1.5"></path></svg>月別販売情報</button>
         
                 <!-- 🌟(16w)納品を作る(オーナーだけ。経費一覧の左) -->
                 <button id="ibMenuBtn" class="dash-btn" onclick="ibOpen()" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.5" r="1.5"></circle><circle cx="17" cy="17.5" r="1.5"></circle></svg>Amazonへ納品</button>
+                <!-- 🌟(176回目)各種レポート(仕入・販売・返品をまとめた。Amazonへ納品の右) -->
+                <button class="dash-btn" onclick="openView('view-reports')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>各種レポート</button>
                 <button class="dash-btn" onclick="openView('view-expense'); loadExpenseListData();"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path></svg>経費一覧</button>
-                <!-- 🌟(23b)返品管理(オーナーだけ。経費一覧の次) -->
-                <button id="rtMenuBtn" class="dash-btn" onclick="openView('view-returns'); loadReturns(false);" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>返品管理</button>
         <!-- 🌟(14i)情報設定は⚙️設定の「📒 帳簿」から開く -->
       </div>
     </div>
@@ -1412,6 +1410,17 @@
         <button class="page-btn" id="price-btn-prev" onclick="invCurrentPage--; renderInventoryList();">◀ 戻る</button>
         <span class="page-info" id="price-page-info">1 / 1</span>
         <button class="page-btn" id="price-btn-next" onclick="invCurrentPage++; renderInventoryList();">次へ ▶</button>
+      </div>
+    </div>
+  </div>
+  <!-- 🌟(176回目)各種レポート -->
+  <div id="view-reports" class="view">
+    <div class="content">
+      <div class="dashboard-grid">
+        <button class="dash-btn" onclick="openView('view-monthly-purchase')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5"></path><path d="M12 13v8"></path></svg>仕入レポート</button>
+        <button class="dash-btn" onclick="openView('view-monthly-sales')"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-2-.5-2.5-1.5"></path><path d="M12 6.5V8"></path><path d="M12 16v1.5"></path></svg>販売レポート</button>
+                <!-- 返品レポート(今はオーナーだけ。SP-APIの審査が通ったらみんなに出す) -->
+                <button id="rtMenuBtn" class="dash-btn" onclick="openView('view-returns'); loadReturns(false);" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>返品レポート</button>
       </div>
     </div>
   </div>
@@ -3197,10 +3206,11 @@
         else if(viewId === 'view-info') titleEl.innerText = '情報設定';
         else if(viewId === 'view-progress') titleEl.innerText = '巡回進捗パネル';
         else if(viewId === 'view-purchase-list') titleEl.innerText = '仕入れリスト';
-        else if(viewId === 'view-monthly-purchase') titleEl.innerText = '月別仕入情報';
-        else if(viewId === 'view-monthly-sales') titleEl.innerText = '月別販売情報';
+        else if(viewId === 'view-reports') titleEl.innerText = '各種レポート';
+        else if(viewId === 'view-monthly-purchase') titleEl.innerText = '仕入レポート';
+        else if(viewId === 'view-monthly-sales') titleEl.innerText = '販売レポート';
         else if(viewId === 'view-expense') titleEl.innerText = '経費一覧';
-        else if(viewId === 'view-returns') titleEl.innerText = '返品管理';
+        else if(viewId === 'view-returns') titleEl.innerText = '返品レポート';
         else if(viewId === 'view-pl') titleEl.innerText = '損益表';
         else if(viewId === 'view-inv') titleEl.innerText = '在庫分析';
         else if(viewId === 'view-job-logs') titleEl.innerText = '実行ログ';
@@ -10650,7 +10660,7 @@ async function syncPatrolData() {
         ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
       ],
       mg: [
-        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 検品済み → 登録済み → 納品中 → 出品中 → 販売済</b> の順に進みます(登録済み=Amazonに登録しただけ、納品中=納品を確定した〜倉庫に届くまで。Amazonの在庫に載ってから切り替わるので少し遅れることがあります。ここはFBA在庫を見て自動で変わります)。コンディション・写真の入力もここから(Amazonへの登録は一括商品登録で)。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:検品済みの商品を「まとめて登録」でAmazonに登録します。<br><b>③月別仕入情報</b>:月ごとの仕入れの金額・件数。<br><b>④月別販売情報</b>:月ごとの売上・利益と、注文の状態。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、ライバルの出品が変わった時にすぐ(ほかに10分ごとにも)、同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。「この値段でAmazonに反映」で手で値段を変えると、自動追従はオフになります。'],
+        ['mg', '<b>①販売管理</b>:仕入れた商品の帳簿です。<b>未検品 → 検品済み → 登録済み → 納品中 → 出品中 → 販売済</b> の順に進みます(登録済み=Amazonに登録しただけ、納品中=納品を確定した〜倉庫に届くまで。Amazonの在庫に載ってから切り替わるので少し遅れることがあります。ここはFBA在庫を見て自動で変わります)。コンディション・写真の入力もここから(Amazonへの登録は一括商品登録で)。仕入れでポイントを使った・値引きされた時は、編集画面の「使用ポイント」「値引き」に入れると、その分を引いた総原価で利益を出します。<br><b>②一括商品登録</b>:検品済みの商品を「まとめて登録」でAmazonに登録します。<br><b>③Amazonへ納品</b>:登録済みのFBA商品から納品を作り、送料を出して確定し、商品ラベル・箱ラベルを印刷します。確定から24時間以内なら履歴から取り消せます。<br><b>④各種レポート</b>:<b>仕入レポート</b>(月ごとの仕入れの金額・件数)、<b>販売レポート</b>(月ごとの売上・利益と、注文の状態)、<b>返品レポート</b>(返品の理由・状態・返金額)。<br><b>⑤経費一覧</b>:仕入れ以外の経費(資材・月額料金など)を記録すると、損益表に入ります。<br>※価格改定はホームのボタンから開きます。FBAの商品は「操作を開く」から「価格の自動追従」をオンにすると、ライバルの出品が変わった時にすぐ(ほかに10分ごとにも)、同じか上のコンディションのFBAの最安に合わせて値段を変えます(上のコンディションには500円安く。上のコンディションより何円安くするかは、商品ごとに変えられます。最低価格より下げません)。「この値段でAmazonに反映」で手で値段を変えると、自動追従はオフになります。'],
       ],
       rc: [
         ['rc', '<b>①リサーチリスト</b>:自動リサーチで見つかった候補です。「規制確認」で出品できない物を外し、残った物を仕入れリストに登録します。<br><b>②仕入れリスト</b>:狙う商品の一覧です。型番とJANが出ます。ここに入った商品をウォッチャー・スナイパーが巡回します。毎晩の在庫データ更新で相場が新しくなり、期限切れ・規制がかかった物は自動で消えます。<br><b>③セラー一時保管所</b>:自動で見つかったセラーの待ち場所です。毎晩0時の自動リサーチのときに、自動でセラーリストに入ります(入れたくないセラーはここで消します)。<br><b>④セラーリスト</b>:商品を探しに行くセラーの一覧です。'],

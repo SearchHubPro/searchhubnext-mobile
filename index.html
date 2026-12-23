@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23d">
+  <meta name="sh-build" content="2026-12-23e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1653,19 +1653,19 @@
         <b>はじめての方へ</b>(この順に設定すると迷いません)<br>
         <a href="#" onclick="shAmazonConnect(); return false;" style="color:#2b6cb0; font-weight:bold;">① Amazonと連携</a> →
         <span style="white-space:nowrap;">② 下のキーとプランを入れて「設定を保存」</span> →
-        <a href="#" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">③ リサーチ</a> →
-        <a href="#" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">④ 帳簿</a> →
-        <a href="#" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">⑤ 予約</a>
+        <a href="#" data-cfg-lock="1" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true); return false;" style="color:#2b6cb0; font-weight:bold;">③ リサーチ</a> →
+        <a href="#" data-cfg-lock="1" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView(); return false;" style="color:#2b6cb0; font-weight:bold;">④ 帳簿</a> →
+        <a href="#" data-cfg-lock="1" onclick="closeConfig(); openAllSchedulesModal(); return false;" style="color:#2b6cb0; font-weight:bold;">⑤ 予約</a>
       </div>
       <!-- 🌟(14i)設定の入口はここ1つ。リサーチャー設定・情報設定もここから開く。進捗は実行ログの画面から -->
       <div style="display:flex; gap:2px; margin-bottom:12px; border-bottom:1px solid #e2e8f0;">
         <button type="button" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid #1a365d; background:transparent; font-weight:bold; color:#1a365d; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="m4.9 4.9 2.1 2.1"></path><path d="m17 17 2.1 2.1"></path><path d="M2 12h3"></path><path d="M19 12h3"></path><path d="m4.9 19.1 2.1-2.1"></path><path d="m17 7 2.1-2.1"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">基本</span></button>
-        <button type="button" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true);" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">リサーチ</span></button>
-        <button type="button" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">帳簿</span></button>
-        <button type="button" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">予約</span></button>
-        <button type="button" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"></path><path d="M9 12h11"></path><path d="M9 18h11"></path><path d="M4 6h.01"></path><path d="M4 12h.01"></path><path d="M4 18h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">ログ</span></button>
+        <button type="button" data-cfg-lock="1" onclick="closeConfig(); openView('view-researcher-settings'); switchResearcherSettingTab('general', true);" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">リサーチ</span></button>
+        <button type="button" data-cfg-lock="1" onclick="closeConfig(); openView('view-manager-settings'); loadInfoSettingsView();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8"></path><path d="M8 12h8"></path><path d="M8 16h5"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">帳簿</span></button>
+        <button type="button" data-cfg-lock="1" onclick="closeConfig(); openAllSchedulesModal();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">予約</span></button>
+        <button type="button" data-cfg-lock="1" onclick="closeConfig(); openView('view-job-logs'); loadJobLogs();" style="flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"></path><path d="M9 12h11"></path><path d="M9 18h11"></path><path d="M4 6h.01"></path><path d="M4 12h.01"></path><path d="M4 18h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">ログ</span></button>
         <!-- 🌟(AI精査)極の人と本人だけ出す(17z: お客さんのAI精査はスナイパーだけ) -->
-        <button type="button" id="cfgAiTab" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><path d="M9 14h.01"></path><path d="M15 14h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">AI精査</span></button>
+        <button type="button" id="cfgAiTab" data-cfg-lock="1" onclick="closeConfig(); openAiSrv();" style="display:none; flex:1 1 0; min-width:0; padding:6px 0 8px; text-align:center; border:none; border-bottom:3px solid transparent; background:transparent; font-weight:bold; color:#718096; cursor:pointer;"><span style="display:flex; justify-content:center; line-height:1;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"></rect><path d="M12 4v4"></path><path d="M9 14h.01"></path><path d="M15 14h.01"></path></svg></span><span style="display:block; font-size:11px; white-space:nowrap; margin-top:2px;">AI精査</span></button>
       </div>
       <!-- 🌟(15u)API前提:Amazonと連携して使う。審査が通るまでは押しても案内だけ(SPAPI_CONNECT_URL が空の間) -->
       <div id="cfgAmazonBox" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px; border:1px solid #e2e8f0; border-radius:8px; margin-bottom:10px;">
@@ -3818,7 +3818,23 @@ async function syncPatrolData() {
         }
         function forceReload(btn) { btn.style.transform = "rotate(360deg)"; setTimeout(() => btn.style.transform = "rotate(0deg)", 500); syncPatrolData(); fetchDashboardData(); }
         
+        // 🌟(169回目)ライセンスキーとKeepaのAPIキーの両方を保存するまで、設定の右のタブ(リサーチ・帳簿・予約・ログ・AI精査)と
+        //   「はじめての方へ」の③④⑤は開けない。最初のASIN集めがKeepaキー無しで飛ばされるのを防ぐため。
+        function shCfgReady() {
+          return !!String(AppStorage.get("sh_supabase_key", "") || "").trim() && (!!String(AppStorage.get("sh_keepa", "") || "").trim() || window.__cfgSrvKeepa === true);
+        }
+        function shCfgLockPaint() {
+          const ok = shCfgReady();
+          document.querySelectorAll('#configModal [data-cfg-lock]').forEach(el => { el.style.opacity = ok ? '' : '0.35'; });
+        }
+        document.addEventListener('click', function (e) {
+          const el = e.target && e.target.closest ? e.target.closest('#configModal [data-cfg-lock]') : null;
+          if (!el || shCfgReady()) return;
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+          alert('先に、この画面で「ライセンスキー」と「KeepaのAPIキー」を入れて「設定を保存」してください。\n両方入れると、リサーチ・帳簿・予約などの設定が開けるようになります。');
+        }, true);
         async function openConfig() {
+          window.__cfgSrvKeepa = false; setTimeout(shCfgLockPaint, 0);
           aiSrvTabCheck();
           document.getElementById("cfgSupabaseKey").value = AppStorage.get("sh_supabase_key", "");
           document.getElementById("cfgKeepa").value = AppStorage.get("sh_keepa", ""); 
@@ -3833,7 +3849,7 @@ async function syncPatrolData() {
               const res = await fetchWithAuth(settingsUrl, { method: "GET" });
               const result = await res.json();
               if (result.success && result.data) {
-                if (result.data.keepa_api_key) document.getElementById("cfgKeepa").value = result.data.keepa_api_key;
+                if (result.data.keepa_api_key) { document.getElementById("cfgKeepa").value = result.data.keepa_api_key; window.__cfgSrvKeepa = true; shCfgLockPaint(); }
                 if (result.data.seller_id) document.getElementById("cfgSellerId").value = result.data.seller_id;
               }
             }

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23c">
+  <meta name="sh-build" content="2026-12-23d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6679,7 +6679,15 @@ async function syncPatrolData() {
       }
     }
     async function relistLedgerItem(no, btnElement) {
-      if(!confirm(`No.${no} の商品を「検品済み」として再出品リストに追加しますか？\n（コンディションと商品説明は引き継がれます）`)) return;
+      // 🌟(23d)ASINを入れ直せる。普通はそのままOK。違う商品で出していた時だけ、正しいASINに書き換える
+      const rows = (typeof globalLedgerData !== "undefined" ? globalLedgerData : []).filter(i => String(i.no).trim() === String(no).trim());
+      const cur = (rows.find(i => i.status === '返金済み' || i.status === '補填済み') || rows[0] || {}).asin || '';
+      const ans = prompt(`No.${no} の商品を「検品済み」として再出品リストに追加します。\n（コンディションと商品説明は引き継がれます）\n\nASIN：普通はこのままOK。\n違う商品で出していた時だけ、正しいASINに書き換えてください。\n（No.はそのまま・SKUの最後のASINだけ変わります）`, cur);
+      if (ans === null) return;
+      const newAsin = String(ans).trim().toUpperCase();
+      if (newAsin && !/^[A-Z0-9]{10}$/.test(newAsin)) { alert('ASINは英数字10文字で入れてください'); return; }
+      const changed = !!newAsin && newAsin !== String(cur).toUpperCase();
+      if (changed && !confirm(`ASINを ${cur || '(なし)'} → ${newAsin} に変えて再出品します。\n商品名・写真も新しいASINのものになり、販売予定価格は空になります。よろしいですか？`)) return;
       
       const originalText = btnElement.innerHTML;
       btnElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
@@ -6691,11 +6699,11 @@ async function syncPatrolData() {
       try {
         const res = await fetchWithAuth(targetGasUrl, {
           method: 'POST',
-          body: JSON.stringify({ command: 'relistLedgerItem', ssUrl: ssUrl, no: no })
+          body: JSON.stringify({ command: 'relistLedgerItem', ssUrl: ssUrl, no: no, asin: changed ? newAsin : '' })
         });
         const json = await res.json();
         if (json.success) {
-          alert("再出品データ（検品済み）を帳簿の末尾に追加しました！");
+          alert(json.asinChanged ? `ASINを変えて再出品データを追加しました！\nSKU：${json.sku}\n${json.title || ''}` : "再出品データ（検品済み）を帳簿の末尾に追加しました！");
           loadLedgerData();
         } else {
           alert("再出品失敗: " + json.message);

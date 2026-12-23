@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23a">
+  <meta name="sh-build" content="2026-12-23b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -813,6 +813,8 @@
                 <!-- 🌟(16w)納品を作る(オーナーだけ。経費一覧の左) -->
                 <button id="ibMenuBtn" class="dash-btn" onclick="ibOpen()" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"></path><path d="M14 10h4l3 3v3h-7"></path><circle cx="7" cy="17.5" r="1.5"></circle><circle cx="17" cy="17.5" r="1.5"></circle></svg>Amazonへ納品</button>
                 <button class="dash-btn" onclick="openView('view-expense'); loadExpenseListData();"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"></path><path d="M9 8h6"></path><path d="M9 12h6"></path></svg>経費一覧</button>
+                <!-- 🌟(23b)返品管理(オーナーだけ。経費一覧の次) -->
+                <button id="rtMenuBtn" class="dash-btn" onclick="openView('view-returns'); loadReturns(false);" style="display:none;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>返品管理</button>
         <!-- 🌟(14i)情報設定は⚙️設定の「📒 帳簿」から開く -->
       </div>
     </div>
@@ -1455,6 +1457,19 @@
         <span class="page-info" id="monthly-sales-page-info">1 / 1</span>
         <button class="page-btn" id="monthly-sales-btn-next" onclick="monthlyCurrentPage++; renderMonthlyList();">次へ ▶</button>
       </div>
+    </div>
+  </div>
+ <!-- 🌟(23b)返品管理 -->
+ <div id="view-returns" class="view">
+    <div class="content">
+      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px;">
+        <select id="rt-month" onchange="renderReturns()" style="padding:6px 8px; border-radius:8px; border:1px solid #cbd5e0; font-weight:bold; font-size:12px; background:#fff; color:#1a365d;"></select>
+        <span id="rt-sync" style="font-size:10px; color:#a0aec0;"></span>
+        <button onclick="loadReturns(true)" style="margin-left:auto; background:#1a365d; color:white; border:none; padding:6px 10px; border-radius:8px; font-weight:bold; font-size:11px; cursor:pointer; white-space:nowrap;">更新</button>
+      </div>
+      <div id="rt-summary" class="card" style="padding:12px; margin-bottom:10px; font-size:13px; font-weight:bold; color:#1a365d;">読み込み中…</div>
+      <div id="rt-chips" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;"></div>
+      <div id="rt-list"></div>
     </div>
   </div>
  <div id="view-expense" class="view">
@@ -3185,6 +3200,7 @@
         else if(viewId === 'view-monthly-purchase') titleEl.innerText = '月別仕入情報';
         else if(viewId === 'view-monthly-sales') titleEl.innerText = '月別販売情報';
         else if(viewId === 'view-expense') titleEl.innerText = '経費一覧';
+        else if(viewId === 'view-returns') titleEl.innerText = '返品管理';
         else if(viewId === 'view-pl') titleEl.innerText = '損益表';
         else if(viewId === 'view-inv') titleEl.innerText = '在庫分析';
         else if(viewId === 'view-job-logs') titleEl.innerText = '実行ログ';
@@ -11373,5 +11389,83 @@ window.addEventListener('beforeunload', () => { try { if (IB.planId) fetchWithAu
 })();
 </script>
 
+
+<script>
+// =========================================================
+// 🌟(23b)【返品管理】Amazonの返品レポート(FBA・自己発送)を月ごとに並べる。オーナーだけ(当面)
+// =========================================================
+let RT_DATA = [], RT_FILTER = 'all';
+const RT_REASON = { CUSTOMER_CHANGED_MIND: '気が変わった', UNWANTED_ITEM: '不要になった', NO_LONGER_NEEDED: '不要になった', DEFECTIVE: '不良品', SWITCHEROO: 'すり替え(別の物が戻ってきた)', NOT_AS_DESCRIBED: '説明と違う', NOT_COMPATIBLE: '合わなかった', ORDERED_WRONG_ITEM: '間違えて注文', FOUND_BETTER_PRICE: 'もっと安いのを見つけた', MISSING_PARTS: '部品・付属品が足りない', DAMAGED_BY_CARRIER: '配送中に壊れた', DAMAGED_BY_FC: '倉庫で壊れた', QUALITY_UNACCEPTABLE: '品質に不満', MISSED_ESTIMATED_DELIVERY: '届くのが遅れた', UNAUTHORIZED_PURCHASE: '身に覚えのない注文', EXTRA_ITEM: '余分に届いた', NO_REASON_GIVEN: '理由なし', UNDELIVERABLE_REFUSED: '受け取り拒否', UNDELIVERABLE_UNKNOWN: '届けられなかった', DIFFERENT_PRODUCT: '違う商品が届いた', APPAREL_TOO_SMALL: '小さすぎた', APPAREL_TOO_LARGE: '大きすぎた', APPAREL_STYLE: '好みと違った' };
+const RT_DISP = { SELLABLE: ['販売可能', '#2f855a', '#f0fff4'], DEFECTIVE: ['不良(販売不可)', '#c53030', '#fff5f5'], CUSTOMER_DAMAGED: ['お客さんが破損', '#c53030', '#fff5f5'], CARRIER_DAMAGED: ['配送で破損', '#c05621', '#fffaf0'], DISTRIBUTOR_DAMAGED: ['倉庫で破損', '#c05621', '#fffaf0'], EXPIRED: ['期限切れ', '#718096', '#f7fafc'] };
+function rtEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function rtMonth(r) { const d = r.return_date ? new Date(r.return_date) : null; if (!d) return ''; const j = new Date(d.getTime() + 9 * 3600000); return j.toISOString().slice(0, 7); }
+function rtKind(r) {
+  if (r.ledgerStatus === '補填済み') return 'hoten';
+  if (r.src === 'MFN') return r.delivered_at ? 'back' : 'waiting';
+  if (r.disposition === 'SELLABLE') return 'sellable';
+  if (r.disposition) return 'damaged';
+  return 'waiting';
+}
+async function loadReturns(refresh) {
+  const sum = document.getElementById('rt-summary');
+  if (refresh) sum.innerText = 'Amazonから返品を取り直しています…(1分ほどかかります)';
+  try {
+    const r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getReturns', refresh: !!refresh }) });
+    const j = await r.json();
+    if (!j || !j.success) { sum.innerText = (j && j.message) || '読み込めませんでした'; return; }
+    RT_DATA = j.data || [];
+    const sync = document.getElementById('rt-sync');
+    if (sync) sync.innerText = j.syncedAt ? ('取得 ' + new Date(j.syncedAt).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : '';
+    const sel = document.getElementById('rt-month');
+    const months = [...new Set(RT_DATA.map(rtMonth).filter(Boolean))].sort().reverse();
+    const now = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 7);
+    if (!months.includes(now)) months.unshift(now);
+    const cur = sel.value || now;
+    sel.innerHTML = months.map(m => `<option value="${m}" ${m === cur ? 'selected' : ''}>${Number(m.slice(0, 4))}年${Number(m.slice(5, 7))}月</option>`).join('');
+    renderReturns();
+    if (j.message && refresh) alert(j.message);
+  } catch (e) { sum.innerText = '読み込めませんでした'; }
+}
+function renderReturns() {
+  const m = document.getElementById('rt-month').value;
+  const rows = RT_DATA.filter(r => rtMonth(r) === m);
+  const total = rows.reduce((a, r) => a + (Number(r.refund_amount) || 0), 0);
+  document.getElementById('rt-summary').innerHTML = `${Number(m.slice(0, 4))}年${Number(m.slice(5, 7))}月の返品 <span style="color:#c53030;">${rows.length}件</span>・返金合計 <span style="color:#c53030;">¥${total.toLocaleString()}</span>`;
+  const chips = [['all', 'すべて'], ['waiting', '戻り待ち'], ['sellable', '販売可能'], ['damaged', '傷あり・破損'], ['hoten', '補填済み']];
+  const cnt = k => k === 'all' ? rows.length : rows.filter(r => rtKind(r) === k || (k === 'sellable' && rtKind(r) === 'back')).length;
+  document.getElementById('rt-chips').innerHTML = chips.map(([k, n]) => `<button onclick="RT_FILTER='${k}'; renderReturns();" style="padding:5px 10px; border-radius:14px; font-size:11px; font-weight:bold; cursor:pointer; border:1px solid ${RT_FILTER === k ? '#1a365d' : '#cbd5e0'}; background:${RT_FILTER === k ? '#1a365d' : '#fff'}; color:${RT_FILTER === k ? '#fff' : '#4a5568'};">${n} ${cnt(k)}</button>`).join('');
+  const list = rows.filter(r => RT_FILTER === 'all' || rtKind(r) === RT_FILTER || (RT_FILTER === 'sellable' && rtKind(r) === 'back'));
+  if (!list.length) { document.getElementById('rt-list').innerHTML = '<div class="card" style="text-align:center; color:#a0aec0; font-weight:bold; padding:20px;">この月の返品はありません</div>'; return; }
+  document.getElementById('rt-list').innerHTML = list.map((r, idx) => {
+    const d = r.return_date ? new Date(new Date(r.return_date).getTime() + 9 * 3600000) : null;
+    const dl = d ? `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日` : '-';
+    const reason = RT_REASON[r.reason] || r.reason || '-';
+    const disp = r.src === 'FBA' ? (RT_DISP[r.disposition] || [r.disposition || '戻り待ち', '#718096', '#f7fafc']) : [r.delivered_at ? '返品が届いた' : '戻り待ち', r.delivered_at ? '#2b6cb0' : '#718096', r.delivered_at ? '#ebf8ff' : '#f7fafc'];
+    const tag = (t, fg, bg) => `<span style="background:${bg}; color:${fg}; border:1px solid ${fg}33; padding:2px 7px; border-radius:4px; font-size:10px; font-weight:bold;">${rtEsc(t)}</span>`;
+    const rd = r.refund_detail || null;
+    const refund = Number(r.refund_amount) > 0 ? `<div style="font-size:12px; font-weight:bold; color:#c53030; margin-top:6px;">返金額 ¥${Number(r.refund_amount).toLocaleString()}</div>${rd ? `<div style="font-size:10px; color:#718096;">商品代 ¥${Number(rd.principal || 0).toLocaleString()}${rd.shipping ? '・送料 ¥' + Number(rd.shipping).toLocaleString() : ''}${rd.other ? '・その他 ¥' + Number(rd.other).toLocaleString() : ''}${rd.fees ? '・手数料の戻り ¥' + Number(rd.fees).toLocaleString() : ''}</div>` : ''}` : `<div style="font-size:11px; color:#a0aec0; margin-top:6px;">返金はまだ記録にありません</div>`;
+    const relist = r.ledgerNo && (r.ledgerStatus === '返金済み' || r.ledgerStatus === '補填済み') ? `<button onclick="relistLedgerItem('${r.ledgerNo}', this)" style="margin-top:8px; width:100%; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">同じSKUで再出品</button>` : '';
+    return `<div class="card" style="padding:12px; margin-bottom:10px; border-left:4px solid ${disp[1]};">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <span style="font-size:11px; font-weight:bold; color:#718096;">${dl}</span>
+        <span>${tag(r.src === 'FBA' ? 'FBA' : '自己発送', '#553c9a', '#faf5ff')} ${tag(disp[0], disp[1], disp[2])}${r.ledgerStatus === '補填済み' ? ' ' + tag('補填済み', '#6b46c1', '#faf5ff') : ''}</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        ${r.imgUrl ? `<img src="${rtEsc(r.imgUrl)}" style="width:44px; height:44px; object-fit:contain; border:1px solid #eee; border-radius:6px; background:#fff; flex-shrink:0;">` : ''}
+        <div style="min-width:0;">
+          <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.4;">${rtEsc(r.title || r.asin)}</div>
+          <div style="font-size:10px; color:#4a5568; font-family:monospace; margin-top:2px;">SKU: ${rtEsc(r.sku)}${r.ledgerNo ? '(No.' + rtEsc(r.ledgerNo) + ')' : ''}</div>
+          <div style="font-size:10px; color:#a0aec0;">注文番号: ${rtEsc(r.order_id)}</div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#2d3748; margin-top:8px;"><b>理由:</b> ${rtEsc(reason)}${r.status ? `<span style="color:#718096; font-size:10px;">(${rtEsc(r.status)})</span>` : ''}</div>
+      ${r.comment ? `<div style="font-size:11px; color:#4a5568; background:#f7fafc; border-radius:6px; padding:6px 8px; margin-top:4px; line-height:1.5;">💬 ${rtEsc(r.comment)}</div>` : ''}
+      ${refund}${relist}
+    </div>`;
+  }).join('');
+}
+// オーナーだけボタンを出す(納品と同じ判定)
+(function rtShowBtn(){ const t = setInterval(() => { if (window.IB_OWNER) { const b = document.getElementById('rtMenuBtn'); if (b) b.style.display = ''; clearInterval(t); } }, 1500); setTimeout(() => clearInterval(t), 60000); })();
+</script>
 </body>
 </html>

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23b">
+  <meta name="sh-build" content="2026-12-23c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -9624,7 +9624,7 @@ async function syncPatrolData() {
     }
     // 🌟(15a)本人だけの予約「🌱 ASIN集め」(加入者には出さない。サーバー側でも本人以外は動かない)
     const OWNER_SCHEDULE_TASKS = [
-      { key: "asin_finder-1", task_type: "asin_finder", slot_no: 1, label: "ASIN集め", defaultHour: 12, defaultEnabled: false },
+      // 🌟(168回目)「ASIN集め」の毎日の予約は廃止(最初の1回だけになった)
     ];
     function schedTasks() {
       if (!window.__shIsOwner) return ALL_SCHEDULE_TASKS;

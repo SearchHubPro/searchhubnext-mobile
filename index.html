@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23e">
+  <meta name="sh-build" content="2026-12-23f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -11327,14 +11327,17 @@ async function ibConfirm(btn) {
 async function ibShowLabels(planId, justConfirmed) {
   ibModal(`<div style="font-size:15px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました' : 'ラベル'}</div><div style="font-size:13px; color:#4a5568;">ラベルを用意しています...</div>`);
   const pt = AppStorage.get('sh_ib_pagetype', 'A4_24_70x37') || 'A4_24_70x37';
-  let j; try { j = await ibCall({ command: 'ibLabels', planId, pageType: pt }); } catch (e) { j = { success: false, message: '通信エラー' }; }
+  const bs = AppStorage.get('sh_ib_boxsize', 'A5') === 'A4' ? 'A4' : 'A5';
+  let j; try { j = await ibCall({ command: 'ibLabels', planId, pageType: pt, boxSize: bs }); } catch (e) { j = { success: false, message: '通信エラー' }; }
   const L = (j && j.labels) || {};
   let h = `<div style="font-size:16px; font-weight:bold; margin-bottom:8px;">${justConfirmed ? '確定しました。ラベルを印刷してください' : 'ラベル'}</div>`;
   h += `<div style="font-size:12px; font-weight:bold; margin:4px 0;">商品ラベルのサイズ <select id="ibPageType" onchange="AppStorage.set('sh_ib_pagetype', this.value); ibShowLabels('${ibEsc(planId)}')" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0; font-size:12px;">${IB_PAGE_TYPES.map(([v, t]) => `<option value="${v}" ${v === pt ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+  // 🌟(172回目)箱ラベルの紙の大きさ。A5=1ページに1枚(A4を上下に切る)、A4=上下2枚(Amazonのまま)
+  h += `<div style="font-size:12px; font-weight:bold; margin:4px 0;">箱ラベルの紙 <select id="ibBoxSize" onchange="AppStorage.set('sh_ib_boxsize', this.value); ibShowLabels('${ibEsc(planId)}')" style="padding:4px; border-radius:6px; border:1px solid #cbd5e0; font-size:12px;"><option value="A5" ${bs === 'A5' ? 'selected' : ''}>A5(1枚に1つ)</option><option value="A4" ${bs === 'A4' ? 'selected' : ''}>A4(上下に2つ)</option></select></div>`;
   // 🌟(16z)サーバーが渡したPDFの中身を「PDF」として開く(無ければ今までのリンク)
   const ibPdfUrl = (b64, u) => { if (!b64) return u; try { const bin = atob(b64); const a = new Uint8Array(bin.length); for (let k = 0; k < bin.length; k++) a[k] = bin.charCodeAt(k); return URL.createObjectURL(new Blob([a], { type: 'application/pdf' })); } catch (e) { return u; } };
   if (L.item) h += `<a href="${ibEsc(ibPdfUrl(L.itemPdf, L.item))}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#2b6cb0', '#fff')} text-decoration:none; margin-bottom:8px;">商品ラベル(A4 24面)を開く</a>`;
-  (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(ibPdfUrl((L.boxPdfs || [])[i], u))}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(A4 上下2枚)${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
+  (L.boxes || []).forEach((u, i) => { h += `<a href="${ibEsc(ibPdfUrl((L.boxPdfs || [])[i], u))}" target="_blank" rel="noopener" style="display:block; text-align:center; ${IB_BTN('#38a169', '#fff')} text-decoration:none; margin-bottom:8px;">箱ラベル(${L.boxSize === 'A5' ? 'A5 1枚に1つ' : 'A4 上下2枚'})${(L.boxes.length > 1) ? '・' + (i + 1) : ''}を開く</a>`; });
   if (j && j.message) h += `<div style="font-size:11px; color:#c53030; margin:6px 0;">${ibEsc(j.message)}</div>`;
   // 🌟(17a)どのラベルがどの商品か(印刷される順)
   if ((L.list || []).length) {

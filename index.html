@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23i">
+  <meta name="sh-build" content="2026-12-23j">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2507,7 +2507,7 @@
         </div>
         <div style="${box}">
           <span style="${lab}">自分の基準に足す一言(300字まで・任意)</span>
-          <textarea id="aiSrvExtra" rows="3" maxlength="300" placeholder="例:箱なしはOK。色違いはあかん。" style="${inp} resize:vertical;">${escapeHtml(j.extraRules || '')}</textarea>
+          <textarea id="aiSrvExtra" rows="3" maxlength="300" placeholder="例:箱なしはOK。色違いは見送り。" style="${inp} resize:vertical;">${escapeHtml(j.extraRules || '')}</textarea>
         </div>
         <div style="${box}">
           <span style="${lab}">通知</span>
@@ -3482,7 +3482,7 @@
         ? '<div style="margin-top:14px; border-top:1px solid #e2e8f0; padding-top:12px;">' +
           '<div style="font-size:12px; font-weight:bold; color:#4a5568; margin-bottom:6px;">違っていたら、正しい判定を選んで「教える」を押す(本人だけ)</div>' +
           '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
-          ['買い', '要確認', 'あかん'].map(function (v) { return '<button type="button" class="aiTeachPick" data-v="' + v + '" onclick="aiTeachPick(this)" style="flex:1; padding:8px 0; border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">' + v + '</button>'; }).join('') +
+          ['買い', '要確認', 'あかん'].map(function (v) { return '<button type="button" class="aiTeachPick" data-v="' + v + '" onclick="aiTeachPick(this)" style="flex:1; padding:8px 0; border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">' + (v === 'あかん' ? '見送り' : v) + '</button>'; }).join('') +
           '</div>' +
           '<textarea id="aiTeachComment" maxlength="300" rows="3" placeholder="なぜ違うか(例:ジャンクと書いてある/型番の末尾違いは同じ物)" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:8px; font-size:14px;"></textarea>' +
           '<div id="aiTeachMsg" style="font-size:12px; color:#718096; margin-top:6px; min-height:0;"></div>' +
@@ -3517,7 +3517,7 @@
     async function aiTeachSend(btn) {
       var t = window.__aiTeach || {};
       var msg = document.getElementById('aiTeachMsg');
-      if (!t.pick) { if (msg) { msg.style.color = '#c53030'; msg.style.fontWeight = 'bold'; msg.textContent = '先に 買い・要確認・あかん のどれかを選んでください'; } return; }
+      if (!t.pick) { if (msg) { msg.style.color = '#c53030'; msg.style.fontWeight = 'bold'; msg.textContent = '先に 買い・要確認・見送り のどれかを選んでください'; } return; }
       var cm = (document.getElementById('aiTeachComment') || {}).value || '';
       btn.disabled = true; btn.textContent = '送信中...';
       try {
@@ -10639,12 +10639,14 @@ async function syncPatrolData() {
     // =========================================================
     // 🌟(14j)画面ごとの使い方ガイド(画像付き)。画像はダミーの値で撮ったもの(images/guide/)
     // =========================================================
+    // 🌟(23j)使い方ガイドが最初に開くプラン(ライト/NEXT/極・Keepa 49€/29€)を覚えておく(guide.html が読む)
+    setTimeout(async () => { try { const r = await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getSettings' }) }); const j = await r.json(); if (j && j.success) localStorage.setItem('sh_plan_info', JSON.stringify({ plan: j.plan || '', keepa: (j.settings && j.settings.keepaPlan) || '49' })); } catch (e) {} }, 8000);
     const SH_GUIDES = {
       rs: [
         ['rs1', '<b>目標利益率</b>:売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。<br><b>仕入値の出し方</b>:ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>90日平均</b>/<b>buybox平均</b>(カートを取った中古の90日平均。取れない商品は最安値から出し、最安値が90日平均より高い時は90日平均)/<b>今のカートとbuybox平均の安いほう</b>(データ更新の時にAmazonに聞いた今の中古のカート。カートが無い時はbuybox平均)から選びます。'],
         ['rs2', '<b>探さない言葉</b>:スペース区切りで入れた言葉を含む商品は、リサーチの候補に出ません(例「ジャンク 部品取り」)。<br><b>探さないブランド</b>:1行に1つ書くと、そのブランドの商品は候補に出ません。'],
         ['rs3', '<b>値下がりが続いている商品</b>:「外す」にすると、30日・90日・180日平均がこの順に下がり続けている商品と、安い出品が売り切れて高い1件だけ残っている商品を、自動リサーチから外します。'],
-        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。<br><b>はじめて保存した時</b>は、ここのカテゴリーと「探す商品の値段」の条件で、Keepaから最初の商品を自動で集めてリサーチを始めます(CSVを作る必要はありません)。'],
+        ['rs4', '<b>探すカテゴリー</b>:チェックしたカテゴリーから商品を探します。扱いたいジャンルだけに絞ると、候補の質が上がり、Keepaのトークンも節約できます。<br><b>はじめて保存した時</b>は、初回セットアップとして、ここのカテゴリーと「探す商品の値段」の条件に合う仕入れ先のセラーを自動で集めます。終わったら通知でお知らせします。'],
         ['rs5', '<b>殿堂入り</b>:何度も仕入れている商品を、仕入れリストに残し続けます。リストに入ってからの月数か仕入れ回数のどちらかを満たすと👑が付き、期限切れで消えなくなります(最後に仕入れてから12か月で消えます)。在庫データ更新のときに判定します。出品の規制がかかった商品は、殿堂入りでも消えます。'],
         ['rs6a', '<b>詳しい設定</b>(ふだんは初期値のままで大丈夫です)<br>・<b>出品者が多い商品を外す</b>:中古の出品者がこの人数以上の商品を、自動リサーチから外します。0なら外しません。<br>・<b>ヤフオクの落札実績</b>:ヤフオクの落札がこの件数以上あれば「実績あり」にします。<br>・<b>1回に回すセラーURLの数</b>:自動リサーチ1回でたどるセラーの数です(1つで5人)。Keepaの29€プランは1がおすすめです。<br>・<b>Keepaに1回で聞く件数</b>:Keepaにまとめて問い合わせる商品の数です。29€プランでは20件までに抑えます(いつも10トークンほど残すため)。'],
         ['rs6b', '・<b>探す商品の値段</b>:販売価格がこの範囲の外の候補は外します。<br>・<b>FBA手数料の上限</b>:FBA手数料がこれより高い候補は外します。空欄なら外しません。<br>・<b>残すランク</b>:チェックしたランクの候補だけ残します。何もチェックしなければ全部残します。「+」が付いた商品(中古がめったに出ない商品)を残すにチェックすると、ランクが低くても残します。'],
@@ -10672,7 +10674,7 @@ async function syncPatrolData() {
       if (!box.dataset.built) {
         box.innerHTML = (SH_GUIDES[key] || []).map(([img, txt], i) => `<div style="${i ? 'border-top:1px solid #edf2f7; padding-top:10px; margin-top:10px;' : ''}">
             <div style="font-size:12px; line-height:1.7; color:#2d3748;">${txt}</div>
-            ${img ? `<img src="images/guide/${img}.png?v=21g" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">` : ''}
+            ${img ? `<img src="images/guide/${img}.png?v=23j" loading="lazy" alt="" style="width:100%; border-radius:8px; border:1px solid #e2e8f0; margin-top:6px;">` : ''}
           </div>`).join('') + (SH_GUIDE_TAIL[key] ? `<div style="font-size:11px; color:#718096; margin-top:8px;">${SH_GUIDE_TAIL[key]}</div>` : '')
           + `<a href="guide.html#${key === 'rs' || key === 'rc' ? 'researcher' : 'manager'}" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; padding:9px; border-radius:8px; background:#2b6cb0; color:#fff; font-weight:bold; font-size:12px; text-decoration:none;">詳しい使い方を見る(${key === 'rs' || key === 'rc' ? 'リサーチャー' : 'マネージャー'}編)</a>`;
         box.dataset.built = '1';

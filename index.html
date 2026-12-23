@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-22c">
+  <meta name="sh-build" content="2026-12-23a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1668,6 +1668,8 @@
       <!-- 🌟(15z4)Keepaのプランは自動で判定(Keepaに1分あたりの回復量を聞く。トークンは使わない) -->
       <label>Keepaのプラン</label>
       <div id="cfgKeepaPlanView" style="padding:10px; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; font-weight:bold; color:#2d3748; background:#f7fafc;">確認中…</div>
+      <!-- 🌟(22d・試し用)オーナーだけ:Keepaを29€プランとして動かす。試し終わったら取り除く -->
+      <label id="cfgForce29Wrap" style="display:none; align-items:center; gap:8px; margin-top:6px; font-size:12px; font-weight:bold; color:#c05621; cursor:pointer;"><input type="checkbox" id="cfgForce29" onchange="shSetForce29(this)" style="width:18px; height:18px; margin:0;">29€プランとして動かす(試し用・自分だけ)</label>
       <div style="font-size:11px; color:#718096; margin-top:4px; line-height:1.6;">
         Keepaのキーから、契約しているプランを自動で見分けます。<b>29€プラン</b>(1時間60トークン)の時は、Amazonリサーチは1商品1トークン(buybox平均だけ出ません)、自動リサーチは1回500件まで、在庫データ更新は17時・1日300件まで(buybox平均は取らず、ウォッチャー・スナイパーの仕入値は最安値から出します)になります。
       </div>
@@ -3830,6 +3832,7 @@ async function syncPatrolData() {
             if (st2.sellerId) inp.value = st2.sellerId;
             shAmazonStateShow(j2 && j2.success ? !!st2.spapiEnabled : null);
             shKeepaPlanShow(j2 && j2.success ? st2.keepaPlan : null);
+            { const w = document.getElementById("cfgForce29Wrap"), c = document.getElementById("cfgForce29"); if (w && c) { w.style.display = st2.ownerTest ? "flex" : "none"; c.checked = !!st2.force29; } }
           } catch (e) {}
         }
         // 🌟【古い版が出たら自動で読み込み直す】
@@ -3892,6 +3895,19 @@ async function syncPatrolData() {
           if (window.SH_SPAPI_ON === true) { alert("Amazonとはもう連携しています。"); return; }
           if (SPAPI_CONNECT_URL) { location.href = SPAPI_CONNECT_URL; return; }
           alert("Amazonとの連携は、Amazonの審査が終わり次第、ここからできるようになります。\nもうしばらくお待ちください。");
+        }
+        // 🌟(22d・試し用)オーナーだけ:29€として動かす/戻す
+        async function shSetForce29(cb) {
+          const on = cb.checked;
+          if (on && !confirm("29€プランとして動かします。\n入れている間は、リサーチ・自動リサーチ・在庫データ更新も29€用の動きになります。\n外すと元の設定に戻ります。よろしいですか？")) { cb.checked = false; return; }
+          cb.disabled = true;
+          try {
+            const r = await fetchWithAuth(getManagerApiUrl(), { method: "POST", body: JSON.stringify({ command: "setForce29", on }) });
+            const j = await r.json();
+            if (j && j.success) { shKeepaPlanShow(j.plan); alert(j.message || "切り替えました"); }
+            else { cb.checked = !on; alert((j && j.message) || "切り替えられませんでした"); }
+          } catch (e) { cb.checked = !on; alert("切り替えられませんでした"); }
+          cb.disabled = false;
         }
         function shKeepaPlanShow(pl) {
           const el = document.getElementById("cfgKeepaPlanView"); if (!el) return;

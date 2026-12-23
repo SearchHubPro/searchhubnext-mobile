@@ -26,12 +26,23 @@
   .warn { background:#fffaf0; border:1px solid #fbd38d; color:#975a16; border-radius:8px; padding:8px 10px; font-size:12px; margin-top:8px; }
   .back { display:block; text-align:center; margin:18px 0 30px; padding:12px; border-radius:10px; background:#007A8A; color:#fff; text-decoration:none; font-weight:bold; }
   b { color:#1a202c; }
+  .plansel { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; margin-top:8px; font-size:12px; font-weight:bold; color:#4a5568; }
+  .plansel .seg { display:flex; gap:4px; }
+  .plansel button { border:1px solid #cbd5e0; background:#fff; color:#4a5568; border-radius:14px; padding:3px 10px; font-size:12px; font-weight:bold; cursor:pointer; }
+  .plansel button.on { background:#007A8A; border-color:#007A8A; color:#fff; }
+  body.p-lite .need-watcher, body.p-lite .need-sniper, body.p-next .need-sniper { display:none !important; }
+  body:not(.p-lite) .lite-only { display:none !important; }
+  body.k49 .k29, body.k29 .k49 { display:none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>SearchHub NEXT 使い方ガイド</h1>
-  <nav><a href="#researcher" id="tab-researcher">リサーチャー編</a><a href="#manager" id="tab-manager">マネージャー編</a></nav>
+  <nav><a href="#researcher" id="tab-researcher">リサーチャー</a><a href="#manager" id="tab-manager">マネージャー</a><a href="#watcher" id="tab-watcher" class="need-watcher">ウォッチャー</a><a href="#sniper" id="tab-sniper" class="need-sniper">スナイパー</a></nav>
+  <div class="plansel">
+    <span>SearchHubのプラン</span><span class="seg" data-k="plan"><button data-v="lite">ライト</button><button data-v="next">NEXT</button><button data-v="kiwami">極</button></span>
+    <span>Keepa</span><span class="seg" data-k="keepa"><button data-v="49">49€</button><button data-v="29">29€</button></span>
+  </div>
 </header>
 <main>
 
@@ -43,21 +54,23 @@
   <div class="step">
     <h3><span class="n">1</span>Amazonと連携して、キーを入れる</h3>
     <p>ホーム左上の歯車 → 「基本」の一番上の<b>「Amazonと連携する」</b>を押して、Amazonのセラーアカウントと連携します。SearchHub NEXTは、Amazonと連携していないと使えません。</p>
-    <p>続けて<b>ライセンスキー・Keepa APIキー</b>を入れ、<b>Keepaのプラン</b>(49€か29€)を選んで「設定を保存」を押します。AmazonセラーIDは、連携すると自動で入ります。</p>
+    <p>続けて<b>ライセンスキー・Keepa APIキー</b>を入れて「設定を保存」を押します。<b>Keepaのプラン</b>(49€か29€)は、キーから自動で見分けます。AmazonセラーIDは、連携すると自動で入ります。</p>
+    <img src="images/guide/cfg.png?v=23j" alt="">
     <p>ライセンスキーとKeepa APIキーの両方を保存するまで、リサーチ・帳簿などの設定は開けません。</p>
-    <div class="tip">Keepaの<b>29€プラン</b>を選ぶと、トークンが足りるように動き方が変わります。Amazonリサーチは1商品1トークン(buybox平均だけ出ません)、自動リサーチは1回500件まで(残りは調べずに外します)、在庫データ更新は17時・1日300件まで(buybox平均は取りません)になります。</div>
+    <div class="tip k49">Keepaが<b>49€プラン</b>の時は、Amazonリサーチでbuybox平均(カートを取った中古の90日平均)も出ます。自動リサーチの本調べの件数にも上限はありません(トークンが減ったら回復を待って続きを調べます)。</div>
+    <div class="tip k29">Keepaが<b>29€プラン</b>の時は、トークンが足りるように動き方が変わります。Amazonリサーチは1商品1トークン(buybox平均だけ出ません)、自動リサーチは1回500件まで(残りは調べずに外します)、在庫データ更新は17時・1日300件まで(buybox平均は取りません)になります。</div>
     <div class="tip">設定の一番上の「はじめての方へ」の順に進めると迷いません。</div>
   </div>
 
   <div class="step">
     <h3><span class="n">2</span>リサーチの設定をして保存する</h3>
     <p>設定 → 「リサーチ」を開き、<b>目標利益率</b>と<b>探すカテゴリー</b>を選んで、一番下の「この内容で保存」を押します。</p>
-    <img src="images/guide/rs4.png?v=15r" alt="">
+    <img src="images/guide/rs4.png?v=23j" alt="">
     <p><b>はじめて保存した時</b>は、初回セットアップとして、この条件に合う仕入れ先のセラーを自動で集めます。「初回セットアップ:仕入れ先のセラーを自動で集めます」と出れば成功です。終わったら通知でお知らせします。集めたセラーをもとに、毎晩の自動リサーチで候補が増えていきます。</p>
     <p>各項目の意味(設定画面の上から順):</p>
     <ul>
       <li><b>目標利益率</b>:売れた時に残したい利益の割合です。20%なら、販売価格の20%が利益に残る値段を「仕入値の上限」にします。</li>
-      <li><b>仕入値の出し方</b>:ウォッチャー・スナイパーの検索で使う仕入値の基準です。<b>90日平均</b>/<b>buybox平均</b>(カートを取った中古の90日平均。取れない商品は最安値から出し、最安値が90日平均より高い時は90日平均)/<b>今のカートとbuybox平均の安いほう</b>(データ更新の時にAmazonに聞いた今の中古のカート。カートが無い時はbuybox平均)から選びます。</li>
+      <li><b>仕入値の出し方</b>:仕入れリストの「仕入上限」<span class="need-watcher">(ウォッチャー・スナイパーの検索)</span>で使う仕入値の基準です。<b>90日平均</b>/<b>buybox平均</b>(カートを取った中古の90日平均。取れない商品は最安値から出し、最安値が90日平均より高い時は90日平均)/<b>今のカートとbuybox平均の安いほう</b>(データ更新の時にAmazonに聞いた今の中古のカート。カートが無い時はbuybox平均)から選びます。<span class="k29">29€プランではbuybox平均を取らないので、buybox平均の代わりに最安値から出します(最安値が90日平均より高い時は90日平均)。</span></li>
       <li><b>探さない言葉</b>:スペース区切りで入れた言葉を含む商品は、リサーチの候補に出ません(例「ジャンク 部品取り」)。</li>
       <li><b>探さないブランド</b>:1行に1つ書くと、そのブランドの商品は候補に出ません。</li>
       <li><b>値下がりが続いている商品</b>:「外す」にすると、30日・90日・180日平均がこの順に下がり続けている商品と、安い出品が売り切れて高い1件だけ残っている商品を、自動リサーチから外します。</li>
@@ -68,49 +81,53 @@
     <ul>
       <li><b>出品者が多い商品を外す</b>:中古の出品者がこの人数以上の商品を、自動リサーチから外します。0なら外しません。</li>
       <li><b>ヤフオクの落札実績</b>:ヤフオクの落札がこの件数以上あれば「実績あり」にします。</li>
-      <li><b>1回に回すセラーURLの数</b>:自動リサーチ1回でたどるセラーの数です(1つで5人)。Keepaの29€プランは1がおすすめです。</li>
-      <li><b>Keepaに1回で聞く件数</b>:Keepaにまとめて問い合わせる商品の数です。29€プランでは20件までに抑えます(いつも10トークンほど残すため)。</li>
+      <li><b>1回に回すセラーURLの数</b>:自動リサーチ1回でたどるセラーの数です(1つで5人)。<span class="k29">29€プランは1がおすすめです。</span></li>
+      <li><b>Keepaに1回で聞く件数</b>:Keepaにまとめて問い合わせる商品の数です。<span class="k29">29€プランでは20件までに抑えます(いつも10トークンほど残すため)。</span></li>
     </ul>
-    <img src="images/guide/rs6a.png?v=21g" alt="">
+    <img src="images/guide/rs6a.png?v=23j" alt="">
     <ul>
-      <li><b>探す商品の値段</b>:販売価格がこの範囲の外の候補は外します。はじめて保存した時の最初の商品集めにも使います。</li>
+      <li><b>探す商品の値段</b>:販売価格がこの範囲の外の候補は外します。はじめて保存した時の初回セットアップ(セラー集め)にも使います。</li>
       <li><b>FBA手数料の上限</b>:FBA手数料がこれより高い候補は外します。空欄なら外しません。</li>
       <li><b>残すランク</b>:チェックしたランクの候補だけ残します。何もチェックしなければ全部残します。「+」が付いた商品(中古がめったに出ない商品)を残すにチェックすると、ランクが低くても残します。</li>
     </ul>
-    <img src="images/guide/rs6b.png?v=21g" alt="">
+    <img src="images/guide/rs6b.png?v=23j" alt="">
     <ul>
       <li><b>拾うセラーの評価数・在庫数</b>:自動リサーチで見つけたセラーのうち、評価数と在庫数がこの範囲のセラーだけを拾います。</li>
       <li><b>自動でセラーリストに入れる</b>:オンにすると、条件に合うセラーを一時保管所を通さずにセラーリストへ入れます。</li>
     </ul>
-    <img src="images/guide/rs6c.png?v=21g" alt="">
+    <img src="images/guide/rs6c.png?v=23j" alt="">
   </div>
 
   <div class="step">
     <h3><span class="n">3</span>実行予約を確認する</h3>
-    <p>設定 → 「予約」で、<b>自動リサーチ開始(0時)</b> と <b>在庫データ更新(22時。29€プランは17時)</b> がオンになっているか確認します。</p>
-    <img src="images/guide/howto/r_sched.jpg?v=15r" alt="">
+    <p>設定 → 「予約」で、<b>自動リサーチ開始(0時)</b> と <b>在庫データ更新(<span class="k49">22時</span><span class="k29">17時・1日300件まで</span>)</b> がオンになっているか確認します。</p>
+    <img src="images/guide/howto/r_sched.jpg?v=23j" alt="">
     <ul>
       <li><b>自動リサーチ開始</b>:セラーをたどって新しい候補を探します。</li>
       <li><b>在庫データ更新</b>:仕入れリストの相場を新しくし、期限切れの商品を消します。</li>
-      <li><b>自動巡回</b>:仕入れリストの商品を、フリマなどで探しに行きます(ウォッチャー)。</li>
+      <li class="need-watcher"><b>自動巡回</b>:仕入れリストの商品を、フリマなどで探しに行きます(ウォッチャー)。</li>
     </ul>
   </div>
 
   <div class="step">
     <h3><span class="n">4</span>リサーチリストで候補を選ぶ</h3>
     <p>リサーチャーのメニュー →「リサーチリスト」に、見つかった候補が並びます。「処理中」と出ている間は、まだ調べている途中です(1分ごとに自動で更新されます)。</p>
-    <img src="images/guide/howto/r_list.jpg?v=16m" alt="">
+    <img src="images/guide/howto/r_list.jpg?v=23j" alt="">
+    <p class="k29" style="font-size:12px; color:#718096; text-align:center;">29€プランでは「bb」(buybox平均)は出ません。</p>
     <ul>
       <li><b>規制確認</b>:出品できない商品(規制あり)を灰色にしてチェックを付けます。そのまま「チェック削除」で外せます。</li>
       <li>要らない候補はチェックを付けて「チェック削除」。</li>
       <li>残った候補は、一番下の「残った商品を…登録」で仕入れリストに入ります。</li>
+      <li class="k29">29€プランでは、自動リサーチの本調べは1回500件までです。残りは調べずに外し、次の回以降に回ります。</li>
+      <li>消した候補と、条件(ランク・値段・値下がりなど)で外れた商品は、10日間は拾い直しません。同じセラーをもう一度回しても、まだ調べていない商品から調べます。</li>
     </ul>
   </div>
 
   <div class="step">
     <h3><span class="n">5</span>仕入れリスト(狙う商品の一覧)</h3>
-    <p>仕入れリストに入った商品を、ウォッチャー・スナイパーが巡回して、安く出ている物を探します。サイト名のボタンを押すと、その場で手で探すこともできます。</p>
-    <img src="images/guide/howto/r_purchase.jpg?v=15r" alt="">
+    <p class="need-watcher">仕入れリストに入った商品を、ウォッチャー<span class="need-sniper">・スナイパー</span>が巡回して、安く出ている物を探します。サイト名のボタンを押すと、その場で手で探すこともできます。</p>
+    <p class="lite-only">仕入れリストの商品は、サイト名のボタン(メルカリ・ヤフオクなど10サイト)で、その場で探します。仕入上限の値段で絞った検索が開きます。</p>
+    <img src="images/guide/howto/r_purchase.jpg?v=23j" alt="">
     <ul>
       <li>各商品に型番とJAN(Amazonに登録がある商品)が出ます。型番はAmazonに登録された型番を使い、無い時だけ商品名から拾います。</li>
       <li>毎晩の在庫データ更新で相場が新しくなります。</li>
@@ -121,7 +138,7 @@
   <div class="step">
     <h3><span class="n">6</span>セラーのこと(自動で回ります)</h3>
     <p>候補の商品を売っているセラーは「セラー一時保管所」に入り、毎晩0時の自動リサーチの時に自動で「セラーリスト」へ移ります。入れたくないセラーは、一時保管所で「除外」を押してください。セラーリストでは、回っているセラーと取り扱い商品の例が見られます。</p>
-    <img src="images/guide/howto/r_seller.jpg?v=15r" alt="">
+    <img src="images/guide/howto/r_seller.jpg?v=23j" alt="">
   </div>
 </section>
 
@@ -133,7 +150,7 @@
   <div class="step">
     <h3><span class="n">1</span>最初に帳簿の設定をする</h3>
     <p>設定 → 「帳簿」で、<b>仕入先リスト</b>・<b>コンディション別の説明テンプレ</b>・<b>カード支払い</b>を入れて保存します。</p>
-    <img src="images/guide/lg1.png?v=15r" alt="">
+    <img src="images/guide/lg1.png?v=23j" alt="">
     <p>各項目の意味(設定画面の上から順):</p>
     <ul>
       <li><b>仕入先リスト</b>:1行に1つ書きます。商品を登録するときの「仕入先」の選択肢になります。</li>
@@ -148,9 +165,9 @@
           <li>自動追従もオンの商品は、追従の値段と値引きの値段の安いほうにします。</li>
           <li>商品ごとのオン・オフは、価格改定の「操作を開く」の「自動値引き」のチェックで。</li>
         </ul>
-        <img src="images/guide/lg6.png?v=21g" alt="">
+        <img src="images/guide/lg6.png?v=23j" alt="">
         <p>商品ごと(価格改定の「操作を開く」):「自動値引き」のチェックを外すと、その商品は値引きしません。自動追従の「同じコンディションより何円安くするか」もここで決めます(空欄=0円=同じ値段)。</p>
-        <img src="images/guide/md2.png?v=21g" alt="" style="max-width:360px;">
+        <img src="images/guide/md2.png?v=23j" alt="" style="max-width:360px;">
       </li>
       <li><b>カード支払い</b>:仕入れに使うカードの名前・締めの期間・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで。</li>
     </ul>
@@ -160,37 +177,61 @@
     <h3><span class="n">2</span>販売管理の流れ</h3>
     <p>マネージャーのメニュー →「販売管理」に、仕入れた商品が並びます。札は次の順に変わっていきます。</p>
     <p style="text-align:center; font-weight:bold;">未検品 → 検品済み → 登録済み → 納品中 → 出品中 → 販売完了</p>
-    <img src="images/guide/howto/m_ledger.jpg?v=16o" alt="">
+    <img src="images/guide/howto/m_ledger.jpg?v=23j" alt="">
     <ul>
       <li>仕入れて登録した直後は <b>未検品</b> です。</li>
       <li><b>登録済み</b>:Amazonに登録しただけで、まだ納品(ラベル)をしていない状態です。</li>
       <li><b>納品中</b>:セラーセントラルで納品を確定した〜倉庫に届くまでの状態です。AmazonのFBA在庫に「入荷予定」として載ってから切り替わるので、ラベルを出してすぐには変わらないことがあります。</li>
       <li>登録済み → 納品中 → 出品中 は、AmazonのFBA在庫を見て自動で変わります(10分ごと)。自己発送の商品は、登録するとそのまま出品中になります。</li>
       <li>上の絞り込みで、札ごとに表示できます。</li>
+      <li>返品されて返金された商品は <b>返金済み</b>、Amazonから補填された商品は <b>補填済み</b> になります。手元に戻して売り直す時は「再出品」を押すと、仕入値0の新しい行(検品済み)ができて、一括商品登録から出し直せます。</li>
     </ul>
+    <div class="tip">「再出品」を押すとASINの欄が出ます。ふつうはそのままOK。違う商品(ASIN)で出していた時だけ、正しいASINに書き換えてください。No.はそのままで、SKUの最後のASINと、商品名・写真が新しいASINのものに変わります(販売予定価格は空になるので、一括登録の時に入れ直します)。</div>
   </div>
 
   <div class="step">
     <h3><span class="n">3</span>検品したらコンディションと写真を入れる</h3>
     <p>商品の編集ボタン(えんぴつ)を押して、<b>コンデ(コンディション)</b>を選びます。選ぶと、帳簿の設定で作ったテンプレが商品説明に入ります。写真はカメラのボタンで撮って追加できます。保存すると札が <b>検品済み</b> になります。</p>
     <div class="tip">仕入れでポイントを使った・値引きされた時は、「使用ポイント」「値引き」に金額を入れてください。仕入値はそのまま元の値段で、利益や在庫は差し引いた<b>総原価</b>(仕入値+送料/経費−使用ポイント−値引き)で計算します。</div>
-    <img src="images/guide/howto/m_edit.jpg?v=15r" alt="">
+    <img src="images/guide/howto/m_edit2.jpg?v=23j" alt="">
+    <img src="images/guide/howto/m_edit.jpg?v=23j" alt="">
   </div>
 
   <div class="step">
     <h3><span class="n">4</span>Amazonに登録する</h3>
-    <p>メニューの「一括商品登録」で、検品済みの商品を「まとめて登録」(1件ずつは「登録」)でAmazonに登録します。登録すると札が <b>登録済み</b> になり、セラーセントラルでラベルを出すと <b>納品中</b>、倉庫に入って買えるようになると <b>出品中</b> に自動で変わります。</p>
+    <p>メニューの「一括商品登録」で、検品済みの商品を「まとめて登録」(1件ずつは「登録」)でAmazonに登録します。登録すると札が <b>登録済み</b> になり、Amazonへ納品(次の5)で納品を確定すると <b>納品中</b>、倉庫に入って買えるようになると <b>出品中</b> に自動で変わります。</p>
   </div>
 
   <div class="step">
-    <h3><span class="n">5</span>売れたら</h3>
+    <h3><span class="n">5</span>Amazonへ納品する</h3>
+    <p>マネージャーのメニュー →「Amazonへ納品」で、<b>登録済み</b>のFBA商品から倉庫への納品を作ります。セラーセントラルを開かなくても、ここで納品からラベルの印刷までできます。</p>
+    <img src="images/guide/howto/m_ibnew.jpg?v=23j" alt="">
+    <ul>
+      <li>①入れる商品にチェックを付けて、商品ごとに梱包(梱包不要・割れ物など)を選びます。</li>
+      <li>発送日と②箱の数を選び、箱の大きさ(cm)と重さ(kg)を入れて「送料を出す」。送料を見て確定すると、Amazonに納品が作られます。確定するまでお金はかかりません。</li>
+      <li>2箱以上の時は、商品ごとにどの箱に入れるかを選びます。</li>
+    </ul>
+    <p>確定するとラベルの画面になります。</p>
+    <img src="images/guide/howto/m_labels.jpg?v=23j" alt="">
+    <ul>
+      <li><b>商品ラベルのサイズ</b>:手持ちのラベル用紙(24面など)に合わせて選びます。ラベルはNo.の小さい順に並び、下の一覧の「X00…」と見比べて貼れます。</li>
+      <li><b>箱ラベルの紙</b>:<b>A5(1枚に1つ)</b>か<b>A4(上下に2つ)</b>を選べます。A5なら、箱が1つの時に紙が半分むだになりません。</li>
+      <li><b>上下を逆にする</b>:印刷すると箱ラベルが逆さまに出る時はチェックを入れます。スマホとパソコンで別々に覚えます。A5の紙は横向きのページなので、プリンターの向きは「自動」か「横」にしてください。</li>
+    </ul>
+    <p>作った納品は「履歴」タブに残り、ラベルの出し直しもここからできます。</p>
+    <img src="images/guide/howto/m_ibhist.jpg?v=23j" alt="">
+    <div class="tip">確定してから間違いに気づいた時は、発送する前なら履歴の「この納品を取り消す」で取り消せます。<b>確定から24時間以内</b>なら送料の請求も取り消されます(セラーセントラルと同じ決まりです)。残り時間はボタンの上に出ます。取り消すと中の商品は「登録済み」に戻り、また納品を作り直せます。</div>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">6</span>売れたら</h3>
     <p>売れると、自動で <b>販売完了</b> になり、売上・手数料・利益が入ります。Amazonのお金が確定するまでは「見込み」で計算し、確定すると自動で置き換わります。</p>
     <p>売れた後にアプリを開くと、売れた商品の写真・商品名・販売金額・見込み利益が紙吹雪と一緒に出ます(設定の「売れた時のお祝い表示」でオフにできます)。販売管理の商品カードにはJANも出ます。</p>
     <div class="warn">自分で使った商品は、販路で「家事消費(自分で使った)」を選んでください。売上には入らず、仕入れの金額のまま記録されます。</div>
   </div>
 
   <div class="step">
-    <h3><span class="n">6</span>価格改定</h3>
+    <h3><span class="n">7</span>価格改定</h3>
     <p>ホームの「価格改定」で、出品中の商品の値段を見直せます。値段を入れると<b>手残り利益</b>がその場で出るので、よければ「この値段でAmazonに反映」を押します。</p>
     <ul>
       <li>札の意味:<b>カート取られ</b>=ほかの出品者がカートを取っている/<b>カート怪しい</b>=上のコンディションのFBAが自分+500円以内にいて、実際は取られていることが多い/<b>カート分け合い</b>=同じコンディション・同じ値段のFBAとカートを交互に取っている(取られには数えません)。</li>
@@ -198,13 +239,19 @@
     </ul>
     <p>FBAの商品は、「操作を開く」の中の<b>価格の自動追従</b>をオンにすると、ライバルの出品が変わった時にすぐ(Amazonからの知らせで1分ほど)、ほかに10分ごとにも見直して、自分と同じか上のコンディションのFBAの出品の最安に合わせて値段を変えます。同じコンディションが最安なら同じ値段(何円安くするかは商品ごとに決められます。空欄=0円)、上のコンディションが最安なら500円安くします(これも商品ごとに変えられます)。<b>最低価格</b>(空欄なら総原価・手数料・最低利益から自動)より下にはしません。上限は空欄なら販売予定価格です。</p>
     <div class="tip">自動追従中の商品でも、「この値段でAmazonに反映」で値段を手で変えると、自動追従はオフになります(最低価格などの設定は残るので、オンにし直せば再開します)。</div>
-    <img src="images/guide/howto/m_price.jpg?v=16m" alt="">
+    <img src="images/guide/howto/m_price.jpg?v=23j" alt="">
   </div>
 
   <div class="step">
-    <h3><span class="n">7</span>売上・利益を見る</h3>
-    <p>「月別販売情報」「月別仕入情報」で、月ごとの合計と1件ずつの明細が見られます。上の「損益表」「在庫分析」もここから開きます。</p>
-    <img src="images/guide/howto/m_monthly.jpg?v=15r" alt="">
+    <h3><span class="n">8</span>各種レポート(仕入・販売・返品)</h3>
+    <p>マネージャーのメニュー →「各種レポート」に、<b>仕入レポート</b>・<b>販売レポート</b>・<b>返品レポート</b>があります。</p>
+    <img src="images/guide/howto/m_reports.jpg?v=23j" alt="" style="max-width:420px;">
+    <p><b>仕入レポート</b>・<b>販売レポート</b>:月ごとの合計と1件ずつの明細が見られます。販売レポートの上の「損益表」「在庫分析」もここから開きます。</p>
+    <img src="images/guide/howto/m_monthly.jpg?v=23j" alt="">
+    <p>販売レポートの1件ずつには、仕入値の下に<b>初期値</b>(登録した時の販売予定価格)、利益の下に<b>利益率</b>が出ます。</p>
+    <img src="images/guide/howto/m_sales_card.jpg?v=23j" alt="">
+    <p><b>返品レポート</b>:Amazonの返品(FBA・自己発送)を月ごとに並べます。返品の理由・お客さんのコメント・戻ってきた物の状態(販売可能・不良など)・返金額が見られます。「更新」で最新を取り直します。</p>
+    <img src="images/guide/howto/m_returns.jpg?v=23j" alt="">
     <ul>
       <li>仕入れ以外の経費(資材・月額料金など)は「経費一覧」に入れると、損益に入ります。</li>
       <li>カードの支払い予定は、ホームの「資金」に出ます。</li>
@@ -212,11 +259,74 @@
   </div>
 </section>
 
+<!-- ===================================================== -->
+<section class="part need-watcher" id="watcher">
+  <h2>ウォッチャー編</h2>
+  <div class="lead">仕入れリストの商品が、フリマやネットショップに安く出ていないかを自動で探す機能です(NEXT・極のプラン)。</div>
+
+  <div class="step">
+    <h3><span class="n">1</span>自動で巡回する</h3>
+    <p>実行予約の<b>自動巡回(1回目・2回目)</b>の時刻に、仕入れリストの商品を10サイト(メルカリ・ヤフフリ・ヤフオク・オフモ・セカスト・ラクマ・駿河屋・ヤフショ・au PAY・トレファク)で探しに行きます。仕入上限より安く出ている物だけが並びます。</p>
+    <p>巡回は、パソコンのChromeに入れた拡張機能で動きます。巡回する時刻には、そのパソコンとChromeを付けたままにしてください。</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">2</span>見つかった出品を見る</h3>
+    <p>下のタブ(パソコンはホーム)の「ウォッチャー」で、サイトごとのタブに見つかった出品が並びます。タブの赤い点は新しい出品がある印です。</p>
+    <img src="images/guide/howto/w_list.jpg?v=23j" alt="">
+    <ul>
+      <li><b>出品</b>:そのサイトでの値段です。表は、Amazonの<b>90日平均・最安値・カート</b>のそれぞれで売った時の相場・仕入上限・利益です。</li>
+      <li>オレンジのボタンで、その商品をAmazonリサーチで一発解析できます。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<section class="part need-sniper" id="sniper">
+  <h2>スナイパー編</h2>
+  <div class="lead">メルカリ・ヤフフリ・オフモの新着を、出品された直後に見つけて知らせる機能です(極のプラン)。</div>
+
+  <div class="step">
+    <h3><span class="n">1</span>新着をすぐ見つける</h3>
+    <p>仕入れリストの商品が、メルカリ・ヤフフリ・オフモに仕入上限より安く出たら、すぐに見つけてスマホに通知します。アプリのアイコンの赤い数字は、まだ見ていない新着の数です。</p>
+    <p>スナイパーも、パソコンのChromeに入れた拡張機能で動きます。パソコンとChromeを付けたままにしてください。スマホの通知は、設定の「スマホに通知を送る許可をする」で受け取れるようになります。</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">2</span>見つかった出品を見る</h3>
+    <p>「スナイパー」の画面に、サイトごとに新着が並びます。見たカードは少し薄くなります。グラフのボタンで、Keepaの値動きのグラフも一緒に出せます。</p>
+    <img src="images/guide/howto/s_list.jpg?v=23j" alt="">
+  </div>
+
+  <div class="step">
+    <h3><span class="n">3</span>AI精査</h3>
+    <p>設定の「AI精査」に自分のClaude APIキーを入れると、スナイパーの新着を、AIが商品の説明文から<b>買い・要確認・見送り</b>で判定します(型番が合っているか、ジャンクや不具合の書き込みがないかなど)。カードには「購入判定」「要確認」の札が付き、札を押すと判定の理由が見られます。見送りと判定された出品は「対象外」にまとめて隠れ、上の「対象外」ボタンで見られます。</p>
+    <img src="images/guide/howto/s_ai.jpg?v=23j" alt="">
+    <div class="tip">AIの判定は目安です。買う前に、出品ページの写真と説明を自分の目でも確かめてください。</div>
+  </div>
+</section>
+
 <a class="back" href="./">← アプリに戻る</a>
 </main>
 <script>
+  // 🌟プランの切り替え(ライト/NEXT/極、Keepa 49€/29€)。選んだ方はこのページで覚える。
+  //   はじめは、アプリが覚えているプラン(sh_plan_info)、無ければ 極・49€。
+  const G = (() => { let sel = {}; try { sel = JSON.parse(localStorage.getItem('sh_guide_sel') || '{}') || {}; } catch (e) {}
+    let info = {}; try { info = JSON.parse(localStorage.getItem('sh_plan_info') || '{}') || {}; } catch (e) {}
+    const q = new URLSearchParams(location.search);
+    const plan = ['lite','next','kiwami'].includes(q.get('plan')) ? q.get('plan') : (sel.plan || (['lite','next','kiwami'].includes(info.plan) ? info.plan : 'kiwami'));
+    const keepa = ['49','29'].includes(q.get('keepa')) ? q.get('keepa') : (sel.keepa || (['49','29'].includes(String(info.keepa)) ? String(info.keepa) : '49'));
+    return { plan, keepa }; })();
+  function applyPlan() {
+    document.body.classList.remove('p-lite','p-next','p-kiwami','k49','k29');
+    document.body.classList.add('p-' + G.plan, 'k' + G.keepa);
+    document.querySelectorAll('.plansel .seg').forEach(seg => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === G[seg.dataset.k])));
+  }
+  document.querySelectorAll('.plansel button').forEach(b => b.addEventListener('click', () => { G[b.parentElement.dataset.k] = b.dataset.v; try { localStorage.setItem('sh_guide_sel', JSON.stringify(G)); } catch (e) {} applyPlan(); show(); }));
+  applyPlan();
   function show() {
-    const k = (location.hash || '#researcher').slice(1) === 'manager' ? 'manager' : 'researcher';
+    let k = (location.hash || '#researcher').slice(1);
+    if (!['researcher','manager','watcher','sniper'].includes(k) || (k === 'watcher' && G.plan === 'lite') || (k === 'sniper' && G.plan !== 'kiwami')) k = 'researcher';
     document.querySelectorAll('section.part').forEach(s => s.classList.toggle('on', s.id === k));
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.id === 'tab-' + k));
     window.scrollTo(0, 0);

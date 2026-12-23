@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-23f">
+  <meta name="sh-build" content="2026-12-23g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -11064,10 +11064,30 @@ async function ibHistory() {
       </div>
       <div id="ibHi${i}" style="display:none; margin-top:8px; border-top:1px solid #edf2f7; padding-top:8px;">
         ${items.map(it => `<div style="display:flex; gap:8px; align-items:center; font-size:11px; padding:3px 0;">${it.imgUrl ? `<img src="${ibEsc(it.imgUrl)}" loading="lazy" style="width:32px; height:32px; object-fit:contain; border:1px solid #eee; border-radius:4px; flex-shrink:0;">` : ''}<span style="flex:1; min-width:0;"><b>No.${ibEsc(it.no)}</b> ${ibEsc(String(it.title || '').slice(0, 36))}</span></div>`).join('') || '<div style="font-size:11px; color:#718096;">商品が帳簿に見つかりません</div>'}
+        ${(!dead && sts.length && sts.every(v => v === '作業中' || v === '発送準備完了')) ? ibCancelBox(x) : ''}
         ${dead ? '<div style="font-size:11px; color:#718096; margin-top:6px;">取り消した納品なので、ラベルは出せません</div>' : `<button onclick="ibShowLabels('${ibEsc(x.planId)}')" style="${IB_BTN('#007A8A', '#fff')} width:100%; margin-top:8px;">ラベルを出し直す</button>`}
       </div></div>`; }).join('')}</div>`;
   h += `<button onclick="ibCloseModal()" style="${IB_BTN('#edf2f7', '#2d3748')} width:100%; margin-top:10px; flex:none;">閉じる</button>`;
   ibModal(h, true);
+}
+// 🌟(173回目)確定したあと・発送する前の納品を、履歴から取り消す(セラセンと同じく、確定から24時間以内なら送料の請求も取り消される)
+function ibCancelBox(x) {
+  const left = new Date(x.createdAt).getTime() + 24 * 3600000 - Date.now();
+  const hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000);
+  const note = left > 0 ? `取り消しの期限まであと${hh}時間${mm}分(この間なら送料の請求も取り消されます)` : '確定から24時間を過ぎています(取り消しても送料は戻りません)';
+  return `<div style="font-size:11px; color:${left > 0 ? '#2f855a' : '#c53030'}; margin-top:8px; font-weight:bold;">${note}</div><button onclick="ibCancelConfirmed('${ibEsc(x.planId)}', '${ibEsc(x.createdAt)}')" style="${IB_BTN('#fff5f5', '#c53030')} width:100%; margin-top:6px; border:1px solid #feb2b2;">この納品を取り消す</button>`;
+}
+async function ibCancelConfirmed(planId, createdAt) {
+  const left = new Date(createdAt).getTime() + 24 * 3600000 - Date.now();
+  const msg = left > 0
+    ? 'この納品をAmazonで取り消します。\n確定から24時間以内なので、送料の請求も取り消されます。\n中の商品は「登録済み」に戻り、また納品を作り直せます。\n\n取り消しますか？'
+    : '確定から24時間を過ぎているので、取り消しても送料は戻りません。\n中の商品は「登録済み」に戻り、また納品を作り直せます。\n\nそれでも取り消しますか？';
+  if (!confirm(msg)) return;
+  ibModal(`${ibTabs('hist')}<div style="font-size:13px; color:#4a5568;">Amazonで取り消しています...(少しかかります)</div>`, true);
+  let c; try { c = await ibCall({ command: 'ibCancel', planId, confirmed: true }); } catch (e) { c = { success: false, message: '通信エラー' }; }
+  alert(c && c.success ? `取り消しました。商品${Number(c.released || 0)}件を「登録済み」に戻しました。` : ('取り消せませんでした。セラセンの「Amazonへ納品」で取り消してください: ' + ((c && c.message) || '')));
+  try { await loadLedgerData(true); } catch (e) {}
+  ibHistory();
 }
 function ibLastBox() { try { return JSON.parse(AppStorage.get('sh_ib_lastbox', '') || 'null') || { l: '', w: '', h: '', kg: '' }; } catch (e) { return { l: '', w: '', h: '', kg: '' }; } }
 

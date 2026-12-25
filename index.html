@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-25a">
+  <meta name="sh-build" content="2026-12-25b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -1638,6 +1638,10 @@
       <input type="text" id="expTypeCustom" placeholder="経費の種類を入力してください" style="display:none; width:100%; padding:10px; margin-top:8px; border:1px solid #e53e3e; border-radius:6px; font-size:14px; box-sizing:border-box; outline:none;">
       <label style="font-size:11px; font-weight:bold; color:#4a5568; display:block; margin-top:12px;">金額 (必須)</label>
       <input type="number" id="expAmount" placeholder="例: 1500" style="width:100%; padding:10px; margin-top:4px; border:1px solid #ccc; border-radius:6px; font-size:18px; font-weight:bold; color:#e53e3e; box-sizing:border-box;">
+      <!-- 🌟(25b)支払い:カードを選んだ分だけ、ホームの支払い予定に足す -->
+      <label style="font-size:11px; font-weight:bold; color:#4a5568; display:block; margin-top:12px;">支払い (任意)</label>
+      <select id="expPayMethod" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box; background:#fff;"><option value="">なし</option></select>
+      <div style="font-size:10px; color:#718096; margin-top:3px;">カードを選ぶと、ホームの支払い予定に足されます</div>
       <label style="font-size:11px; font-weight:bold; color:#4a5568; display:block; margin-top:12px;">メモ (任意)</label>
       <input type="text" id="expMemo" placeholder="段ボール50枚 など" style="width:100%; padding:8px; margin-top:4px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
       <div class="modal-actions" style="margin-top:24px; display:flex; gap:8px;">
@@ -8604,6 +8608,13 @@ async function syncPatrolData() {
       
       document.getElementById('expTypeSelect').value = "梱包資材";
       toggleExpTypeInput(); 
+      // 🌟(25b)支払いの選択肢(登録してあるカード・現金)
+      (async () => {
+        const sel = document.getElementById('expPayMethod'); if (!sel) return;
+        const fill = (cards) => { sel.innerHTML = [['', 'なし']].concat((cards || []).map(c => [c, c])).concat([['現金', '現金']]).map(o => '<option value="' + escapeHtml(o[0]) + '">' + escapeHtml(o[1]) + '</option>').join(''); sel.value = ''; };
+        fill(window.globalCardNames || []);
+        try { const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'getCardNames' }) })).json(); if (j && j.success) { window.globalCardNames = j.cardNames || []; if (!sel.value) fill(window.globalCardNames); } } catch (e) {}
+      })();
       
       document.getElementById('expenseModal').style.display = "flex";
     }
@@ -8661,7 +8672,7 @@ async function syncPatrolData() {
           body: JSON.stringify({
             command: 'registerExpense',
             ssUrl: ssUrl,
-            data: { month: month, date: date, type: type, amount: amount, memo: memo, account: account }
+            data: { month: month, date: date, type: type, amount: amount, memo: memo, account: account, payMethod: ((document.getElementById('expPayMethod') || {}).value || '') }
           })
         });
         const json = await res.json();

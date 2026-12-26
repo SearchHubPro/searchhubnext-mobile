@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27e">
+  <meta name="sh-build" content="2026-12-27f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5272,22 +5272,9 @@ async function syncPatrolData() {
             if (item.notFetched) {
               rivalsHtml = `<button id="refresh1_${uniqueId}" onclick="refreshOnePrice('${item.id}','${uniqueId}',this)" style="width:100%; margin-top:8px; padding:8px; border:none; border-radius:6px; background:#805ad5; color:#fff; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-search-dollar"></i> この商品だけ詳細確認</button>`;
             } else if (item.rivals && item.rivals.length > 0) {
-              rivalsHtml = `<select style="width:100%; padding:6px; font-size:11px; font-weight:bold; color:#1a365d; border:1px solid #cbd5e0; border-radius:4px; margin-top:8px; background:#fff; outline:none;">`;
-              rivalsHtml += `<option value="" disabled selected>ライバルセラー確認 (${item.rivals.length}件)</option>`;
-              // 🌟(27e)【自分の出品は2段】1行目「★自分★」、すぐ下に少し下げて「コンディション (FBA): ¥金額」(本人の指示)
-              item.rivals.forEach(r => {
-                const str = String(r);
-                if (str.includes('★自分★')) {
-                  const cart = str.startsWith('🛒') ? '🛒 ' : '';
-                  const rest = str.replace(/^🛒\s*/, '').replace('★自分★', '').trim();
-                  const cond = String(item.condition || '').replace(/^中古\s*[-－ー]\s*/, '').trim();
-                  rivalsHtml += `<option>${cart}★自分★</option>`;
-                  rivalsHtml += `<option>\u3000${escapeHtml((cond ? cond + ' ' : '') + rest)}</option>`;
-                } else {
-                  rivalsHtml += `<option>${escapeHtml(str)}</option>`;
-                }
-              });
-              rivalsHtml += `</select>`;
+              // 🌟(27f)【価格改定】選択欄をやめ、ASINの横の「ライバルセラー確認」を押すと真ん中に一覧を出す(本人の指示)
+              PRICE_RIVALS[uniqueId] = item;
+              rivalsHtml = '';
             }
             
             html += `
@@ -5297,7 +5284,7 @@ async function syncPatrolData() {
                 <div style="flex:1; min-width:0;">
                   <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.3; margin-bottom:6px;">${escapeHtml(item.title)}</div>
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <span style="background:#e0f2fe; color:#0369a1; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${item.asin}</span>
+                    <span style="background:#e0f2fe; color:#0369a1; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${item.asin}</span>${(!item.notFetched && item.rivals && item.rivals.length) ? `<span onclick="showPriceRivals('${uniqueId}')" style="background:#fff; color:#1a365d; border:1px solid #cbd5e0; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; white-space:nowrap;">ライバルセラー確認</span>` : ''}
                     <span style="font-size:10px; color:#4a5568; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</span>
                     <span style="background:#e2e8f0; color:#4a5568; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${escapeHtml(item.condition)}</span>
                     ${badgeHtml}
@@ -9327,6 +9314,44 @@ async function syncPatrolData() {
       setTimeout(function () { n.remove(); }, 4000);
     }
     // 🌟(27b)【Amazonリサーチ】写真を押すと、薄い黒の幕の真ん中にKeepaのグラフを大きく出す。どこを押しても閉じる(本人の指示)
+    // 🌟(27f)一覧を真ん中に出す共通の幕。自分の出品は「自商品 コンディション (FBA): ¥金額」にして青で出す(本人の指示)
+    const PRICE_RIVALS = {};
+    function rivalsOverlay() {
+      let ov = document.getElementById('rvModal');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'rvModal';
+        ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:99999; display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box;';
+        ov.addEventListener('click', function () { ov.style.display = 'none'; });
+        document.body.appendChild(ov);
+      }
+      ov.style.display = 'flex';
+      return ov;
+    }
+    function rivalsListHtml(list, ownCond) {
+      const cond = String(ownCond || '').replace(/^中古\s*[-－ー]\s*/, '').trim();
+      let h = '<div style="background:#fff; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.4); width:100%; max-width:420px; max-height:80vh; overflow-y:auto; padding:12px 14px; box-sizing:border-box;">';
+      h += '<div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:8px;">ライバルセラー (' + list.length + '件)</div>';
+      if (!list.length) h += '<div style="font-size:12px; color:#a0aec0;">中古の出品なし</div>';
+      list.forEach(function (t) {
+        let str = String(t);
+        const cart = str.startsWith('🛒');
+        const self = str.includes('★自分★');
+        if (self) {
+          let rest = str.replace(/^🛒\s*/, '').replace('★自分★', '').trim();
+          str = (cart ? '🛒 ' : '') + '自商品' + (cond ? ' ' + cond : '') + (rest.startsWith(':') ? '' : ' ') + rest; // コンディションが分からない時は「自商品: ¥金額」
+        }
+        const color = self ? '#2b6cb0' : (cart ? '#22543d' : '#2d3748');
+        const bg = self ? ' background:#ebf8ff;' : (cart ? ' background:#f0fff4;' : '');
+        h += '<div style="font-size:13px; font-weight:bold; color:' + color + '; padding:7px 4px; border-bottom:1px solid #edf2f7;' + bg + '">' + escapeHtml(str) + '</div>';
+      });
+      return h + '</div>';
+    }
+    function showPriceRivals(uniqueId) {
+      const item = PRICE_RIVALS[uniqueId];
+      if (!item) return;
+      rivalsOverlay().innerHTML = rivalsListHtml(Array.isArray(item.rivals) ? item.rivals : [], item.condition);
+    }
     // 🌟(27d)【Amazonリサーチ】「中古出品」の枠を押すと、薄い黒の幕の真ん中にライバルセラーの一覧を出す。どこを押しても閉じる(本人の指示)
     const rivalsModalCache = {};
     async function showRivalsModal(asin) {
@@ -9340,17 +9365,7 @@ async function syncPatrolData() {
       }
       ov.style.display = 'flex';
       const msg = function (t, bad) { ov.innerHTML = '<div style="color:#fff; font-size:13px; font-weight:bold;' + (bad ? ' background:#c53030; padding:8px 12px; border-radius:6px;' : '') + '">' + escapeHtml(t) + '</div>'; };
-      const show = function (list) {
-        let h = '<div style="background:#fff; border-radius:10px; box-shadow:0 4px 20px rgba(0,0,0,0.4); width:100%; max-width:420px; max-height:80vh; overflow-y:auto; padding:12px 14px; box-sizing:border-box;">';
-        h += '<div style="font-size:13px; font-weight:bold; color:#1a365d; margin-bottom:8px;">ライバルセラー (' + list.length + '件)</div>';
-        if (!list.length) h += '<div style="font-size:12px; color:#a0aec0;">中古の出品なし</div>';
-        list.forEach(function (t) {
-          const cart = String(t).startsWith('🛒');
-          h += '<div style="font-size:13px; font-weight:bold; color:' + (cart ? '#22543d' : '#2d3748') + '; padding:7px 4px; border-bottom:1px solid #edf2f7;' + (cart ? ' background:#f0fff4;' : '') + '">' + escapeHtml(t) + '</div>';
-        });
-        h += '</div>';
-        ov.innerHTML = h;
-      };
+      const show = function (list) { ov.innerHTML = rivalsListHtml(list, ''); };
       if (rivalsModalCache[asin]) { show(rivalsModalCache[asin]); return; }
       msg('ライバルセラーを読み込み中…');
       try {

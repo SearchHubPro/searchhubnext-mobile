@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-26a">
+  <meta name="sh-build" content="2026-12-26b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3446,7 +3446,7 @@
     }
     function aiVerdictBadgeHtml(item, uniqueKey) {
       var v = String(item.aiVerdict || '');
-      var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'] };
+      var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'], '未確認': ['AI未確認', 'pl-ai-check'] }; // (26b)未確認=AIの精査が間に合わなかった
       if (!map[v]) return '';
       AI_VERDICT_STORE[uniqueKey] = { verdict: v, label: map[v][0], reason: item.aiReason || '', note: item.aiNote || '', title: item.title || '', url: item.url || '', dna: item.dna || '' };
       var mainB = '<span class="pl-badge pl-ai ' + map[v][1] + '" data-key="' + escapeHtml(uniqueKey) + '" onclick="showAiVerdict(event, this)">' + map[v][0] + ' ›</span>';

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27d">
+  <meta name="sh-build" content="2026-12-27e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5274,7 +5274,19 @@ async function syncPatrolData() {
             } else if (item.rivals && item.rivals.length > 0) {
               rivalsHtml = `<select style="width:100%; padding:6px; font-size:11px; font-weight:bold; color:#1a365d; border:1px solid #cbd5e0; border-radius:4px; margin-top:8px; background:#fff; outline:none;">`;
               rivalsHtml += `<option value="" disabled selected>ライバルセラー確認 (${item.rivals.length}件)</option>`;
-              item.rivals.forEach(r => { rivalsHtml += `<option>${escapeHtml(r)}</option>`; });
+              // 🌟(27e)【自分の出品は2段】1行目「★自分★」、すぐ下に少し下げて「コンディション (FBA): ¥金額」(本人の指示)
+              item.rivals.forEach(r => {
+                const str = String(r);
+                if (str.includes('★自分★')) {
+                  const cart = str.startsWith('🛒') ? '🛒 ' : '';
+                  const rest = str.replace(/^🛒\s*/, '').replace('★自分★', '').trim();
+                  const cond = String(item.condition || '').replace(/^中古\s*[-－ー]\s*/, '').trim();
+                  rivalsHtml += `<option>${cart}★自分★</option>`;
+                  rivalsHtml += `<option>\u3000${escapeHtml((cond ? cond + ' ' : '') + rest)}</option>`;
+                } else {
+                  rivalsHtml += `<option>${escapeHtml(str)}</option>`;
+                }
+              });
               rivalsHtml += `</select>`;
             }
             

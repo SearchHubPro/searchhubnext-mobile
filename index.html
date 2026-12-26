@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27b">
+  <meta name="sh-build" content="2026-12-27c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4671,7 +4671,7 @@ async function syncPatrolData() {
               return fbaFee > 650 ? "大型" : "標準";
             })();
             let imgHtml = '<div style="width:70px; height:70px; background:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:10px; color:#999; border:1px solid #eee;">No Img</div>';
-            if (imageUrl) imgHtml = `<div style="width:70px; height:70px; background:#fff; border:1px solid #eee; border-radius:8px; padding:4px; flex-shrink:0;"><img src="${imageUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`;
+            if (imageUrl) imgHtml = `<div onclick="showKeepaGraphModal('${asin}')" title="押すとKeepaのグラフが真ん中に出ます" style="width:70px; height:70px; background:#fff; border:1px solid #eee; border-radius:8px; padding:4px; flex-shrink:0; cursor:pointer;"><img src="${imageUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`; // (27c)写真を押すとKeepaのグラフ
             // 🚀 【通信待ちゼロ！完全爆速版】自在庫（現在庫）の個数を計算するロジック
             let ownInventoryCount = 0;
             let targetAsin = String(asin).trim().toUpperCase();
@@ -4718,6 +4718,7 @@ async function syncPatrolData() {
                 </div>
               </div>
               ${noKeepa ? '<div style="font-size: 10px; color: #718096; text-align: right; margin-bottom: 6px; padding-right: 4px;">※Amazonの今の情報だけを出しています。Keepaに入ると、相場・鉄板値・売れ行きも出ます</div>' : '<div style="height:6px;"></div>'}
+              <div style="margin:0 0 8px;"><button onclick="loadResearchRivals('${asin}', this)" style="width:100%; padding:7px 8px; border:1px solid #cbd5e0; border-radius:6px; background:#fff; font-size:12px; font-weight:bold; color:#1a365d; cursor:pointer; text-align:left;">ライバルセラー確認 ▼</button></div>
               <div class="market-price-container" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
                 ${noKeepa ? `<div class="market-price-card" style="background:#f7fafc; border:1px solid #e2e8f0; padding:8px 4px; border-radius:8px; text-align:center;">
                   <div style="font-size:10px; color:#4a5568; font-weight:bold; margin-bottom:2px;">ランキング</div>
@@ -5744,7 +5745,7 @@ async function syncPatrolData() {
               imgUrl = fallbackAsinImg;
             }
             // 🌟 押したらKeepaのグラフが下に開く(1画像1トークン。押すまでは読まない)
-            let imgHtml = `<div onclick="showKeepaGraphModal('${item.asin}')" title="押すとKeepaのグラフが真ん中に出ます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; cursor:pointer; position:relative;">
+            let imgHtml = `<div onclick="toggleKeepaGraph('${item.asin}','rgraph_${index}')" title="押すとKeepaのグラフが開きます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; cursor:pointer; position:relative;">
               <img src="${imgUrl}" style="width:100%; height:100%; object-fit:contain;" onerror="this.onerror=null;this.src='${fallbackAsinImg}';">
               <span style="position:absolute; right:-2px; bottom:-2px; background:#55a676; color:#fff; font-size:8px; font-weight:bold; padding:1px 3px; border-radius:4px;">📈</span>
             </div>`;
@@ -5809,7 +5810,6 @@ async function syncPatrolData() {
                   <div style="display:flex; justify-content:flex-end; font-size:11px; font-weight:bold; color:#4a5568; margin-top:4px;">
                     <span style="white-space:nowrap;">ドロップ(30日): ${drops30Label(item)}</span>
                   </div>
-                  <button onclick="loadResearchRivals('${item.asin}', this)" style="width:100%; margin-top:6px; padding:6px; border:1px solid #cbd5e0; border-radius:4px; background:#fff; font-size:11px; font-weight:bold; color:#1a365d; cursor:pointer; text-align:left;">ライバルセラー確認 ▼</button>
                 </div>
 
                 <div id="rgraph_${index}" style="display:none; margin-bottom:8px;"></div>

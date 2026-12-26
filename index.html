@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27a">
+  <meta name="sh-build" content="2026-12-27b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3587,7 +3587,7 @@
       const yen = function (n) { const v = Number(n || 0); return (v < 0 ? '-¥' : '¥') + Math.abs(v).toLocaleString(); };
       const label = kind === 'cart' ? 'カート' : '最安値';
       const raw = kind === 'cart' ? item.nowCart : (item.nowMin !== undefined ? item.nowMin : item.minUsed);
-      const attrs = ' data-now="' + kind + '" data-asin="' + escapeHtml(String(item.asin || '')) + '"';
+      const attrs = ' data-now="' + kind + '" data-asin="' + escapeHtml(String(item.asin || '')) + '" data-list="' + (Number(listPrice) || 0) + '"'; // (27b)この行の出品価格を覚える(同じASINの別の出品の値段で計算しないように)
       const cols = isAuction ? 2 : 3;
       if (raw === undefined || raw === null) {
         return '<tr' + attrs + '><td class="pl-rk">' + label + '</td><td class="pl-v" colspan="' + cols + '" style="color:#a0aec0;">確認中…</td></tr>';
@@ -3597,7 +3597,9 @@
         return '<tr' + attrs + '><td class="pl-rk">' + label + '</td><td class="pl-v" colspan="' + cols + '" style="color:#a0aec0;">' + (kind === 'cart' ? 'カートなし' : '出品なし') + '</td></tr>';
       }
       const margin = Number(window.NOW_MARGIN || 20);
-      const net = Math.floor(souba * 0.9 - (Number(item.fbaFee) || 0));
+      // (27b)販売手数料は90日平均の行と同じ率、FBA手数料も引く(サーバーが refRate・fbaFee を渡す)
+      const refRate = Number(item.refRate) > 0 ? Number(item.refRate) : 0.1;
+      const net = Math.floor(souba * (1 - refRate) - (Number(item.fbaFee) || 0));
       const limit = net - Math.floor(souba * margin / 100);
       const profit = listPrice > 0 ? net - listPrice : null;
       const rate = profit !== null ? Math.round((profit / souba) * 1000) / 10 : null;
@@ -3625,7 +3627,7 @@
             const a = tr.getAttribute('data-asin'); if (!pr[a]) return;
             const card = tr.closest('.card'); const it = all.find(function (x) { return String(x.asin) === a; }); if (!it) return;
             const auc = tr.parentNode && !tr.parentNode.querySelector('th:nth-child(4)');
-            tr.outerHTML = nowRowHtml(tr.getAttribute('data-now'), it, Number(it.listPrice || 0), auc);
+            tr.outerHTML = nowRowHtml(tr.getAttribute('data-now'), it, Number(tr.getAttribute('data-list') || 0), auc); // (27b)その行の出品価格で計算
           });
           if (!(j.pending > 0)) break;
         }
@@ -5742,7 +5744,7 @@ async function syncPatrolData() {
               imgUrl = fallbackAsinImg;
             }
             // 🌟 押したらKeepaのグラフが下に開く(1画像1トークン。押すまでは読まない)
-            let imgHtml = `<div onclick="toggleKeepaGraph('${item.asin}','rgraph_${index}')" title="押すとKeepaのグラフが開きます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; cursor:pointer; position:relative;">
+            let imgHtml = `<div onclick="showKeepaGraphModal('${item.asin}')" title="押すとKeepaのグラフが真ん中に出ます" style="width:60px; height:60px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0; cursor:pointer; position:relative;">
               <img src="${imgUrl}" style="width:100%; height:100%; object-fit:contain;" onerror="this.onerror=null;this.src='${fallbackAsinImg}';">
               <span style="position:absolute; right:-2px; bottom:-2px; background:#55a676; color:#fff; font-size:8px; font-weight:bold; padding:1px 3px; border-radius:4px;">📈</span>
             </div>`;
@@ -9312,6 +9314,29 @@ async function syncPatrolData() {
       n.textContent = msg;
       btn.insertAdjacentElement('afterend', n);
       setTimeout(function () { n.remove(); }, 4000);
+    }
+    // 🌟(27b)【Amazonリサーチ】写真を押すと、薄い黒の幕の真ん中にKeepaのグラフを大きく出す。どこを押しても閉じる(本人の指示)
+    async function showKeepaGraphModal(asin) {
+      let ov = document.getElementById('kgModal');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'kgModal';
+        ov.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.55); z-index:99999; display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box;';
+        ov.addEventListener('click', function () { ov.style.display = 'none'; });
+        document.body.appendChild(ov);
+      }
+      ov.style.display = 'flex';
+      const show = function (url) { ov.innerHTML = '<img src="' + url + '" style="max-width:100%; max-height:90vh; background:#fff; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.4);">'; };
+      const key = asin + '_big';
+      if (graphImageCache[key]) { show(graphImageCache[key]); return; }
+      ov.innerHTML = '<div style="color:#fff; font-size:13px; font-weight:bold;">グラフを読み込み中…</div>';
+      try {
+        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'keepaGraph', asin: asin, big: true }) })).json();
+        if (j && j.success && j.dataUrl) { graphImageCache[key] = j.dataUrl; if (ov.style.display !== 'none') show(j.dataUrl); }
+        else ov.innerHTML = '<div style="color:#fff; font-size:13px; font-weight:bold; background:#c53030; padding:8px 12px; border-radius:6px;">' + escapeHtml((j && j.message) || 'グラフを取得できませんでした') + '</div>';
+      } catch (e) {
+        ov.innerHTML = '<div style="color:#fff; font-size:13px; font-weight:bold; background:#c53030; padding:8px 12px; border-radius:6px;">グラフを取得できませんでした</div>';
+      }
     }
     async function toggleKeepaGraph(asin, boxId) {
       const box = document.getElementById(boxId);

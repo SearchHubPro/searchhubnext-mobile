@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27g">
+  <meta name="sh-build" content="2026-12-27h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5284,7 +5284,7 @@ async function syncPatrolData() {
                 <div style="flex:1; min-width:0;">
                   <div style="font-size:12px; font-weight:bold; color:#1a365d; line-height:1.3; margin-bottom:6px;">${escapeHtml(item.title)}</div>
                   <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-                    <span style="background:#e0f2fe; color:#0369a1; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${item.asin}</span>${(!item.notFetched && item.rivals && item.rivals.length) ? `<span onclick="showPriceRivals('${uniqueId}')" style="background:#fff; color:#1a365d; border:1px solid #cbd5e0; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; white-space:nowrap;">ライバルセラー確認</span>` : ''}
+                    <span style="background:#e0f2fe; color:#0369a1; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${item.asin}</span>${(!item.notFetched && item.rivals && item.rivals.length) ? `<span onclick="showPriceRivals('${uniqueId}')" style="background:#fefcbf; color:#744210; border:1px solid #f6e05e; padding:1px 6px; border-radius:4px; font-size:10px; font-weight:bold; cursor:pointer; white-space:nowrap;">ライバルセラー確認</span>` : ''}
                     <span style="font-size:10px; color:#4a5568; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</span>
                     <span style="background:#e2e8f0; color:#4a5568; padding:1px 5px; border-radius:4px; font-size:10px; font-weight:bold;">${escapeHtml(item.condition)}</span>
                     ${badgeHtml}

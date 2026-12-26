@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27f">
+  <meta name="sh-build" content="2026-12-27g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -9339,11 +9339,12 @@ async function syncPatrolData() {
         const self = str.includes('★自分★');
         if (self) {
           let rest = str.replace(/^🛒\s*/, '').replace('★自分★', '').trim();
-          str = (cart ? '🛒 ' : '') + '自商品' + (cond ? ' ' + cond : '') + (rest.startsWith(':') ? '' : ' ') + rest; // コンディションが分からない時は「自商品: ¥金額」
+          str = (cond ? cond + ' ' : '') + rest.replace(/^:\s*/, ''); // (27g)「自商品」の文字の代わりに、青い丸に白い「自」の印を前に付ける(本人の指示)
         }
         const color = self ? '#2b6cb0' : (cart ? '#22543d' : '#2d3748');
         const bg = self ? ' background:#ebf8ff;' : (cart ? ' background:#f0fff4;' : '');
-        h += '<div style="font-size:13px; font-weight:bold; color:' + color + '; padding:7px 4px; border-bottom:1px solid #edf2f7;' + bg + '">' + escapeHtml(str) + '</div>';
+        const mark = self ? (cart ? '🛒 ' : '') + '<span style="display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; background:#2b6cb0; color:#fff; font-size:11px; font-weight:bold; margin-right:5px; vertical-align:middle;">自</span>' : '';
+        h += '<div style="font-size:13px; font-weight:bold; color:' + color + '; padding:7px 4px; border-bottom:1px solid #edf2f7;' + bg + '">' + mark + escapeHtml(str) + '</div>';
       });
       return h + '</div>';
     }

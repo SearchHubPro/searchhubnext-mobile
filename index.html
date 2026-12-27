@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27h">
+  <meta name="sh-build" content="2026-12-27i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -937,6 +937,12 @@
           <label style="display:flex; align-items:center; gap:6px; margin:10px 0 12px; font-size:12px; font-weight:bold; color:#553c9a; cursor:pointer;">
             <input type="checkbox" id="rs-keepRare"><span>「+」が付いた商品(中古がめったに出ない商品)は、ランクが低くても残す</span>
           </label>
+          <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">ライバル(中古の出品者)の数え方</label>
+          <select id="rs-rivalMode" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; background:#fff;">
+            <option value="all">全員を数える(今まで通り)</option>
+            <option value="near">値段の近い人だけ数える(「可」を除く・カートの2割増しまで)</option>
+          </select>
+          <div style="font-size:11px; color:#718096; margin:4px 0 12px; line-height:1.5;">ランクの点数と「出品者が多い商品を外す」に使います。高すぎて売れない値段で出しっぱなしの人を数えないので、ライバルが多く見えて落ちていた商品が残るようになります。「値段の近い人だけ」はAmazon連携で数えます。画面の「中古出品」の数は変わりません。</div>
           <label style="font-size:12px; font-weight:bold; display:block; margin-bottom:4px;">拾うセラーの評価数(下限〜上限)</label>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
             <input type="number" id="rs-minReview" style="width:100%; box-sizing:border-box; padding:8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px;">
@@ -4567,9 +4573,12 @@ async function syncPatrolData() {
             else if (mSales >= 3) score += 1;
             if (drops >= 20) score += 2;
             else if (drops >= 10) score += 1;
-            if (usedOffers >= 1 && usedOffers <= 2) score += 2;
-            else if (usedOffers >= 3 && usedOffers <= 5) score += 1;
-            else if (usedOffers >= 8) score -= 2;
+            // 🌟(27i)【ライバルの数え方】「値段の近い人だけ」の人は、サーバーがAmazonで数えた近いライバルの数(__nearCount)で点を付ける。
+            //   「中古出品」の数字・減点ルール・SRは今まで通りKeepaの人数(サーバーの calcRankFromProduct と同じ)
+            const scoreOffers = (typeof p.__nearCount === 'number' && p.__nearCount >= 0) ? p.__nearCount : usedOffers;
+            if (scoreOffers >= 1 && scoreOffers <= 2) score += 2;
+            else if (scoreOffers >= 3 && scoreOffers <= 5) score += 1;
+            else if (scoreOffers >= 8) score -= 2;
             // 🚨 減点ルール(値崩れ中・ライバル急増中・直近30日で1つも売れてない)
             if (score >= 7) {
               const isPriceDropping = minUsed < avgUsed;
@@ -10194,6 +10203,7 @@ async function syncPatrolData() {
         </label>`).join("");
     }
     let hofReady = false;
+    let rsRivalModeLoaded = ""; // (27i)読み込んだ時のライバルの数え方
     async function loadResearcherSettings() {
       rsLoaded = false;
       const apiKey = AppStorage.get("sh_supabase_key", "");
@@ -10224,6 +10234,9 @@ async function syncPatrolData() {
         const keepRanks = d.keep_ranks || ["SSR", "SR", "S", "A", "B"];
         document.querySelectorAll(".rs-keepRank").forEach(cb => { cb.checked = keepRanks.includes(cb.value); });
         document.getElementById("rs-keepRare").checked = (d.keep_rare === true);
+        // 🌟(27i)ライバルの数え方(列が無い時は今まで通り)
+        rsRivalModeLoaded = (d.rival_count_mode === "near") ? "near" : "all";
+        { const rm = document.getElementById("rs-rivalMode"); if (rm) rm.value = rsRivalModeLoaded; }
         document.getElementById("rs-minReview").value = d.min_review_count ?? 50;
         document.getElementById("rs-maxReview").value = d.max_review_count ?? 500;
         document.getElementById("rs-minStock").value = d.min_seller_stock ?? 80;
@@ -10298,6 +10311,18 @@ async function syncPatrolData() {
               const hj = await hr.json();
               if (!hj.success) { alert("殿堂入りの設定を保存できませんでした: " + (hj.message || "")); return; }
             } catch (e) { alert("殿堂入りの設定を保存できませんでした(通信エラー)"); return; }
+          }
+          // 🌟(27i)ライバルの数え方は manager に送る(変えた時だけ)
+          { const rm = document.getElementById("rs-rivalMode");
+            if (rm && rsRivalModeLoaded && rm.value !== rsRivalModeLoaded) {
+              const mgrU = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
+              try {
+                const rr = await fetchWithAuth(mgrU, { method: "POST", body: JSON.stringify({ command: "saveRivalMode", mode: rm.value }) });
+                const rj = await rr.json();
+                if (!rj.success) { alert("ライバルの数え方を保存できませんでした: " + (rj.message || "")); return; }
+                rsRivalModeLoaded = rm.value;
+              } catch (e) { alert("ライバルの数え方を保存できませんでした(通信エラー)"); return; }
+            }
           }
           alert("リサーチャー設定を保存しました！");
           // 🌟(15a)最初の1回だけ、リサーチの設定の条件でKeepaから商品(ASIN)を集めてリサーチを始める。

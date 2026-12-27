@@ -8149,7 +8149,7 @@ async function syncPatrolData() {
           const aT = Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate());
           const endT = item.sellDate ? toT(item.sellDate) : todayT;
           if (!isNaN(endT)) listedPill = ' ' + `<span style="display:inline-block; background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:0 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;" title="Amazonの倉庫に届いてからの日数">出品${Math.max(0, Math.round((endT - aT) / 86400000))}日</span>`;
-        } else if (item.sellDate || item.listed) { // まだ倉庫に届いていない(納品前・納品中)の商品には出さない
+        } else if (item.sellDate || (item.listed && b < Date.UTC(2026, 11, 18))) { // 記録が無いのは「売れた物」か「12/18より前に仕入れて出品中の物」だけ。まだ倉庫に届いていない物には出さない
           listedPill = ' ' + `<span style="display:inline-block; background:#f7fafc; color:#a0aec0; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;" title="倉庫に届いた日の記録がありません(12/18より前の納品)">出品 ー</span>`;
         }
       }

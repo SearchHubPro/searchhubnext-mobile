@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27l">
+  <meta name="sh-build" content="2026-12-27m">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3658,7 +3658,7 @@
     }
     function torisetsuBtnHtml(item, big) {
       const u = torisetsuUrl(item && item.title, item && item.model);
-      return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="トリセツで取扱説明書・付属品を見る" style="display:inline-block; background:#fefcbf; color:#744210; border:1px solid #f6e05e; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:bold; white-space:nowrap; text-decoration:none; vertical-align:middle; margin-left:4px;">📘 取説</a>';
+      return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="トリセツで取扱説明書・付属品を見る" style="display:inline-block; background:#fefcbf; color:#744210; border:1px solid #f6e05e; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:bold; white-space:nowrap; text-decoration:none; vertical-align:middle; margin-left:4px;" data-ts="1">トリセツ</a>'; // (27m)絵文字なしのカタカナ(本人の指示)
     }
 
     function buildPatrolCardBody(item, gasSiteName, dateTimeText, uniqueKey) {
@@ -3680,7 +3680,7 @@
       const tsBtn = torisetsuBtnHtml(item);
       const tsNext = function (b) { return b ? b + tsBtn : ''; }; // 札がある時だけ札の隣に置く
       const headHtml = function (inner) {
-        const t = inner.indexOf('📘 取説') >= 0 ? titleHtml : '<div style="display:flex; gap:6px; align-items:flex-start;"><div style="flex:1; min-width:0;">' + titleHtml + '</div>' + tsBtn + '</div>';
+        const t = inner.indexOf('data-ts="1"') >= 0 ? titleHtml : '<div style="display:flex; gap:6px; align-items:flex-start;"><div style="flex:1; min-width:0;">' + titleHtml + '</div>' + tsBtn + '</div>';
         return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + t + inner + '</div></div>';
       };
 

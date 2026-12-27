@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27j">
+  <meta name="sh-build" content="2026-12-27k">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3642,6 +3642,25 @@
     }
     window.shNowRefresh = shNowRefresh;
 
+    // 🌟(27k)【取説】トリセツ(torisetsu.biz)の中だけを型番でGoogle検索して開く(本人の指示)。
+    //   トリセツは型番検索がログインの中にあるので、商品ページをGoogleで探す形。
+    //   ★Claudeが決めたこと:型番は商品名から英字と数字がまざった一番長い部分。取れない時は商品名そのまま。押しても既読にはしない
+    function torisetsuQuery(title, model) {
+      const m = String(model || '').trim();
+      if (m && /[A-Za-z]/.test(m) && /\d/.test(m)) return m;
+      const t = String(title || '');
+      const toks = (t.match(/[A-Za-z0-9][A-Za-z0-9\-\/\.]*[A-Za-z0-9]/g) || []).filter((w) => /[A-Za-z]/.test(w) && /\d/.test(w) && w.length >= 4);
+      toks.sort((a, b) => b.length - a.length);
+      return toks[0] || t.trim().slice(0, 60);
+    }
+    function torisetsuUrl(title, model) {
+      return 'https://www.google.com/search?q=' + encodeURIComponent('site:torisetsu.biz ' + torisetsuQuery(title, model));
+    }
+    function torisetsuBtnHtml(item, big) {
+      const u = torisetsuUrl(item && item.title, item && item.model);
+      return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" onclick="event.stopPropagation();" title="トリセツで取扱説明書・付属品を見る" style="display:inline-block; background:#fefcbf; color:#744210; border:1px solid #f6e05e; padding:1px 7px; border-radius:6px; font-size:11px; font-weight:bold; white-space:nowrap; text-decoration:none; vertical-align:middle; margin-left:4px;">📘 取説</a>';
+    }
+
     function buildPatrolCardBody(item, gasSiteName, dateTimeText, uniqueKey) {
       const siteName = String(gasSiteName || '').replace(/^S/, '');
       const isAuction = (siteName === 'ヤフオク');
@@ -3657,8 +3676,12 @@
         ? '<img class="pl-thumb" src="' + escapeHtml(safeUrl(item.img)) + '" loading="lazy" alt="" onerror="this.onerror=null; this.style.display=\'none\';">'
         : '';
       const titleHtml = '<div class="item-title"><a href="' + escapeHtml(safeUrl(item.url) || '#') + '" target="_blank" data-key="' + escapeHtml(uniqueKey) + '" data-url="' + escapeHtml(item.url) + '" onclick="markAsRead(this)">' + escapeHtml(item.title) + '</a></div>';
+      // 🌟(27k)取説ボタン:判定の札がある時はその隣、無い時は商品名の右上
+      const tsBtn = torisetsuBtnHtml(item);
+      const tsNext = function (b) { return b ? b + tsBtn : ''; }; // 札がある時だけ札の隣に置く
       const headHtml = function (inner) {
-        return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + titleHtml + inner + '</div></div>';
+        const t = inner.indexOf('📘 取説') >= 0 ? titleHtml : '<div style="display:flex; gap:6px; align-items:flex-start;"><div style="flex:1; min-width:0;">' + titleHtml + '</div>' + tsBtn + '</div>';
+        return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + t + inner + '</div></div>';
       };
 
       const listPrice = Number(item.listPrice || 0);
@@ -3681,13 +3704,13 @@
         if (!isAuction) {
           const lp = listPrice > 0 ? yen(listPrice) : escapeHtml(String(item.price || ''));
           return headHtml(
-            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + aiBadgeHtml(item, uniqueKey) + '</span>' +
+            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + tsNext(aiBadgeHtml(item, uniqueKey)) + '</span>' +
             '<span class="pl-date">' + (dateTimeText || '') + '</span></div>' +
             '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
           );
         }
         return headHtml(
-          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + aiBadgeHtml(item, uniqueKey) +
+          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadgeHtml(item, uniqueKey)) +
           (dateTimeText ? ' <span class="date-tag" style="font-size:11px; color:#a0aec0;">' + dateTimeText + '</span>' : '') +
           '</span><span class="price-tag">' + escapeHtml(isAuction ? '' : item.price) + '</span></div>' +
           '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
@@ -3728,9 +3751,9 @@
       };
 
       const topHtml = isAuction
-        ? '<div class="pl-top"><span class="status-tag">' + escapeHtml(item.status) + '</span>' + aiBadge +
+        ? '<div class="pl-top"><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadge) +
           '<span class="pl-date">' + (dateTimeText || '') + '</span></div>'
-        : '<div class="pl-top"><span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + badge + '</span>' +
+        : '<div class="pl-top"><span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + tsNext(badge) + '</span>' +
           '<span class="pl-date">' + (dateTimeText || '') + '</span></div>';
 
       return headHtml(topHtml) +

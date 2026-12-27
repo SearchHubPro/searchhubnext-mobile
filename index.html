@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27k">
+  <meta name="sh-build" content="2026-12-27l">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -4809,7 +4809,8 @@ async function syncPatrolData() {
                 <a href="https://keepa.com/#!product/5-${asin}" target="_blank" class="btn-link" style="background:#55a676;">Keepa</a>
                 <a class="js-search-link btn-link" href="https://www.google.com/" target="_blank" rel="noopener" style="background:#3f51b5; border:none;">検索</a>
                 <a href="https://www.amazon.co.jp/dp/${asin}" target="_blank" class="btn-link" style="background:#f7941d;">Amazon</a>
-              </div>`;
+              </div>
+              <a href="${escapeHtml(torisetsuUrl(productTitle, modelNum !== '不明' ? modelNum : ''))}" target="_blank" rel="noopener" class="btn-link" title="トリセツで取扱説明書・付属品を見る" style="margin-top:8px; background:#fefcbf; color:#744210; border:1px solid #f6e05e;">トリセツ</a>`; // (27l)Keepa・検索・Amazonの下に「トリセツ」(本人の指示)
               
             const updateCalc = function() {
               try { window.rsMoreSumUpd && window.rsMoreSumUpd(); } catch(e) {}

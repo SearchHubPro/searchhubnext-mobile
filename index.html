@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-27n">
+  <meta name="sh-build" content="2026-12-28a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -7389,7 +7389,7 @@ async function syncPatrolData() {
       });
       if (targets.length === 0) return alert('登録する行がありません' + (skuBad ? `\n(SKUがASINだけの${skuBad}件は外しています)` : ''));
       const mfnN = targets.filter(t => t.channel === 'MFN').length;
-      if (!confirm(`表示中の${targets.length}件をAmazonに出品します(表の値段・FBA ${targets.length - mfnN}件／自己発送 ${mfnN}件)。` + (skuBad ? `\nSKUがASINだけの${skuBad}件は外します。` : '') + `\n先に全部チェックして、通ったものだけ出品します。よろしいですか？`)) return;
+      // (27p)最初の確認はなくした(本人の指示)。チェックのあとの「チェックOK 〇件…出品しますか?」だけ出す
       const old = btnEl.innerHTML; btnEl.disabled = true;
       const call = async (it, preview) => {
         const res = await fetchWithAuth(url, { method: 'POST', body: JSON.stringify({ command: 'spapiListItem', sku: it.sku, price: Math.round(Number(it.price) || 0), channel: it.channel === 'MFN' ? 'MFN' : 'FBA', preview: preview, battery: it.battery || { mode: 'none' } }) });
@@ -7402,7 +7402,7 @@ async function syncPatrolData() {
         catch (e) { ng.push(`${targets[i].sku}: 通信エラー`); }
       }
       if (ok.length === 0) { alert('チェックが通った商品がありません\n\n' + ng.join('\n')); btnEl.innerHTML = old; btnEl.disabled = false; return; }
-      if (!confirm(`チェックOK ${ok.length}件` + (ng.length ? ` / NG ${ng.length}件\n\n${ng.join('\n')}\n\nOKの${ok.length}件だけ` : '\n\nこの') + `出品しますか？`)) { btnEl.innerHTML = old; btnEl.disabled = false; return; }
+      if (!confirm(`チェックOK ${ok.length}件` + (skuBad ? `(SKUがASINだけの${skuBad}件は外しています)` : '') + (ng.length ? ` / NG ${ng.length}件\n\n${ng.join('\n')}\n\nOKの${ok.length}件だけ` : '\n\nこの') + `出品しますか？`)) { btnEl.innerHTML = old; btnEl.disabled = false; return; }
       let done = 0; const fail = [];
       for (let i = 0; i < ok.length; i++) {
         btnEl.innerHTML = `出品中 ${i + 1}/${ok.length}`;

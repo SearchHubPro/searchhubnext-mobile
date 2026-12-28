@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28g">
+  <meta name="sh-build" content="2026-12-28h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6268,7 +6268,8 @@ async function syncPatrolData() {
     // 🌟(16j)出品中の行を細かく分ける。登録済み=Amazonに登録しただけ(ラベル前) / 納品中=ラベル済み〜受領中 / 出品中=買える
     //   FBA在庫の段階(fbaStage)は10分ごとにAmazonのFBA在庫を見て入る。自己発送・フリマはそのまま
     // (28f)フリマの商品=ASINが無い商品(SKUのFLEAは見ない。編集で消えていても扱いは同じ)(本人の指示)
-    function isFleaItem(item) { return !!item && !String(item.asin || '').trim(); }
+    // (28h)ASINが入っていても、SKUがFLEAで終わる物(昔の登録で後からFLEAにした物)もフリマ(本人の指示)
+    function isFleaItem(item) { return !!item && (!String(item.asin || '').trim() || /-FLEA$/.test(String(item.sku || '').trim())); }
     function ledgerSubStatus(item) {
       if (!item || item.status !== '出品中') return item ? item.status : '';
       if (item.amazonListed === false) return 'フリマ出品';
@@ -7951,7 +7952,9 @@ async function syncPatrolData() {
       const asin = document.getElementById('edit_asin').value.trim();
       const formattedDate = rawDate.replace(/[^0-9]/g, '');
       // (28f)ASINが無い(フリマの)商品は、作り直しても最後にFLEAを付ける(本人の指示)
-      document.getElementById('edit_sku').value = `${no}-${formattedDate}-${asin || 'FLEA'}`;
+      // (28h)SKUがFLEAで終わっている物は、ASINがあってもFLEAを残す
+      const keepFlea = !asin || /-FLEA$/.test(document.getElementById('edit_sku').value.trim());
+      document.getElementById('edit_sku').value = `${no}-${formattedDate}-${keepFlea ? 'FLEA' : asin}`;
     } 
     async function updateKeepaInventory(silent) {
       const btn = document.getElementById('keepaBtn');

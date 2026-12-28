@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28h">
+  <meta name="sh-build" content="2026-12-28i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5234,12 +5234,13 @@ async function syncPatrolData() {
           const a = priceAlertInfo(item);
           if (!a.cartLost && !a.cheaper && !a.suspect && !a.shared) return '';
           PRICE_ALERT_RIVALS[uniqueId] = item;
-          const st = 'color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px; cursor:pointer;';
+          // (28i)バッジは表示だけ。押しても昔のライバル一覧は開かない(本人の指示)
+          const st = 'color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px;';
           let h = '';
-          if (a.cartLost) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#c53030; ${st}">カート取られ</span>`;
-          if (a.suspect) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="上のコンディションのFBAが+500円以内にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
-          if (a.shared) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" title="同じコンディション・同じ値段のFBAとカートを分け合っている(交互に出る)" style="background:#3182ce; ${st}">カート分け合い</span>`;
-          if (a.cheaper) h += `<span onclick="showPriceAlertRivals('${uniqueId}')" style="background:#dd6b20; ${st}">最安負け(${a.cheaper}人)</span>`;
+          if (a.cartLost) h += `<span style="background:#c53030; ${st}">カート取られ</span>`;
+          if (a.suspect) h += `<span title="上のコンディションのFBAが+500円以内にいるので、実際はカートを取られていることが多い" style="background:#e05d2a; ${st}">カート怪しい</span>`;
+          if (a.shared) h += `<span title="同じコンディション・同じ値段のFBAとカートを分け合っている(交互に出る)" style="background:#3182ce; ${st}">カート分け合い</span>`;
+          if (a.cheaper) h += `<span style="background:#dd6b20; ${st}">最安負け(${a.cheaper}人)</span>`;
           return h;
         }
         function showPriceAlertRivals(uniqueId) {

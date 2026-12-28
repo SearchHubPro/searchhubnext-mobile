@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28b">
+  <meta name="sh-build" content="2026-12-28c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -626,6 +626,9 @@
     input:focus, select:focus, textarea:focus { outline: 2px solid #B2DADF; outline-offset: 0; border-color: #007A8A; }
     .modal-content { border-radius: 16px; }
     .sh-toggle input:checked + .sh-slider { background-color: #007A8A !important; }
+    /* (28c)iPhoneの日付欄で数字が上に寄るのを真ん中に・色を黒に(フリマ登録の仕入れ日) */
+    #flea_purchaseDate { line-height: 38px; color: #1a202c; }
+    #flea_purchaseDate::-webkit-date-and-time-value { text-align: left; margin: 0; height: 38px; line-height: 38px; }
   </style>
 </head>
 <body>

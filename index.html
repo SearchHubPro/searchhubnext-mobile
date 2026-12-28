@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28f">
+  <meta name="sh-build" content="2026-12-28g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -6348,6 +6348,9 @@ async function syncPatrolData() {
         } else if (isFleaItem(item) && (item.status === '未検品' || item.status === '納品待ち')) {
            // (28e)フリマ登録の商品だけ「フリマに出品した」。押すとフリマ出品になる(本人の指示)
            listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:#f0fff4; color:#2f855a; border:1px solid #9ae6b4; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-store"></i> フリマに出品した</button>`;
+        } else if (isFleaItem(item) && item.status === '出品中') {
+           // (28g)フリマ出品を取り消す。コンディションが無ければ未検品、あれば検品済みに戻る(本人の指示)
+           listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:#fff5f5; color:#c53030; border:1px solid #feb2b2; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-arrow-down"></i> 出品取消</button>`;
         } else if (item.status === '返金済み' || item.status === '補填済み') {
            listToggleBtn = `<button onclick="relistLedgerItem('${item.no}', this)" style="flex:1; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-redo"></i> 再出品</button>`;
         } else {

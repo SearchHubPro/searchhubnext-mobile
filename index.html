@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28d">
+  <meta name="sh-build" content="2026-12-28e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -626,6 +626,8 @@
     input:focus, select:focus, textarea:focus { outline: 2px solid #B2DADF; outline-offset: 0; border-color: #007A8A; }
     .modal-content { border-radius: 16px; }
     .sh-toggle input:checked + .sh-slider { background-color: #007A8A !important; }
+    /* (28e)フリマ登録の商品は、編集画面のAmazon用の欄(型番〜商品説明・使用ポイント・値引き・販売ポイント)を隠す(本人の指示) */
+    #ledgerEditModal.is-flea .flea-hide{display:none !important}
     /* (28c)iPhoneの日付欄で数字が上に寄るのを真ん中に・色を黒に(フリマ登録の仕入れ日) */
     #flea_purchaseDate { line-height: 38px; color: #1a202c; }
     #flea_purchaseDate::-webkit-date-and-time-value { text-align: left; margin: 0; height: 38px; line-height: 38px; }
@@ -1783,12 +1785,12 @@
       </div>
       <div id="edit_uploadStatus" style="font-size:11px; color:#3182ce; margin-top:4px;"></div>
       
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+      <div class="flea-hide" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
         <div><label style="font-size:11px; font-weight:bold;">型番</label><input type="text" id="edit_model" style="width:100%; padding:8px; box-sizing:border-box;"></div>
         <div><label style="font-size:11px; font-weight:bold;">SKU</label><input type="text" id="edit_sku" style="width:100%; padding:8px; box-sizing:border-box;"></div>
       </div>
       
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+      <div class="flea-hide" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
         <div>
           <label style="font-size:11px; font-weight:bold;">コンデ</label>
           <select id="edit_condition" onchange="applyConditionDescription(); offerImgToggle();" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; outline:none;">
@@ -1798,13 +1800,13 @@
         <div><label style="font-size:11px; font-weight:bold;">商品ID</label><input type="text" id="edit_itemId" style="width:100%; padding:8px; box-sizing:border-box;"></div>
       </div>
       
-      <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">購入URL</label>
-      <input type="text" id="edit_purchaseUrl" placeholder="https://..." style="width:100%; padding:8px; box-sizing:border-box;">
+      <label class="flea-hide" style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">購入URL</label>
+      <input class="flea-hide" type="text" id="edit_purchaseUrl" placeholder="https://..." style="width:100%; padding:8px; box-sizing:border-box;">
       
-      <label style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">商品説明（メモ）</label>
-      <textarea id="edit_description" rows="3" oninput="autoGrowDesc(this)" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; overflow-y:auto; resize:vertical;"></textarea>
+      <label class="flea-hide" style="font-size:11px; font-weight:bold; display:block; margin-top:8px;">商品説明（メモ）</label>
+      <textarea class="flea-hide" id="edit_description" rows="3" oninput="autoGrowDesc(this)" style="width:100%; padding:8px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px; overflow-y:auto; resize:vertical;"></textarea>
       <!-- 🌟(13o)出品用の写真(中古のみ・最大6枚)。SP-APIで出品する時に一緒にAmazonへ送る -->
-      <div id="edit_offerImgBox" style="display:none; margin-top:10px; padding:10px; background:#f7fafc; border:1px solid #e2e8f0; border-radius:8px;">
+      <div class="flea-hide" id="edit_offerImgBox" style="display:none; margin-top:10px; padding:10px; background:#f7fafc; border:1px solid #e2e8f0; border-radius:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
           <span style="font-size:12px; font-weight:bold; color:#2d3748;">出品用の写真(中古のみ・最大6枚)</span>
           <span id="edit_offerImgStatus" style="font-size:11px; color:#718096;"></span>
@@ -1839,12 +1841,12 @@
           <div><label style="font-size:11px; font-weight:bold; color:#3182ce;">販売予定</label><input type="number" id="edit_estPrice" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
         </div>
         <!-- 🌟(15v)仕入れで使ったポイント・値引き(UMシートの 使用Ｐ・値引き)。仕入値から引いた額で利益・在庫を計算する -->
-        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px;">
+        <div class="flea-hide" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:8px;">
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">使用ポイント</label><input type="number" id="edit_usedPoints" min="0" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">値引き</label><input type="number" id="edit_discount" min="0" oninput="calcEditProfit()" style="width:100%; padding:8px; box-sizing:border-box; text-align:right;"></div>
           <div><label style="font-size:11px; font-weight:bold; color:#718096;">総原価</label><div id="edit_netBuy" style="padding:8px 0; text-align:right; font-size:13px; font-weight:bold; color:#2d3748;">¥0</div></div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; margin-top:8px;">
+        <div class="flea-hide" style="display:flex; align-items:center; gap:8px; margin-top:8px;">
           <label style="font-size:11px; font-weight:bold; color:#6b46c1; white-space:nowrap;">販売ポイント(%)</label>
           <input type="number" id="edit_pointsPct" min="0" max="50" placeholder="0" style="width:70px; padding:8px; box-sizing:border-box; text-align:right;">
           <span style="font-size:10px; color:#718096;">出品済みなら保存後、数分でAmazonに反映</span>
@@ -6265,6 +6267,8 @@ async function syncPatrolData() {
     if (window.SH_SHOW_LEDGER_CSV) document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('ledgerCsvBtn'); if (b) b.style.display = ''; });
     // 🌟(16j)出品中の行を細かく分ける。登録済み=Amazonに登録しただけ(ラベル前) / 納品中=ラベル済み〜受領中 / 出品中=買える
     //   FBA在庫の段階(fbaStage)は10分ごとにAmazonのFBA在庫を見て入る。自己発送・フリマはそのまま
+    // (28e)フリマ登録の商品(ASINが無く、SKUが「-FLEA」で終わる)
+    function isFleaItem(item) { return !!item && !item.asin && /-FLEA$/.test(String(item.sku || '')); }
     function ledgerSubStatus(item) {
       if (!item || item.status !== '出品中') return item ? item.status : '';
       if (item.amazonListed === false) return 'フリマ出品';
@@ -6341,6 +6345,9 @@ async function syncPatrolData() {
         let listToggleBtn = '';
         if (window.SH_SHOW_LEDGER_TOGGLE && (item.status === '未検品' || item.status === '納品待ち' || item.status === '出品中')) {
            listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:${(item.status === '納品待ち' || item.status === '未検品') ? '#f0fff4' : '#fff5f5'}; color:${(item.status === '納品待ち' || item.status === '未検品') ? '#2f855a' : '#c53030'}; border:1px solid ${(item.status === '納品待ち' || item.status === '未検品') ? '#c6f6d5' : '#feb2b2'}; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas ${(item.status === '納品待ち' || item.status === '未検品') ? 'fa-arrow-up' : 'fa-arrow-down'}"></i> ${(item.status === '納品待ち' || item.status === '未検品') ? '出品する' : '出品取消'}</button>`;
+        } else if (isFleaItem(item) && (item.status === '未検品' || item.status === '納品待ち')) {
+           // (28e)フリマ登録の商品だけ「フリマに出品した」。押すとフリマ出品になる(本人の指示)
+           listToggleBtn = `<button onclick="toggleListing('${item.no}', '${item.status}', this)" style="flex:1; background:#f0fff4; color:#2f855a; border:1px solid #9ae6b4; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-store"></i> フリマに出品した</button>`;
         } else if (item.status === '返金済み' || item.status === '補填済み') {
            listToggleBtn = `<button onclick="relistLedgerItem('${item.no}', this)" style="flex:1; background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:8px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;"><i class="fas fa-redo"></i> 再出品</button>`;
         } else {
@@ -6777,6 +6784,7 @@ async function syncPatrolData() {
       }
       
       document.getElementById('ledgerEditModal').style.display = 'flex';
+      document.getElementById('ledgerEditModal').classList.toggle('is-flea', isFleaItem(item)); // (28e)
       document.getElementById('edit_asin').value = item.asin || '';
       document.getElementById('original_no').value = item.no || '';
       if (typeof window.globalSupplierData === 'undefined' || window.globalSupplierData.length === 0) {

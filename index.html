@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28c">
+  <meta name="sh-build" content="2026-12-28d">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -10055,7 +10055,8 @@ async function syncPatrolData() {
       const sellPrice = Number(document.getElementById('flea_sellPrice').value);
       if (!title) return alert("商品名を入力してください！");
       if (!supplier) return alert("仕入先を選択してください！");
-      if (!buyPrice) return alert("仕入値を入力してください！");
+      // (28d)仕入値は0(自前の品など)も通す。空・マイナスだけ止める(本人の指示)
+      if (document.getElementById('flea_buyPrice').value.trim() === '' || !Number.isFinite(buyPrice) || buyPrice < 0) return alert("仕入値を入力してください！(自前の品は0でOK)");
       if (!sellPrice) return alert("販売予定価格を入力してください！");
       const mgrUrl = AppStorage.get("sh_sniper_url", "") || AppStorage.get("sh_tensite_url", "");
       const btn = document.getElementById('fleaRegisterBtn');

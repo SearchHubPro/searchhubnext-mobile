@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-30g">
+  <meta name="sh-build" content="2026-12-30h">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5842,7 +5842,7 @@ async function syncPatrolData() {
                     <span style="color:#07A27B;">最安仕入: ¥${Number(item.minBuyPrice).toLocaleString()}</span>
                   </div>
                   <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:bold; color:#4a5568; margin-top:4px;">
-                    <span>出品者(中古): ${offersLabel(item.usedOffers)}</span>
+                    <span>出品者(中古): ${offersLabel(item.usedOffers, true)}</span>
                     <span>値動き: ${trendCell(item)}</span>
                   </div>
                   <!-- (15z19) 30日間のドロップ数(値動きの真下・右寄せ) -->
@@ -9769,11 +9769,11 @@ async function syncPatrolData() {
       const v = Number(item.closeRivals), color = v >= 5 ? '#c53030' : (v <= 2 ? '#2f855a' : '#4a5568');
       return '<span style="color:' + color + '; font-weight:900;">' + v + (item.closeRivalsMore ? '人以上' : '人') + '</span>';
     }
-    function offersLabel(n) {
+    function offersLabel(n, noRed) { // (30h)noRed=赤を使わない(リサーチリスト。赤は近いライバルだけ。本人の指示)
       if (n === null || n === undefined || n === "") return '<span style="color:#a0aec0;">-</span>';
       const v = Number(n);
       if (!isFinite(v)) return '<span style="color:#a0aec0;">-</span>';
-      const color = v <= 2 ? "#2f855a" : (v >= 8 ? "#c53030" : "#4a5568");
+      const color = v <= 2 ? "#2f855a" : (v >= 8 && !noRed ? "#c53030" : "#4a5568");
       return '<span style="color:' + color + '; font-weight:900;">' + v + '人</span>';
     }
     function getManagerApiUrl() {

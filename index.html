@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-30f">
+  <meta name="sh-build" content="2026-12-30g">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -9765,8 +9765,9 @@ async function syncPatrolData() {
     // 🌟(30f)リサーチリストの「近いライバル」。まだ数えていない商品は「ー」、数えきれない時は「◯人以上」
     function closeRivalsLabel(item) {
       if (item.closeRivals === null || item.closeRivals === undefined) return '<span style="color:#a0aec0;">ー</span>';
-      const h = offersLabel(item.closeRivals);
-      return item.closeRivalsMore ? h.replace('人</span>', '人以上</span>') : h;
+      // (30g)5人以上は赤(本人の指示)。2人以下は緑
+      const v = Number(item.closeRivals), color = v >= 5 ? '#c53030' : (v <= 2 ? '#2f855a' : '#4a5568');
+      return '<span style="color:' + color + '; font-weight:900;">' + v + (item.closeRivalsMore ? '人以上' : '人') + '</span>';
     }
     function offersLabel(n) {
       if (n === null || n === undefined || n === "") return '<span style="color:#a0aec0;">-</span>';

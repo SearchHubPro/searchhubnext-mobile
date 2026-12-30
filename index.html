@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-28i">
+  <meta name="sh-build" content="2026-12-30a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2022,18 +2022,19 @@
       const maxV = (document.getElementById('fl_max_' + uid) || {}).value || '';
       const gapV = (document.getElementById('fl_gap_' + uid) || {}).value || ''; // (15z22)上のコンディションとの差
       const sameV = (document.getElementById('fl_same_' + uid) || {}).value || ''; // (21d)同じコンディションとの差
+      const lowV = (document.getElementById('fl_low_' + uid) || {}).value || ''; // (30a)下のコンディションにカートを取られた時の差(空欄=使わない)
       try {
-        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV, betterGap: gapV, sameGap: sameV }) })).json();
+        const j = await (await fetchWithAuth(getManagerApiUrl(), { method: 'POST', body: JSON.stringify({ command: 'saveFollowSettings', id, autoFollow: on, minPrice: minV, maxPrice: maxV, betterGap: gapV, sameGap: sameV, lowerGap: lowV }) })).json();
         if (!j || !j.success) {
           // 🌟(15z3)保存できなかった時は、触った欄を前の値に戻す
           if (el && el.tagName === 'INPUT' && el.type === 'number') el.value = el.dataset.prev || '';
           if (el && el.type === 'checkbox') el.checked = !el.checked;
           alert((j && j.message) || '保存できませんでした'); return;
         }
-        ['fl_min_', 'fl_max_', 'fl_gap_', 'fl_same_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
+        ['fl_min_', 'fl_max_', 'fl_gap_', 'fl_same_', 'fl_low_'].forEach(k => { const e2 = document.getElementById(k + uid); if (e2) e2.dataset.prev = e2.value; });
         { const m = document.getElementById('fl_msg_' + uid); if (m) { m.innerText = el && el.type === 'checkbox' ? (on ? '自動追従をオンにしました' : '自動追従をオフにしました') : '保存しました'; setTimeout(() => { m.innerText = ''; }, 2000); } }
         const it = (globalInventoryData || []).find(x => String(x.id) === String(id));
-        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; it.followGap = Number(gapV) > 0 ? Math.round(Number(gapV)) : null; it.followSameGap = Number(sameV) > 0 ? Math.round(Number(sameV)) : null; }
+        if (it) { it.autoFollow = on; it.followMin = Number(minV) > 0 ? Number(minV) : null; it.followMax = Number(maxV) > 0 ? Number(maxV) : null; it.followGap = Number(gapV) > 0 ? Math.round(Number(gapV)) : null; it.followSameGap = Number(sameV) > 0 ? Math.round(Number(sameV)) : null; const lg = lowV === '' ? null : Math.round(Number(lowV)); if ((it.followLowerGap ?? null) !== lg) { it.followLowerGap = lg; it.followLowerNow = null; const ln = document.getElementById('fl_lownow_' + uid); if (ln) ln.innerText = ''; } }
         const countEl = document.getElementById('inventoryCount');
         if (countEl) countEl.innerText = countEl.innerText.replace(/ ・自動追従中 \d+件$/, '') + (() => { const fc = (globalInventoryData || []).filter(x => x.autoFollow).length; return fc > 0 ? ` ・自動追従中 ${fc}件` : ''; })();
 
@@ -5363,6 +5364,7 @@ async function syncPatrolData() {
                 </div>
                 <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">同じコンディションより何円安くするか(空欄=0円)</div><input type="number" id="fl_same_${uniqueId}" value="${item.followSameGap || ''}" data-prev="${item.followSameGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="0円(同じ値段)" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
                 <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">上のコンディションより何円安くするか(空欄=500円)</div><input type="number" id="fl_gap_${uniqueId}" value="${item.followGap || ''}" data-prev="${item.followGap || ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="500円" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"></div>
+                <div style="margin-top:6px;"><div style="font-size:10px; color:#718096;">下のコンディションにカートを取られたら、何円高くまで下げるか(空欄=使わない)</div><input type="number" min="0" id="fl_low_${uniqueId}" value="${item.followLowerGap ?? ''}" data-prev="${item.followLowerGap ?? ''}" onchange="saveFollowSettings('${item.id}','${uniqueId}',this)" placeholder="使わない" style="width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid #cbd5e0; border-radius:6px; font-size:13px; text-align:right;"><div id="fl_lownow_${uniqueId}" style="font-size:10px; color:#007A8A; line-height:1.5;">${item.followLowerGap != null && item.followLowerNow != null && item.followLowerNow < item.followLowerGap ? `今は${Number(item.followLowerNow).toLocaleString()}円まで詰めています` : ''}</div></div>
                 <div id="fl_msg_${uniqueId}" style="font-size:10px; color:#007A8A; min-height:14px; margin-top:4px;"></div>
                 ${item.followLast ? `<div style="font-size:10px; color:#718096; margin-top:6px; line-height:1.5;">${escapeHtml(item.followLast)}</div>` : ''}
               </div>` : ''}
@@ -10860,7 +10862,7 @@ async function syncPatrolData() {
         ['lg3', '<b>自己発送の送料目安</b>:価格改定で、自己発送の商品はFBA手数料の代わりにこの金額を引いて手残り利益を出します。空欄なら引かずに「別途送料」と出します。販売管理には、売れて送った時の実際の送料が入ります。'],
         ['lg5', '<b>自動追従の最低利益</b>:価格改定で「価格の自動追従」をオンにした商品は、ここで決めた利益が残る値段(最低価格)より下げません。円と販売価格の%の高い方を使います。ふだんは初期値(300円・5%)のままで大丈夫です。'],
         ['lg6', '<b>自動値引き(在庫日数)</b>:チェックを入れるとオンになります。<br>・仕入日からの日数(14・21・30・60・90日〜)で、最初の出品価格から入れた%だけ下げます。毎時の価格改定で見直します。<br>・下げるだけで上げません。最安値や最低利益では止めません。<br>・手で値段を変えても外れません。今の値段より安くなる段の時だけ下げます。<br>・自動追従もオンの商品は、追従の値段と値引きの値段の安いほうにします。<br>・商品ごとのオン・オフは、価格改定の「操作を開く」の「自動値引き」のチェックで。'],
-        ['md2', '<b>商品ごとの設定</b>(価格改定の「操作を開く」):「自動値引き」のチェックを外すと、その商品は値引きしません。自動追従の「同じコンディションより何円安くするか」もここで決めます(空欄=0円=同じ値段)。'],
+        ['md2', '<b>商品ごとの設定</b>(価格改定の「操作を開く」):「自動値引き」のチェックを外すと、その商品は値引きしません。自動追従の「同じコンディションより何円安くするか」もここで決めます(空欄=0円=同じ値段)。「下のコンディションにカートを取られたら、何円高くまで下げるか」に500と入れると、カートを取った下のコンディションの相手より500円高い値段まで下げ、取れなければ100円ずつ差を詰めます(空欄=使わない)。'],
         ['lg4', '<b>カード支払い</b>:仕入れに使うカードの名前・締めの期間(開始日〜終了日)・支払月・支払日を入れると、ホームの「資金」に支払い予定が出ます。最大5枚まで入れられます。'],
       ],
       mg: [

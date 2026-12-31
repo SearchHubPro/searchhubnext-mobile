@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-30h">
+  <meta name="sh-build" content="2026-12-31a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5698,6 +5698,15 @@ async function syncPatrolData() {
           return `<span style="color:#2d3748; font-weight:900;">${Number(raw)}件</span>`;
         }
         // 1️⃣ GASから未精査データを取得
+        // 🌟(31a)赤い丸を、いま読んだリサーチリストの中身に合わせる(空ならその場で消す)。
+        //   前はホームの数字を取り直す時(1分ごと・アプリに戻った時)まで消えなかった。下のタブの丸は、ホームの丸に自動でそろう
+        function syncResearcherDot(on) {
+          if (homeData) { homeData.researcherActive = on; homeData.pipelineBadge = on; }
+          ['dash-dot-researcher', 'dash-dot-researcher-inner'].forEach(id => {
+            const d = document.getElementById(id);
+            if (d) d.classList.toggle('active', on);
+          });
+        }
         async function loadResearcherData() {
           const resDiv = document.getElementById('researcherResult');
           resDiv.innerHTML = '<div class="loading-spinner">リサーチsheetから候補を取得中...</div>';
@@ -5748,6 +5757,7 @@ async function syncPatrolData() {
             }
             if (json.success) {
               globalResearcherData = json.data;
+              syncResearcherDot(globalResearcherData.length > 0);
               // 手動の相場確認ボタンで、夜と同じ除外ワードを使うために覚えておく
               if (typeof json.excludeWords === "string") researcherExcludeWords = json.excludeWords;
               if (typeof json.watcherMode === "string" && json.watcherMode) researcherWatcherMode = json.watcherMode;

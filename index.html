@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-31a">
+  <meta name="sh-build" content="2026-12-31b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -5557,7 +5557,7 @@ async function syncPatrolData() {
           pageItems.forEach(item => {
             let orderHtml = (item.sku ? `<div style="font-size:10px; color:#4a5568; margin-top:4px; font-family:monospace; font-weight:bold;">SKU: ${escapeHtml(item.sku)}</div>` : "")
               + (item.orderNum ? `<div style="font-size:10px; color:#a0aec0; margin-top:2px;">注文番号: ${escapeHtml(item.orderNum)}</div>` : "")
-              + orderBadgesHtml(item);
+              + orderBadgesHtml(item, isPurchase ? '' : ledgerDaysBadge(item, true));
             const thumbHtml = item.imgUrl
               ? `<div style="width:40px; height:40px; background:#fff; border:1px solid #eee; border-radius:6px; padding:2px; flex-shrink:0;"><img src="${item.imgUrl}" style="width:100%; height:100%; object-fit:contain;"></div>`
               : `<div style="width:40px; height:40px; background:#f8fafc; border:1px solid #eee; border-radius:6px; flex-shrink:0;"></div>`;
@@ -8188,11 +8188,11 @@ async function syncPatrolData() {
         if (typeof showToast === 'function') showToast('追跡番号をコピーしました'); else alert('追跡番号: ' + t);
       } catch (e) { alert('追跡番号: ' + t); }
     }
-    function ledgerDaysBadge(item) {
+    function ledgerDaysBadge(item, rep) { // 🌟(31b)rep=販売レポート用。ほかの札と同じ大きさで、売れた商品も「在庫N日」と出す
       const toT = (v) => { const m = String(v || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
       const b = toT(item.buyDate);
       if (isNaN(b) || item.status === '返金済み' || item.status === '補填済み') return '';
-      const pill = (text, bg, fg) => `<span style="display:inline-block; background:${bg}; color:${fg}; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;">${text}</span>`;
+      const pill = (text, bg, fg) => `<span style="${rep ? "" : "display:inline-block; "}background:${bg}; color:${fg}; padding:1px 6px; border-radius:10px; font-size:${rep ? 9 : 10}px;${rep ? " margin-right:4px;" : ""} font-weight:bold; white-space:nowrap;">${text}</span>`;
       // 🌟(27j)【出品N日】Amazonの倉庫に届いた日から、売れた日(まだなら今日)まで。緑の札で右に並べる(本人の指示:B案)
       //   届いた日の記録は12/18ごろから。無い物は灰色の「出品 ー」。★Claudeが決めたこと:自己発送は倉庫に届かないので出さない
       const now = new Date();
@@ -8204,15 +8204,17 @@ async function syncPatrolData() {
           const j = new Date(at.getTime() + 9 * 3600000); // 日本の日付で数える
           const aT = Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate());
           const endT = item.sellDate ? toT(item.sellDate) : todayT;
-          if (!isNaN(endT)) listedPill = ' ' + `<span style="display:inline-block; background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:0 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;" title="Amazonの倉庫に届いてからの日数">出品${Math.max(0, Math.round((endT - aT) / 86400000))}日</span>`;
+          if (!isNaN(endT)) listedPill = ' ' + `<span style="${rep ? "" : "display:inline-block; "}background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5; padding:0 6px; border-radius:10px; font-size:${rep ? 9 : 10}px;${rep ? " margin-right:4px;" : ""} font-weight:bold; white-space:nowrap;" title="Amazonの倉庫に届いてからの日数">出品${Math.max(0, Math.round((endT - aT) / 86400000))}日</span>`;
         } else if (item.sellDate || (item.listed && b < Date.UTC(2026, 11, 18))) { // 記録が無いのは「売れた物」か「12/18より前に仕入れて出品中の物」だけ。まだ倉庫に届いていない物には出さない
-          listedPill = ' ' + `<span style="display:inline-block; background:#f7fafc; color:#a0aec0; padding:1px 6px; border-radius:10px; font-size:10px; font-weight:bold; white-space:nowrap;" title="倉庫に届いた日の記録がありません(12/18より前の納品)">出品 ー</span>`;
+          listedPill = ' ' + `<span style="${rep ? "" : "display:inline-block; "}background:#f7fafc; color:#a0aec0; padding:1px 6px; border-radius:10px; font-size:${rep ? 9 : 10}px;${rep ? " margin-right:4px;" : ""} font-weight:bold; white-space:nowrap;" title="倉庫に届いた日の記録がありません(12/18より前の納品)">出品 ー</span>`;
         }
       }
       if (item.sellDate) {
         const sd = toT(item.sellDate);
         if (isNaN(sd)) return '';
-        return pill(`${Math.max(0, Math.round((sd - b) / 86400000))}日で販売`, '#edf2f7', '#4a5568') + listedPill;
+        const n = Math.max(0, Math.round((sd - b) / 86400000));
+        if (rep) return pill(`在庫${n}日`, '#ebf8ff', '#2b6cb0') + listedPill.trim();
+        return pill(`${n}日で販売`, '#edf2f7', '#4a5568') + listedPill;
       }
       const d = Math.max(0, Math.round((todayT - b) / 86400000));
       if (d > 180) return pill(`在庫${d}日`, '#e53e3e', '#fff') + listedPill;
@@ -8221,9 +8223,11 @@ async function syncPatrolData() {
     }
     // 🌟(65回目)注文の状態と配送サービスの札(月別販売情報の販売カード)。Amazonから5分おきに取って台帳に入れている
     // 🌟(66回目)FBAか自己発送かで言い方を変える(セラセンと同じ)。FBAは発送後も「支払い完了」、自己発送は未発送を赤で出す
-    function orderBadgesHtml(item) {
+    function orderBadgesHtml(item, pre) { // 🌟(31b)pre=いちばん左に並べる札(販売レポートの在庫・出品の日数)
+      pre = pre || '';
+      const row = pre ? 'margin-top:3px; line-height:1.9;' : 'margin-top:3px;';
       // 🌟(87回目)家事消費(自分で使った)はAmazonの注文ではないので、札は「家事消費」だけ
-      if (item.salesChannel === '家事消費') return '<div style="margin-top:3px;"><span style="background:#feebc8; color:#975a16; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; white-space:nowrap;">家事消費</span></div>';
+      if (item.salesChannel === '家事消費') return '<div style="' + row + '">' + pre + '<span style="background:#feebc8; color:#975a16; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; white-space:nowrap;">家事消費</span></div>';
       const mfn = item.shipChannel === 'MFN';
       const os = item.orderStatus || '';
       let st = null;
@@ -8234,8 +8238,8 @@ async function syncPatrolData() {
       const sv = { Expedited: 'お急ぎ便', Standard: '通常配送', SameDay: '当日お急ぎ便', NextDay: '翌日お届け', Priority: 'お急ぎ便', Scheduled: '日時指定便', FreeEconomy: '通常配送' }[item.shipService || ''] || (item.shipService || '');
       const pill = (t, bg, fg) => `<span style="background:${bg}; color:${fg}; padding:1px 6px; border-radius:4px; font-size:9px; font-weight:bold; margin-right:4px; white-space:nowrap;">${escapeHtml(t)}</span>`;
       const ch = item.shipChannel === 'FBA' ? pill('FBA', '#e9d8fd', '#553c9a') : (mfn ? pill('自己発送', '#e2e8f0', '#2d3748') : '');
-      const out = ch + (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
-      return (out ? `<div style="margin-top:3px;">${out}</div>` : '') + shipDeadlineHtml(item);
+      const out = pre + ch + (st ? pill(st[0], st[1], st[2]) : '') + (sv ? pill(sv, '#feebc8', '#c05621') : '');
+      return (out ? `<div style="${row}">${out}</div>` : '') + shipDeadlineHtml(item);
     }
     // 🌟(66回目)販売日をセラセンと同じ形で出す。時刻が分かる注文は「2026年12月12日(土) 13:29」、分からない古い注文は曜日まで
     function orderDateLabel(item) {

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01d">
+  <meta name="sh-build" content="2027-01-01e">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2559,64 +2559,61 @@
         <button onclick="aiSrvSaveSettings(this)" style="${bt('#07A27B','#fff')} width:100%; padding:12px; font-size:14px;">設定を保存</button>
       </div>`;
     }
-    // 🌟(2027-01-01c)【もとからある基準】一覧で見せて、1個ずつ外せる(本人の指示)。中身はサーバー(manager)から届く
-    // 🌟(2027-01-01d)【自分で足す基準】見送り・要確認を選んで足すと、同じ一覧に並ぶ。使う基準は、もとからの分も入れてそれぞれ5個まで(本人の指示)
+    // 🌟(2027-01-01e)【判定の基準】初めは見送りの3つだけ。自分の基準を「見送り/要確認」を選んで足すと同じ一覧に並ぶ。
+    //   残すか消すかの2択(チェックは無い)。見送り・要確認それぞれ、もとからの分も入れて5個まで(本人の指示)。中身はサーバー(manager)から届く
+    function aiRulesOf(to) { const S = window.__aiSrv || {};
+      return [...(S.rules || []).filter(r => r.on && r.to === to).map(r => ({ id: r.key, text: r.label })), ...(S.myRules || []).map((r, i) => ({ id: String(i), to: r.to, text: r.text, mine: true })).filter(r => r.to === to)]; }
     function aiSrvRulesInner() {
-      const S = window.__aiSrv || {}; const rules = S.rules || [], my = S.myRules || [];
-      const row = (label, cls, val, on, del) => `<div style="display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid #edf2f7; font-size:12px; line-height:1.5;"><label style="flex:1; min-width:0; display:flex; gap:8px; align-items:center; cursor:pointer;"><span style="flex:1; min-width:0; overflow-wrap:anywhere;">${del ? '<span style="display:inline-block; background:#ebf8ff; color:#2b6cb0; border-radius:4px; padding:0 5px; font-size:10px; font-weight:bold; margin-right:4px;">自分で追加</span>' : ''}${escapeHtml(label)}</span><input type="checkbox" class="${cls}" value="${escapeHtml(String(val))}" ${on ? 'checked' : ''} onchange="aiRulesPull(); aiRulesCount()" style="width:20px; height:20px; flex:none; margin:0; order:2;"></label>${del ? `<button type="button" onclick="aiMyDel(${val}, this)" style="flex:none; background:#fff; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:11px; font-weight:bold; padding:4px 7px; cursor:pointer;">消す</button>` : ''}</div>`;
-      const grp = to => rules.filter(r => r.to === to).map(r => row(r.label, 'aiSrvRule', r.key, r.on, false)).join('')
-        + my.map((r, i) => r.to === to ? row(r.text, 'aiMyRule', i, r.on, true) : '').join('');
-      const cnt = to => `<span class="aiRulesCnt" data-to="${to}" style="font-weight:normal; font-size:11px; color:#718096;">${aiRulesCntText(to)}</span>`;
-      return `<div style="font-size:12px; font-weight:bold; color:#c53030; margin-bottom:2px;">当てはまると「見送り」 ${cnt('見送り')}</div>${grp('見送り')}
-          <div style="font-size:12px; font-weight:bold; color:#b7791f; margin:10px 0 2px;">当てはまると「要確認」 ${cnt('要確認')}</div>${grp('要確認')}`;
+      const max = (window.__aiSrv || {}).myMax || 5;
+      const sec = (to, color, mt) => { const L = aiRulesOf(to);
+        return `<div style="font-size:12px; font-weight:bold; color:${color}; margin:${mt}px 0 2px;">当てはまると「${to}」 <span class="aiRulesCnt" style="font-weight:normal; font-size:11px; color:#718096;">(${L.length}個 / ${max}個まで)</span></div>`
+          + (L.length ? L.map(r => `<div class="aiRuleRow" style="display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid #edf2f7; font-size:12px; line-height:1.5;"><span style="flex:1; min-width:0; overflow-wrap:anywhere;">${r.mine ? '<span style="display:inline-block; background:#ebf8ff; color:#2b6cb0; border-radius:4px; padding:0 5px; font-size:10px; font-weight:bold; margin-right:4px;">自分で追加</span>' : ''}${escapeHtml(r.text)}</span><button type="button" data-id="${escapeHtml(r.id)}" data-mine="${r.mine ? 1 : 0}" onclick="aiRuleDel(this)" style="flex:none; background:#fff; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:12px; font-weight:bold; padding:6px 10px; cursor:pointer;">消す</button></div>`).join('')
+            : '<div style="padding:8px 0; border-top:1px solid #edf2f7; font-size:12px; color:#a0aec0;">まだありません</div>'); };
+      return sec('見送り', '#c53030', 0) + sec('要確認', '#b7791f', 12);
     }
     function aiSrvRulesHtml(j, box, lab, inp, bt) {
       if (!Array.isArray(j.rules) || !j.rules.length) return '';
       return `<div style="${box}">
           <span style="${lab}">判定の基準</span>
-          <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:8px;">チェックを外して「設定を保存」を押すと、その基準は判定に使いません。次に見つかった商品から変わります。</div>
+          <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:8px;">どれにも当てはまらない商品は「購入判定」になります。変えた基準は、次に見つかった商品から使います。</div>
           <div id="aiRulesList">${aiSrvRulesInner()}</div>
           <div style="margin-top:12px; padding-top:10px; border-top:1px solid #cbd5e0;">
             <span style="${lab}">自分の基準を足す</span>
-            <input id="aiMyText" type="text" maxlength="${j.myLen || 60}" placeholder="例:色違い" style="${inp}">
+            <input id="aiMyText" type="text" maxlength="${j.myLen || 60}" placeholder="例:動作確認の記載がない" style="${inp}">
             <div style="display:flex; gap:12px; align-items:center; margin-top:8px; font-size:12px;">
               <label style="display:flex; gap:4px; align-items:center; cursor:pointer;"><input type="radio" name="aiMyTo" value="要確認" checked>要確認にする</label>
               <label style="display:flex; gap:4px; align-items:center; cursor:pointer;"><input type="radio" name="aiMyTo" value="見送り">見送りにする</label>
               <button type="button" onclick="aiMyAdd(this)" style="${bt('#2b6cb0','#fff')} margin-left:auto;">追加</button>
             </div>
-            <div style="font-size:11px; color:#718096; line-height:1.6; margin-top:6px;">使う基準は、もとからある分も入れて見送り・要確認それぞれ${j.myMax || 5}個まで。AIが読むのは出品のタイトルと説明文だけです(写真・自分の在庫・過去の仕入れ値は見ません)。</div>
+            <div style="font-size:11px; color:#718096; line-height:1.6; margin-top:6px;">見送り・要確認それぞれ${j.myMax || 5}個まで。AIが読むのは出品のタイトルと説明文だけです(写真・自分の在庫・過去の仕入れ値は見ません)。</div>
           </div>
         </div>`;
     }
-    // 使っている数(チェックが入っている、もとからの分+自分で足した分)
-    function aiRulesUsed(to) { const S = window.__aiSrv || {}; return [...(S.rules || []), ...(S.myRules || [])].filter(r => r.to === to && r.on !== false).length; }
-    function aiRulesCntText(to) { const n = aiRulesUsed(to), max = (window.__aiSrv || {}).myMax || 5; return n > max ? `(今 ${n}個・足すには${max}個までに減らす)` : `(今 ${n}個 / ${max}個まで)`; }
-    function aiRulesCount() { document.querySelectorAll('.aiRulesCnt').forEach(e => { e.innerText = aiRulesCntText(e.getAttribute('data-to')); }); }
-    // 今の画面のチェックを覚えに写す(足す・消すで一覧を描き直しても、外したチェックが戻らないように)
-    function aiRulesPull() {
-      const S = window.__aiSrv || {};
-      document.querySelectorAll('.aiSrvRule').forEach(x => { const r = (S.rules || []).find(q => q.key === x.value); if (r) r.on = x.checked; });
-      document.querySelectorAll('.aiMyRule').forEach(x => { const r = (S.myRules || [])[Number(x.value)]; if (r) r.on = x.checked; });
-    }
-    async function aiMySend(next, btn, msg) {
+    async function aiRulesSend(body, btn, msg, done) {
       const old = btn.innerText; btn.disabled = true; btn.innerText = '...';
       try {
-        const j = await aiSrvCall('aiSrvSaveSettings', { myRules: next, rulesOff: ((window.__aiSrv || {}).rules || []).filter(r => !r.on).map(r => r.key) });
-        if (j.success) { window.__aiSrv.myRules = next; const el = document.getElementById('aiRulesList'); if (el) el.innerHTML = aiSrvRulesInner(); showToast(msg); btn.disabled = false; btn.innerText = old; return true; }
+        const j = await aiSrvCall('aiSrvSaveSettings', body);
+        if (j.success) { done(); const el = document.getElementById('aiRulesList'); if (el) el.innerHTML = aiSrvRulesInner(); showToast(msg); btn.disabled = false; btn.innerText = old; return true; }
         alert('' + (j.message || '保存できませんでした'));
       } catch (e) { alert('通信エラーが発生しました'); }
       btn.disabled = false; btn.innerText = old; return false;
     }
     async function aiMyAdd(btn) {
       const S = window.__aiSrv || {}; const el = document.getElementById('aiMyText'); const text = (el.value || '').replace(/\s+/g, ' ').trim();
-      const to = (document.querySelector('input[name="aiMyTo"]:checked') || {}).value || '要確認'; const my = S.myRules || [];
+      const to = (document.querySelector('input[name="aiMyTo"]:checked') || {}).value || '要確認'; const max = S.myMax || 5;
       if (!text) return alert('基準を書いてください');
-      if (my.some(r => r.text === text)) return alert('同じ基準がもう入っています');
-      aiRulesPull();
-      if (aiRulesUsed(to) >= (S.myMax || 5)) return alert('「' + to + '」の基準は、もとからある分も入れて' + (S.myMax || 5) + '個までです。どれかのチェックを外すか消してから足してください');
-      if (await aiMySend([...my.map(r => ({ ...r })), { to, text, on: true }], btn, '「' + to + '」に足しました')) el.value = '';
+      if ([...aiRulesOf('見送り'), ...aiRulesOf('要確認')].some(r => r.text === text)) return alert('同じ基準がもう入っています');
+      if (aiRulesOf(to).length >= max) return alert('「' + to + '」は' + max + '個までです。何かを消してください');
+      const next = [...(S.myRules || []), { to, text, on: true }];
+      if (await aiRulesSend({ myRules: next }, btn, '「' + to + '」に足しました', () => { S.myRules = next; })) el.value = '';
     }
-    async function aiMyDel(i, btn) { aiRulesPull(); await aiMySend((window.__aiSrv.myRules || []).filter((r, k) => k !== i).map(r => ({ ...r })), btn, '消しました'); }
+    async function aiRuleDel(btn) {
+      const S = window.__aiSrv || {}; const id = btn.getAttribute('data-id'); const mine = btn.getAttribute('data-mine') === '1';
+      const r = mine ? (S.myRules || [])[Number(id)] : (S.rules || []).find(x => x.key === id); if (!r) return;
+      if (!confirm('「' + (mine ? r.text : r.label) + '」を消しますか?')) return;
+      if (mine) { const next = (S.myRules || []).filter((x, i) => i !== Number(id)); await aiRulesSend({ myRules: next }, btn, '消しました', () => { S.myRules = next; }); }
+      else await aiRulesSend({ rulesOff: (S.rules || []).filter(x => !x.on || x.key === id).map(x => x.key) }, btn, '消しました', () => { r.on = false; });
+    }
     // 🌟 キーの作り方(画像付き)。画像のお名前・残高は塗りつぶし済み
     function aiSrvGuideToggle(btn) {
       const g = document.getElementById('aiSrvGuide'); if (!g) return;
@@ -2663,7 +2660,6 @@
         notify: ((document.querySelector('input[name="aiSrvNotify"]:checked') || {}).value) || 'ok',
         dailyLimit: Number((document.getElementById('aiSrvLimit') || {}).value) || 300,
       };
-      const rl = [...document.querySelectorAll('.aiSrvRule')]; if (rl.length) { aiRulesPull(); body.rulesOff = rl.filter(x => !x.checked).map(x => x.value); body.myRules = (window.__aiSrv || {}).myRules || []; }
       const md = document.querySelector('input[name="aiSrvMode"]:checked'); if (md) body.mode = md.value;
       if (!(window.__aiSrv && window.__aiSrv.hasKey)) delete body.enabled;
       const old = btn.innerText; btn.disabled = true; btn.innerText = '保存中...';

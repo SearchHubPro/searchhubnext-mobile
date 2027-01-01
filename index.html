@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01h">
+  <meta name="sh-build" content="2027-01-01i">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -3531,6 +3531,8 @@
       var same = item.dnaSame ? '<span class="pl-badge" style="background:#a0aec0; color:#fff;">前回と同じ</span>' : '';
       return same + aiVerdictBadgeHtml(item, uniqueKey);
     }
+    // 🌟(1i)判定の中身の値「あかん」は、画面では「見送り」と出す(本人の指示)
+    function aiVerdictWord(v) { return v === 'あかん' ? '見送り' : v; }
     function aiVerdictBadgeHtml(item, uniqueKey) {
       var v = String(item.aiVerdict || '');
       var map = { '買い': ['購入判定', 'pl-ai-buy'], '要確認': ['要確認', 'pl-ai-check'], 'あかん': ['対象外', 'pl-ai-out'], '未確認': ['AI未確認', 'pl-ai-check'] }; // (26b)未確認=AIの精査が間に合わなかった
@@ -3541,7 +3543,7 @@
       var cv = String(item.aiCmpVerdict || '');
       if (map[cv]) {
         AI_VERDICT_STORE[uniqueKey + '|cmp'] = { verdict: cv, label: 'サーバー(Haiku・文字だけ):' + map[cv][0], reason: item.aiCmpReason || '', note: '', title: item.title || '' };
-        mainB += '<span class="pl-badge" data-key="' + escapeHtml(uniqueKey + '|cmp') + '" onclick="showAiVerdict(event, this)" style="background:#e2e8f0; color:#4a5568; font-size:10px; cursor:pointer;">サーバー:' + cv + ' ›</span>';
+        mainB += '<span class="pl-badge" data-key="' + escapeHtml(uniqueKey + '|cmp') + '" onclick="showAiVerdict(event, this)" style="background:#e2e8f0; color:#4a5568; font-size:10px; cursor:pointer;">サーバー:' + aiVerdictWord(cv) + ' ›</span>';
       }
       return mainB;
     }
@@ -3641,7 +3643,7 @@
           return '<div style="border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; margin-bottom:8px; text-align:left;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:#718096;"><span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(String(x.created_at || '').slice(0, 10)) + ' ・ ' + escapeHtml(x.keyword || x.model || '') + '</span>' +
             '<button type="button" onclick="aiLessonDel(' + Number(x.id) + ', this)" style="flex:0 0 auto; white-space:nowrap; background:#fff5f5; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:11px; font-weight:bold; padding:2px 8px; cursor:pointer;">消す</button></div>' +
-            '<div style="font-size:13px; margin-top:4px;">AI <b style="color:' + col(x.ai_verdict) + ';">' + escapeHtml(x.ai_verdict || '—') + '</b> → 正しくは <b style="color:' + col(x.correct) + ';">' + escapeHtml(x.correct) + '</b>' +
+            '<div style="font-size:13px; margin-top:4px;">AI <b style="color:' + col(x.ai_verdict) + ';">' + escapeHtml(aiVerdictWord(x.ai_verdict) || '—') + '</b> → 正しくは <b style="color:' + col(x.correct) + ';">' + escapeHtml(aiVerdictWord(x.correct)) + '</b>' +
             (x.item_url ? ' <a href="' + escapeHtml(safeUrl(x.item_url)) + '" target="_blank" rel="noopener" style="font-size:11px;">出品</a>' : '') + '</div>' +
             (x.comment ? '<div style="font-size:12px; color:#2d3748; margin-top:4px; white-space:pre-wrap;">' + escapeHtml(x.comment) + '</div>' : '') +
             '</div>';

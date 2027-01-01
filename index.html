@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2026-12-31c">
+  <meta name="sh-build" content="2027-01-01a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2120,6 +2120,24 @@
     let currentMonthlyTab = 'monthly-purchase';
     let globalAllOwnInventory = {}; // 💡 アプリが在庫を記憶する箱
     // 💡 アプリの裏側でこっそり全在庫リストを取得する関数
+    // 🌟(2027-01-01a)【スナイパー・ウォッチャーの自在庫】そのASINの、まだ売れていない数を札で出す(本人の指示:案A・トリセツの横)
+    //   数はAmazonリサーチの「自在庫」と同じ箱。まだ読めていない間は「0個」と嘘を言わないように何も出さない。
+    //   1個以上は赤で、押すと販売管理をその商品で開く。0個は緑
+    function ownStockBadgeHtml(asin) {
+      const a = String(asin || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{10}$/.test(a)) return '';
+      return '<span class="own-stock" data-asin="' + a + '">' + ownStockInner(a) + '</span>';
+    }
+    function ownStockInner(a) {
+      if (!window.__ownInvAt) return '';
+      const n = Number((globalAllOwnInventory || {})[a]) || 0;
+      const st = 'display:inline-block; margin-left:5px; padding:1px 9px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; vertical-align:1px; ';
+      if (!(n > 0)) return '<span style="' + st + 'background:#f0fff4; color:#2f855a; border:1px solid #c6f6d5;">自在庫 0個</span>';
+      return '<span title="販売管理でこの商品を見る" onclick="event.stopPropagation(); openLedgerForAsin(\'' + a + '\')" style="' + st + 'cursor:pointer; background:#fff5f5; color:#c53030; border:1px solid #feb2b2;">自在庫 ' + n + '個 ›</span>';
+    }
+    function shOwnStockPaint() {
+      document.querySelectorAll('.own-stock[data-asin]').forEach(el => { el.innerHTML = ownStockInner(el.getAttribute('data-asin')); });
+    }
     async function loadOwnInventoryBackground() {
       const ssUrl = AppStorage.get("sh_ssurl", "");
       let targetGasUrl = AppStorage.get("sh_tensite_url", "") || AppStorage.get("sh_sniper_url", "");
@@ -2134,6 +2152,7 @@
         const json = await res.json();
         if (json.success) {
           globalAllOwnInventory = json.counts; // 🚀 取得したリストを箱にぶち込む！
+          window.__ownInvAt = Date.now(); shOwnStockPaint(); // 🌟(1a)スナイパーの「自在庫」の札にも反映
         }
       } catch(e) {
         console.log("裏側での在庫データ取得に失敗しました", e);
@@ -3685,6 +3704,7 @@
       // 🌟(27k)取説ボタン:判定の札がある時はその隣、無い時は商品名の右上
       const tsBtn = torisetsuBtnHtml(item);
       const tsNext = function (b) { return b ? b + tsBtn : ''; }; // 札がある時だけ札の隣に置く
+      const ownB = ownStockBadgeHtml(item.asin); // 🌟(1a)自在庫の札(スナイパー・ウォッチャーの両方。本人の指示)
       const headHtml = function (inner) {
         const t = inner.indexOf('data-ts="1"') >= 0 ? titleHtml : '<div style="display:flex; gap:6px; align-items:flex-start;"><div style="flex:1; min-width:0;">' + titleHtml + '</div>' + tsBtn + '</div>';
         return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + t + inner + '</div></div>';
@@ -3710,13 +3730,13 @@
         if (!isAuction) {
           const lp = listPrice > 0 ? yen(listPrice) : escapeHtml(String(item.price || ''));
           return headHtml(
-            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + tsNext(aiBadgeHtml(item, uniqueKey)) + '</span>' +
+            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + tsNext(aiBadgeHtml(item, uniqueKey)) + ownB + '</span>' +
             '<span class="pl-date">' + (dateTimeText || '') + '</span></div>' +
             '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
           );
         }
         return headHtml(
-          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadgeHtml(item, uniqueKey)) +
+          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadgeHtml(item, uniqueKey)) + ownB +
           (dateTimeText ? ' <span class="date-tag" style="font-size:11px; color:#a0aec0;">' + dateTimeText + '</span>' : '') +
           '</span><span class="price-tag">' + escapeHtml(isAuction ? '' : item.price) + '</span></div>' +
           '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
@@ -3757,9 +3777,9 @@
       };
 
       const topHtml = isAuction
-        ? '<div class="pl-top"><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadge) +
+        ? '<div class="pl-top"><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadge) + ownB +
           '<span class="pl-date">' + (dateTimeText || '') + '</span></div>'
-        : '<div class="pl-top"><span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + tsNext(badge) + '</span>' +
+        : '<div class="pl-top"><span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + tsNext(badge) + ownB + '</span>' +
           '<span class="pl-date">' + (dateTimeText || '') + '</span></div>';
 
       return headHtml(topHtml) +
@@ -3865,6 +3885,8 @@ async function syncPatrolData() {
             }
             AppStorage.set("sh_history_data", JSON.stringify(globalHistoryData)); recalcBadges(); applyAiOut(); 
             try { setTimeout(shNowRefresh, 300); } catch (eNow) {}
+            // 🌟(1a)自在庫の数も取り直す(1分以内に読んでいれば使い回す)
+            if (!window.__ownInvAt || Date.now() - window.__ownInvAt > 60000) loadOwnInventoryBackground();
           } catch(err) { document.getElementById("lastUpdate").innerText = "通信失敗"; hideLoader(); }
         }
         function forceReload(btn) { btn.style.transform = "rotate(360deg)"; setTimeout(() => btn.style.transform = "rotate(0deg)", 500); syncPatrolData(); fetchDashboardData(); }

@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01a">
+  <meta name="sh-build" content="2027-01-01b">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -197,7 +197,12 @@
                 background: #fff; object-fit: contain; }
     .pl-hd { flex: 1; min-width: 0; }
     .card.read-card .pl-thumb { opacity: 0.5; }
-    .pl-top { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0; }
+    /* 🌟(2027-01-01b)札を2段に収める(本人の指示):日付は1段目の右端だけに置き、2段目は幅いっぱい使う。トリセツと自在庫は離さない */
+    .pl-top { display: flow-root; margin-bottom: 0; line-height: 1.75; }
+    .pl-top .pl-date { float: right; white-space: nowrap; margin: 6px 0 0 6px; }
+    .pl-badge { white-space: nowrap; }
+    .ts-own { white-space: nowrap; }
+    .pl-top .pl-badge, .pl-top .ts-own > a, .pl-top .own-stock > span { line-height: 1.35; }
     .pl-list { font-size: 12px; color: #4a5568; }
     .pl-list b { font-size: 21px; color: #1a202c; font-weight: 800; letter-spacing: -0.3px; }
     .pl-date { font-size: 11.5px; color: #a0aec0; }
@@ -3703,8 +3708,8 @@
       const titleHtml = '<div class="item-title"><a href="' + escapeHtml(safeUrl(item.url) || '#') + '" target="_blank" data-key="' + escapeHtml(uniqueKey) + '" data-url="' + escapeHtml(item.url) + '" onclick="markAsRead(this)">' + escapeHtml(item.title) + '</a></div>';
       // 🌟(27k)取説ボタン:判定の札がある時はその隣、無い時は商品名の右上
       const tsBtn = torisetsuBtnHtml(item);
-      const tsNext = function (b) { return b ? b + tsBtn : ''; }; // 札がある時だけ札の隣に置く
       const ownB = ownStockBadgeHtml(item.asin); // 🌟(1a)自在庫の札(スナイパー・ウォッチャーの両方。本人の指示)
+      const tsNext = function (b) { return b ? b + '<wbr><span class="ts-own">' + tsBtn + ownB + '</span>' : ownB; }; // 札がある時だけ札の隣に置く
       const headHtml = function (inner) {
         const t = inner.indexOf('data-ts="1"') >= 0 ? titleHtml : '<div style="display:flex; gap:6px; align-items:flex-start;"><div style="flex:1; min-width:0;">' + titleHtml + '</div>' + tsBtn + '</div>';
         return '<div class="pl-head">' + thumbHtml + '<div class="pl-hd">' + t + inner + '</div></div>';
@@ -3730,13 +3735,13 @@
         if (!isAuction) {
           const lp = listPrice > 0 ? yen(listPrice) : escapeHtml(String(item.price || ''));
           return headHtml(
-            '<div class="pl-top"><span class="pl-list">出品 <b>' + lp + '</b>' + tsNext(aiBadgeHtml(item, uniqueKey)) + ownB + '</span>' +
-            '<span class="pl-date">' + (dateTimeText || '') + '</span></div>' +
+            '<div class="pl-top">' + '<span class="pl-date">' + (dateTimeText || '') + '</span>' +
+            '<span class="pl-list">出品 <b>' + lp + '</b>' + tsNext(aiBadgeHtml(item, uniqueKey)) + '</span></div>' +
             '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
           );
         }
         return headHtml(
-          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadgeHtml(item, uniqueKey)) + ownB +
+          '<div class="item-meta"><span><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadgeHtml(item, uniqueKey)) +
           (dateTimeText ? ' <span class="date-tag" style="font-size:11px; color:#a0aec0;">' + dateTimeText + '</span>' : '') +
           '</span><span class="price-tag">' + escapeHtml(isAuction ? '' : item.price) + '</span></div>' +
           '<div class="pl-note" style="margin-top:6px;">' + shNoMarket + '</div>'
@@ -3777,10 +3782,10 @@
       };
 
       const topHtml = isAuction
-        ? '<div class="pl-top"><span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadge) + ownB +
-          '<span class="pl-date">' + (dateTimeText || '') + '</span></div>'
-        : '<div class="pl-top"><span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + tsNext(badge) + ownB + '</span>' +
-          '<span class="pl-date">' + (dateTimeText || '') + '</span></div>';
+        ? '<div class="pl-top">' + '<span class="pl-date">' + (dateTimeText || '') + '</span>' +
+          '<span class="status-tag">' + escapeHtml(item.status) + '</span>' + tsNext(aiBadge) + '</div>'
+        : '<div class="pl-top">' + '<span class="pl-date">' + (dateTimeText || '') + '</span>' +
+          '<span class="pl-list">出品 <b>' + yen(listPrice) + '</b>' + tsNext(badge) + '</span></div>';
 
       return headHtml(topHtml) +
         '<table class="pl-rows">' +

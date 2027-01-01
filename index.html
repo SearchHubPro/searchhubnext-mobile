@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01b">
+  <meta name="sh-build" content="2027-01-01c">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2545,6 +2545,7 @@
           <label style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:bold; cursor:pointer;">AI精査を使う<input id="aiSrvEnabled" type="checkbox" ${j.enabled ? 'checked' : ''} ${j.hasKey ? '' : 'disabled'} style="width:20px; height:20px;"></label>
           ${j.hasKey ? '' : '<div style="font-size:11px; color:#a0aec0; margin-top:4px;">先にキーを入れてください</div>'}
         </div>
+        ${aiSrvRulesHtml(j.rules, box, lab)}
         <div style="${box}">
           <span style="${lab}">自分の基準に足す一言(300字まで・任意)</span>
           <textarea id="aiSrvExtra" rows="3" maxlength="300" placeholder="例:箱なしはOK。色違いは見送り。" style="${inp} resize:vertical;">${escapeHtml(j.extraRules || '')}</textarea>
@@ -2561,6 +2562,17 @@
         </div>
         <button onclick="aiSrvSaveSettings(this)" style="${bt('#07A27B','#fff')} width:100%; padding:12px; font-size:14px;">設定を保存</button>
       </div>`;
+    }
+    // 🌟(2027-01-01c)【もとからある基準】一覧で見せて、1個ずつ外せる(本人の指示)。中身はサーバー(manager)から届く
+    function aiSrvRulesHtml(rules, box, lab) {
+      if (!Array.isArray(rules) || !rules.length) return '';
+      const grp = to => rules.filter(r => r.to === to).map(r => `<label style="display:flex; gap:8px; align-items:center; justify-content:space-between; font-size:12px; line-height:1.5; padding:6px 0; border-top:1px solid #edf2f7; cursor:pointer;"><span style="flex:1; min-width:0;">${escapeHtml(r.label)}</span><input type="checkbox" class="aiSrvRule" value="${escapeHtml(r.key)}" ${r.on ? 'checked' : ''} style="width:20px; height:20px; flex:none; margin:0;"></label>`).join('');
+      return `<div style="${box}">
+          <span style="${lab}">もとからある基準</span>
+          <div style="font-size:11px; color:#718096; line-height:1.6; margin-bottom:8px;">チェックを外した基準は、判定に使いません。次に見つかった商品から変わります。</div>
+          <div style="font-size:12px; font-weight:bold; color:#c53030; margin-bottom:2px;">当てはまると「見送り」</div>${grp('見送り')}
+          <div style="font-size:12px; font-weight:bold; color:#b7791f; margin:10px 0 2px;">当てはまると「要確認」</div>${grp('要確認')}
+        </div>`;
     }
     // 🌟 キーの作り方(画像付き)。画像のお名前・残高は塗りつぶし済み
     function aiSrvGuideToggle(btn) {
@@ -2609,6 +2621,7 @@
         notify: ((document.querySelector('input[name="aiSrvNotify"]:checked') || {}).value) || 'ok',
         dailyLimit: Number((document.getElementById('aiSrvLimit') || {}).value) || 300,
       };
+      const rl = [...document.querySelectorAll('.aiSrvRule')]; if (rl.length) body.rulesOff = rl.filter(x => !x.checked).map(x => x.value);
       const md = document.querySelector('input[name="aiSrvMode"]:checked'); if (md) body.mode = md.value;
       if (!(window.__aiSrv && window.__aiSrv.hasKey)) delete body.enabled;
       const old = btn.innerText; btn.disabled = true; btn.innerText = '保存中...';

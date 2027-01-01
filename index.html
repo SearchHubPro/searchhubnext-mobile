@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01i">
+  <meta name="sh-build" content="2027-01-02a">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2443,13 +2443,15 @@
       if (s.includes('可') || s.includes('許容')) return 1;
       return 0;
     }
+    // 🌟(2a)ライバルの値段。ポイントが付いている相手は「実質¥◯◯」(ポイントを引いた値段)で勝ち負けを見る(本人の指示)
+    function shRivalYen(t) { const s = String(t), m = s.match(/実質¥([\d,]+)/) || s.match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; }
     function isCartSuspect(item) {
       const rv = Array.isArray(item && item.rivals) ? item.rivals : [];
       const self = rv.find(t => String(t).includes('★自分★'));
       if (!self) return false;
       // (16c)APIのカートが自分の時だけでなく、同じ条件の相手との「分け合い」に見える時も調べる
       if (!String(self).startsWith('🛒') && !isCartShared(item)) return false;
-      const yen = (t) => { const m = String(t).match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; };
+      const yen = shRivalYen;
       const mine = yen(self) || Number(item.price || 0);
       const myRank = shCondRank(item.condition);
       if (!(mine > 0) || !myRank) return false;
@@ -2465,7 +2467,7 @@
     //   Amazonが交互に出しているだけなので「カート取られ」に数えない
     function isCartShared(item) {
       const rv = Array.isArray(item && item.rivals) ? item.rivals : [];
-      const yen = (t) => { const m = String(t).match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; };
+      const yen = shRivalYen;
       const self = rv.find(t => String(t).includes('★自分★'));
       if (!self || !String(self).includes('(FBA)')) return false;
       const mine = yen(self), myRank = shCondRank(item.condition);
@@ -5293,7 +5295,7 @@ async function syncPatrolData() {
         const PRICE_ALERT_RIVALS = {};
         function priceAlertInfo(item) {
           const list = Array.isArray(item.rivals) ? item.rivals : [];
-          const yen = (t) => { const m = String(t).match(/¥([\d,]+)/); return m ? Number(m[1].replace(/,/g, '')) : 0; };
+          const yen = shRivalYen;
           const self = list.find(t => String(t).includes('★自分★'));
           const mine = self ? yen(self) : Number(item.price || 0);
           let cartLost = false, cheaper = 0;

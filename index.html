@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="SearchHub">
   <meta name="theme-color" content="#6d9eeb">
   <!-- 🌟 アプリの版。更新するたびに書き換える(古い画面が出た時に、これを見比べて自動で読み込み直す) -->
-  <meta name="sh-build" content="2027-01-01e">
+  <meta name="sh-build" content="2027-01-01f">
   <script>
     // 🌙 ダークモード:画面が出る前に付けて、白く光るのを防ぐ
     //   iPhoneのホーム画面アプリは、一番上の帯(時計・電池)の色を起動の瞬間に読むので、ここで黒にしておく
@@ -2567,7 +2567,7 @@
       const max = (window.__aiSrv || {}).myMax || 5;
       const sec = (to, color, mt) => { const L = aiRulesOf(to);
         return `<div style="font-size:12px; font-weight:bold; color:${color}; margin:${mt}px 0 2px;">当てはまると「${to}」 <span class="aiRulesCnt" style="font-weight:normal; font-size:11px; color:#718096;">(${L.length}個 / ${max}個まで)</span></div>`
-          + (L.length ? L.map(r => `<div class="aiRuleRow" style="display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid #edf2f7; font-size:12px; line-height:1.5;"><span style="flex:1; min-width:0; overflow-wrap:anywhere;">${r.mine ? '<span style="display:inline-block; background:#ebf8ff; color:#2b6cb0; border-radius:4px; padding:0 5px; font-size:10px; font-weight:bold; margin-right:4px;">自分で追加</span>' : ''}${escapeHtml(r.text)}</span><button type="button" data-id="${escapeHtml(r.id)}" data-mine="${r.mine ? 1 : 0}" onclick="aiRuleDel(this)" style="flex:none; background:#fff; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:12px; font-weight:bold; padding:6px 10px; cursor:pointer;">消す</button></div>`).join('')
+          + (L.length ? L.map(r => `<div class="aiRuleRow" style="display:flex; gap:8px; align-items:center; padding:6px 0; border-top:1px solid #edf2f7; font-size:12px; line-height:1.5;"><span style="flex:1; min-width:0; overflow-wrap:anywhere;">${escapeHtml(r.text)}</span><button type="button" data-id="${escapeHtml(r.id)}" data-mine="${r.mine ? 1 : 0}" onclick="aiRuleDel(this)" style="flex:none; background:#fff; color:#c53030; border:1px solid #feb2b2; border-radius:6px; font-size:12px; font-weight:bold; padding:6px 10px; cursor:pointer;">消す</button></div>`).join('')
             : '<div style="padding:8px 0; border-top:1px solid #edf2f7; font-size:12px; color:#a0aec0;">まだありません</div>'); };
       return sec('見送り', '#c53030', 0) + sec('要確認', '#b7791f', 12);
     }
